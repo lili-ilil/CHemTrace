@@ -21,7 +21,7 @@ node dev-tools/tests/self_test.js
 
 | File | What it checks |
 |---|---|
-| `self_test.js` | Runs `SMP.selfTest()`: 24 checks in version 0.15.0 (mass balance, Kd relations, plume, air, redox ladder, completeness of every metal, data import, priority rules) |
+| `self_test.js` | Runs `SMP.selfTest()`: 32 checks in version 0.21.0 (mass balance, Kd relations, unsaturated zone against a finite-difference solution, plume, air, redox ladder, completeness of every metal, data import, priority rules, monthly engine) |
 | `all_metals.js` | Every metal × release route × release pattern runs without NaN or undefined; prints key results; writes PHREEQC test files to `tests/out/pqi/` |
 | `exports.js` | PHREEQC, HYDRUS, MODFLOW and JSON exports for every metal and route |
 | `ui.js` | Explore panels for every metal, every Advanced example, the release-pattern menu |
@@ -41,5 +41,9 @@ Each script exits with code 1 if something fails. Screenshots and files go to `t
 
 ## generators/ (Python)
 
-- `assumptions.py`: writes `docs/assumptions.html` (110 assumptions in 0.15.0) from the table inside the script, using the page header of `docs/validation.html`. Edit the table there, then run `python dev-tools/generators/assumptions.py`.
+- `assumptions.py`: writes `docs/assumptions.html` (138 assumptions in 0.21.0) from the table inside the script, using the page header of `docs/validation.html`. Edit the table there, then run `python dev-tools/generators/assumptions.py`.
 - `atlas_percentiles.py`: prints the soil-atlas percentiles for Cd, Cr, Cu, Ni and Zn used in `ATLAS_PCT` in `docs/assets/js/app.js`.
+
+## Validation harness
+
+`validation/cases.csv` holds measured cases (54 in 0.20.0: Swedish field-soil Kd, Western European river Kd, Rhine dissolved shares, Swiss shooting ranges), each with its source, the model inputs as JSON, the output to compare (`internals.<name>` or `row:<result id>`) and the comparison type (`log`, `range` or `abs`). An optional `vary` column gives inputs that were not measured well, as `[lo, hi]` or `[lo, hi, "add"]` offsets; the harness then reports the verdict over that input range and whether the measured value lies inside the model's own 90% range. A `quality` column records doubts about the data. With the site served locally, run `node dev-tools/validation/run_validation.js`; it writes `results.json`, `report.md` and `summary.html` (the table on the validation page). Add rows as new data come in; never tune a default to a case you keep in the test set.

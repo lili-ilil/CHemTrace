@@ -14,14 +14,16 @@ Contact: Li-Ling T., ETH Zürich, litail@ethz.ch
 - **Lakes and redox:** lake trophic state and season, Hg⁰ escape and methylmercury breakdown in sunlit lake water, and an optional redox ladder that works out the soil and aquifer redox state from oxygen, nitrate, sulfate and organic carbon.
 - **Air and land surface:** deposition by particle size, release height, wind and rain; a wind-shaped deposition zone on the spread map; forests and mercury leaf litter; snow, firn and mercury re-emission; sealed surfaces and road-runoff drainage; road traffic (lead) and glacier melt as release types; PM10 and PM2.5 from the FOEN maps and NABEL background values.
 - **Where to act first:** every source–pathway–receptor link is rated Act now, Measure first, Monitor or Record only, from consequence, time to impact, the share of uncertainty runs above the Swiss value, measured values and a stress test; the user can override each rating with a reason. A screening priority, not a legal classification.
+- **From topsoil to groundwater:** below the topsoil mixing layer the seepage crosses the subsoil (to the depth of the soil) and the loose deposits (to the water table), each with its own Kd and the lead and Cr(III) solubility at its pH; 1D advection–dispersion as in ALTEX-1D gives the travel time and the highest concentration reaching the water table.
 - **What to measure next:** a measurement plan in order of priority, with where, how and when.
 - **Import data:** reads CSV or text files from FOEN hydrological stations, NAQUA/NADUF/NAWA and laboratory tables, NABEL and MeteoSwiss station data in the browser; sets discharge, Q347, precipitation, depth to groundwater and background values, and feeds measured values to the priority rating.
+- **Over time:** month by month with real or average weather: a past release stopped now, one that continues and one that starts now; a warmer CH2025-type future.
 - **Take it further:** downloads a PHREEQC input file, a HYDRUS-1D parameter sheet, a MODFLOW 6 (FloPy) script and a JSON of the whole run, filled with the current inputs. Placeholders are marked ASSUMED.
 - **Validation** (`validation.html`) compares the model with published Swiss measurements.
 - **Scripting:** in the browser console, `SMP.run("Pb", {...inputs})` (also available as `CHemTrace.run`) reruns any scenario and returns results, ranges, the budget and the drivers; `SMP.exportFile("phreeqc", "Pb", {...inputs})` returns an export file as text; `SMP.depositionProfile("Pb", {...inputs})` returns deposition and air concentration with distance for a release to air.
-- **Code checks:** `SMP.selfTest()` in the browser console runs 24 automated checks (mass conservation for all eight metals including snow, forests, roads and glaciers; Kd relations including the Sauvé regressions and chromium; plume and deposition behaviour; lake Hg⁰ escape; redox ladder; release pattern; completeness of every metal's data; data import; priority rules; reproducibility). `SMP.readData(text)` reads a data table as the Import data tab does. Run it after every change.
+- **Code checks:** `SMP.selfTest()` in the browser console runs 32 automated checks (mass conservation for all eight metals including snow, forests, roads, glaciers and urban runoff; Kd relations including the Sauvé regressions and chromium; plume and deposition behaviour; lake Hg⁰ escape; redox ladder; release pattern; completeness of every metal's data; data import; priority rules; site comparison; Morris screening; remedial targets; wetland Kd uncertainty; the unsaturated zone against a finite-difference solution; reproducibility). `SMP.readData(text)` reads a data table as the Import data tab does. Run it after every change.
 
-Current version: 0.15.0 (25 November 2026). The version history is in `CHANGELOG.md` (not shown on the website); update `APP_VERSION` in `assets/js/app.js`, the footers and `CHANGELOG.md` together.
+Current version: 0.21.0 (10 December 2026). The version history is in `CHANGELOG.md` (not shown on the website); update `APP_VERSION` in `assets/js/app.js`, the footers and `CHANGELOG.md` together.
 
 The site is fully static: HTML, CSS, JavaScript and two data files. It needs no build step and no server code.
 
@@ -111,7 +113,7 @@ On the first run it extracts what it needs into `SwissMetalModel/work` (about 1.
 
 ## Checks and tools
 
-`dev-tools/` holds browser tests (Node.js and Playwright), a PHREEQC runner for the exported files and the generator of `assumptions.html`. Instructions are in `dev-tools/README.md`. Quick check after any change: open the site, press F12 and run `SMP.selfTest()` (24 of 24 should pass). To check a real FOEN file before relying on the import: `node dev-tools/tests/import.js path/to/file.csv`.
+`dev-tools/` holds browser tests (Node.js and Playwright), a PHREEQC runner for the exported files and the generator of `assumptions.html`. Instructions are in `dev-tools/README.md`. Quick check after any change: open the site, press F12 and run `SMP.selfTest()` (29 of 29 should pass). To check a real FOEN file before relying on the import: `node dev-tools/tests/import.js path/to/file.csv`.
 
 ## Licences and credits
 
@@ -120,3 +122,7 @@ On the first run it extracts what it needs into `SwissMetalModel/work` (about 1.
 - Leaflet: BSD-2-Clause. Fonts: SIL Open Font License (licence files in `assets/fonts`).
 
 The results are screening-level estimates from documented equations. They do not replace a site investigation, and limit values should be checked against the current text on fedlex.admin.ch.
+
+## How to cite and review
+
+Citation details are in `CITATION.cff` (GitHub shows a "Cite this repository" button for it). Experts can review every model assumption on the website's assumptions page (`docs/assumptions.html#review`) and send the downloaded CSV to the developer.

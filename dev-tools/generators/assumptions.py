@@ -6,6 +6,7 @@ head = src[:src.index('</style>')]
 head = head.replace('<title>Validation · CHemTrace</title>','<title>Assumptions · CHemTrace</title>')
 head = re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="Every default and assumption in CHemTrace, with its value, what it affects and its basis: published source, Swiss data, legal value or developer assumption.">', head)
 E = html.escape
+VER = "0.21.0"
 B = {"pub":("ok","Published"),"ch":("ok","Swiss data"),"law":("info","Legal value"),"dev":("check","Developer assumption")}
 P = {"high":"High","med":"Medium","low":"Low"}
 sections = [
@@ -25,7 +26,7 @@ sections = [
   ("Pb solubility limit","About 300 µg/L at pH 7–9, about 10 mg/L at pH 5 or below, log-linear in between","Lead seepage at high loads","ch","","Values from the FOEN shooting-range study (GEOTEST 2007); the interpolation is the developer's"),
   ("Kd on suspended matter","log Kd 4.0 (As), 5.7 (Pb), 5.3 (Hg), 5.0 (Cd), 4.7 (Cu), 5.1 (Zn), 4.3 (Ni), 5.1 (Cr(III)), 4.2 (Cr(VI))","Dissolved share in rivers and lakes","pub","","Medians from Allison &amp; Allison 2005 (Cr(VI): mean)"),
   ("Aquifer retardation","R = 1 + 1.8·Kd/n<sub>e</sub> (bulk density 1.8 kg/L) in gravel and sand; R = 1 in karst and fractured rock","Travel times and plume in groundwater","dev","med","Standard form; bulk density and the no-retardation rule are the developer's"),
-  ("Subsoil Kd","Uses 30% of the topsoil organic carbon","Travel time to the water table","dev","med",""),
+  ("Subsoil Kd","Subsoil pH and organic carbon if entered, else the topsoil pH and 30% of the topsoil organic carbon; no phosphate effect; a measured topsoil Kd carries its ratio to the relation into the subsoil","Travel time and seepage at the water table","dev","med","Phosphate fertiliser stays mostly in the topsoil; the 30% is the developer's"),
   ("Reactive fraction by form","Salts 100%; CCA wood 50%; sulfide tailings 5%; Hg-rich sediment 50%; Hg⁰ 20%; cinnabar 1%; PbO dust 60%; metallic Pb 10%; fly ash 30%; galena 2%; phosphate fertiliser Cd 80%; Cu fungicide 80%; manure Cu and Zn 60%; incineration ash Cd and Zn 50%, Ni 30%; wear dust Cu 30%; tyre wear Zn 20%; metallic Ni 5%; chromite ore residue 30%; Cr(III) slag 5%; ores and serpentinite 2–5%","Seepage, leaching and forms","dev","high","Editable on the Release tab"),
   ("Reactive share of background","20%","Background seepage","dev","med",""),
   ("Antimony at shooting ranges","3% of the Pb mass; Kd 20 L/kg; mobile fraction 12%; solubility about 5 mg/L","Antimony results","ch","","FOEN shooting-range study; field seepage is much lower (see validation test 5)"),
@@ -51,7 +52,7 @@ sections = [
  ]),
  ("gw","Groundwater",[
   ("Dilution factor","US EPA soil screening method","Groundwater under the source","pub","",""),
-  ("Travel time","Matrix flow: t = L·θ·R/q","Arrival at the water table","pub","","Arrival is wrong in kind where fast paths exist (validation test 3)"),
+  ("Travel time","Matrix flow through the layers below the topsoil: t = Σ L<sub>i</sub>·(θ<sub>i</sub> + ρ<sub>i</sub>·Kd<sub>i</sub>)/q, subsoil then loose deposits","Arrival at the water table","pub","","Advection with linear sorption, as in ALTEX-1D (LABO). Arrival is wrong in kind where fast paths exist (validation test 3)"),
   ("Plume","Domenico (1987); dispersivity 0.83·(log<sub>10</sub>x)<sup>2.414</sup> m (Xu &amp; Eckstein 1995); transverse ÷10, vertical ÷100","Spread map","pub","","The ratios are common defaults"),
   ("Source in the plume","Held at its peak concentration","Spread map","dev","low","Cautious"),
   ("Fast paths","0% in gravel and sand by default; karst and fractured rock treated as fast","Budget and spread map","dev","high","Editable on the Budget &amp; floods tab"),
@@ -59,6 +60,11 @@ sections = [
   ("Direct releases are steady","Releases straight into groundwater or a river are yearly loads; a single event is possible only for releases to soil and air","Groundwater and river results","dev","low","For a one-off spill into groundwater, release it to the soil surface or spread its mass over the years it leaks"),
   ("Terrain direction","Plane fitted to the terrain within 1 km","Stand-in until you set the groundwater direction","dev","high","Support only"),
   ("Amber zone","At least 10% of the uncertainty runs above the standard","Spread map","dev","low",""),
+  ("Depth of the soil","Base of the subsoil at 100 cm (Swiss Plateau), 80 cm (Valais, Ticino), 50 cm (Jura), editable","Thickness of the subsoil the seepage crosses","dev","med","Typical Swiss soil depths; replace with the profile or the cantonal soil map"),
+  ("Loose deposits above the water table","Kd from the soil relations at the groundwater pH with the aquifer iron oxides and organic carbon, oxic; bulk density 1.8 kg/L; water content 0.12","Travel time and seepage at the water table","dev","high","Same Kd relations as the aquifer; clean gravel has less surface than soil, so this may hold too much metal back. Water content within 0.05–0.2 for sand and gravel at field capacity"),
+  ("Dispersivity above the water table","10% of the distance from the topsoil base to the water table; travel times inverse-Gaussian, layers combined by mean and variance","How much a short release is spread out before it reaches the water table","dev","high","Same value as the dispersivity scale factor in the ALTEX-1D case studies (LABO). Field dispersivities in soils vary widely; set 1–5% for a cautious check"),
+  ("Solubility at depth","Lead and Cr(III) capped at their solubility at the pH of the topsoil, the subsoil and the deposits, whichever is lowest","Seepage at the water table and groundwater for lead and Cr(III)","dev","med","Lead carbonates and Cr(OH)<sub>3</sub> precipitate where seepage meets a higher pH"),
+  ("Seepage at the water table","Highest value over all time for a release lasting its duration, but at most until the horizon, followed by the topsoil draining","Groundwater under the source, long term","dev","med","Matches the topsoil peak used for seepage leaving the topsoil"),
  ]),
  ("sw","Rivers and lakes",[
   ("Lake water residence time","Lake Zurich 1.2, Lake Neuchâtel 8.2, Lake Geneva 11.4, Lake Lugano north basin 11.9 years","Metal in lake water","ch","","Canton of Schwyz; lake data summaries"),
@@ -102,6 +108,9 @@ sections = [
  ("unc","Uncertainty",[
   ("Input spreads","Kd σ 0.7 log (Pb, Hg, Cu, Ni), 0.8 (As, Cd, Zn, Cr), 0.3 if measured; suspended-matter Kd 0.5; erosion 0.4; conductivity 0.3 log units; infiltration ±30%; reactive fraction ×0.5–1.5; deposition share ×0.5–2; background ±30%","All ranges and the sensitivity chart","dev","high","Judgement-based and deliberately wide"),
   ("Runs","400 runs with a fixed seed","All ranges","pub","","Standard Monte Carlo method"),
+  ("Wetland and organic soils","Kd uncertainty widened by 0.5 log units when the soil is periodically or permanently waterlogged or holds more than 10% organic carbon; the best estimate is kept","Ranges and ratings in fens, peat, gyttja and other wet or organic soils","dev","med","Out-of-region test (0.20.1): 7 of the 8 poor soil Kd cases were wetland soils, off in both directions; widening puts all 27 inside the 90% range"),
+  ("Soil pH","Varied by ±0.3 pH units (1σ) around the input; the soil Kd regressions and the Pb and Cr(III) solubility follow it in the same run","All soil, seepage and groundwater ranges","dev","med","Added in 0.19.0 so that pH and Kd vary together instead of independently; a measured Kd keeps its own spread"),
+  ("Global check","Morris elementary effects: 20 trajectories on a 4-level grid between the 2.5% and 97.5% quantile of each input; μ* ranks the overall effect, σ/μ* flags non-linearity or interaction","\u201cWhat drives the uncertainty?\u201d","pub","","Morris 1991; μ* after Campolongo, Cariboni &amp; Saltelli 2007"),
  ]),
  ("air","Air and land surface",[
   ("Size split by chemical form","% of Hg⁰ gas / Hg(II) gas / fine / coarse / large particles, for example Pb fly ash 0/0/90/10/0, PbO dust 0/0/60/30/10, Hg(II) salt 20/60/20/0/0, Cu fungicide spray 0/0/30/50/20, brake and catenary wear 0/0/20/60/20, ores, manure and fertiliser 0/0/10/40/50","How much of an air release lands nearby","dev","high","Hg split from US EPA speciation factors for waste incineration (Godfrey et al. 2020); particle splits loosely follow EMEP/EEA PM2.5/TSP ratios"),
@@ -131,8 +140,12 @@ sections = [
   ("Rating rules","Measured above the Swiss value: act now; model above in at least half the runs but measured below: measure first; at least 90% of runs above with impact within 5 years and high or medium consequence: act now; at least 90% above for soil life: measure first; at least 90% above with arrival only by slow matrix flow: measure first; at least 90% above but later: monitor; 10–90% of runs above: measure first; above under a stress test or within a factor of 2: monitor; otherwise record only","Where to act first","dev","high","A screening rule set, not a legal classification; the user can override every rating"),
   ("Stress tests","Waterlogged soil and anoxic aquifer; soil pH 1.5 units lower; storm runoff (discharge ×5, sediment ×10); low river flow: Q347 if imported, otherwise a third of the mean discharge","Monitor ratings for results below the value today","dev","high","The low-flow third is an assumption; use an imported Q347 where possible"),
   ("Soil value for crops and gardens","The lowest of the VBBo trigger value and the AltlV remediation value for that land use, otherwise the VBBo guide value; for chromium the remediation value (it refers to Cr(VI)) is left out","Ratings of the crop and garden links","law","","VBBo Annex 1; AltlV Annex 3"),
+  ("Background above the value","If the background alone is above the Swiss value, the release is judged by what it adds: less than 10% of the value, record only; 10–100%, monitor; more, the usual rules","Ratings where the natural or diffuse background is high (e.g. the lead dose from ordinary garden soil)","dev","med","Keeps a high background from being blamed on a small release; the background itself is left to the canton's monitoring"),
+  ("Site comparison","Ranked by the highest rating of any link, then consequence, time to impact and the ratio to the Swiss value","Compare sites table","dev","med","An ordering rule for planning, not a weighting of risks; scenarios are recalculated with the current model"),
   ("Child dose in the rating","Compared with 10% of the health reference","Rating of the child soil-ingestion link","law","","The share the Swiss Hg value allots to soil; applied to all metals for consistency"),
   ("Measured values","The highest measured value at or below the source, or downgradient, is compared; reference samples are not; values below detection count only as non-detects","Ratings with imported data","dev","med",""),
+  ("Remedial targets","The model run backwards: the largest release at which seepage (AltlV value), groundwater (drinking-water limit, or AltlV value if not used for drinking) or the river (GSchV) just meets its value, by secant steps; best estimate and the 10th percentile over 200 uncertainty runs; a target needing over 10% metal in topsoil counts as not limiting","Remedial-target table","dev","med","Same idea as remedial-target back-calculations in contaminated-land practice (for example the UK Environment Agency worksheet); targets inherit every model assumption"),
+  ("Sites imported from a table","Columns left empty keep the chosen preset's values; measured soil and seepage values count as at the source, groundwater and river values as downgradient","Priority list for many sites","dev","low","State the inputs you know; defaults make sites look more alike than they are"),
   ("Measurement plan","Direct measurement of each exposed medium rated act now, measure first or monitor; the inputs with a rank correlation of at least 0.3 with those results; a fast-path test where arrival rests on matrix flow; the flow direction if not set","What to measure next","dev","med","Sampling methods follow general practice; investigations under the AltlV and VBBo follow the federal guidance"),
  ]),
  ("imp","Data import",[
@@ -141,6 +154,26 @@ sections = [
   ("Depth to groundwater from levels","Site elevation minus the highest measured level, at least 0.5 m","Depth to the water table","dev","med","Cautious: uses the shallowest water table in the record"),
   ("Units","Water ng/L, µg/L, mg/L to µg/L; soil µg/kg, mg/kg to mg/kg; air µg/m³ to ng/m³; deposition mg/(m²·d) to µg/(m²·d); a value whose unit does not fit the chosen medium is skipped","Measured values","dev","low",""),
   ("Recognising columns","By name (German, French, Italian, English), unit and content; MeteoSwiss parameter codes rre150 (precipitation) and tre200 (air temperature); every guess can be corrected","Import tab","dev","med","FOEN has no published file format; tested with MeteoSwiss station files and FOEN-style layouts"),
+ ]),
+ ("time","Over time (monthly)",[
+  ("Monthly temperature without a record","12.0 − 0.0055 × elevation (°C) as the annual mean, with a seasonal swing of ±9.2 °C (coldest in January)","Snow and recharge by month","dev","med","Fits Bern (553 m): about 9 °C, January 0 °C, July 18 °C"),
+  ("Monthly recharge","Water reaching the soil × (1 − T/25), between 0.1 and 1, scaled so the average year gives your infiltration share of precipitation","Leaching by month","dev","high","A stand-in for evapotranspiration; wet months and years recharge more"),
+  ("Snow","Precipitation in months below 0 °C is stored and melts in the next month above 0 °C","Timing of leaching, erosion and river peaks","dev","med",""),
+  ("Monthly erosion","Annual erosion × (water reaching the ground)<sup>1.5</sup>, scaled so the average year gives the annual rate","River peaks after storms and snowmelt","dev","high","Rain erosivity rises faster than rain amount; the exponent is the developer's"),
+  ("Monthly river flow","Imported monthly discharge, otherwise the mean discharge × water reaching the ground ÷ its monthly mean (at least 10% of the mean)","Dissolved metal in the river by month","dev","high","Crude without a record: import a discharge series"),
+  ("Groundwater lag","Seepage reaches groundwater with the travel-time distribution of the subsoil and deposits (same as the screening model, at the mean recharge); the fast-path share arrives within the month","Groundwater by month","dev","high","Same caveat as the travel time (validation test 3)"),
+  ("Warmer climate","+4.9 °C; winter precipitation +10%, summer −15%, spring and autumn the mean of both; heavy rain +10% on erosion","Future weather option","dev","high","Temperature from CH2025 for Switzerland at 3 °C global warming; the precipitation and heavy-rain values are the developer's defaults: set them from the CH2025 web atlas"),
+ ]),
+ ("sewer","Urban runoff and sewers",[
+  ("Metal roofs","Copper 1.3 g/m² a year (bare and pre-patinated); titanium-zinc 3.2 g/m² a year (pre-patinated; bare zinc sheet about 2.6)","Urban runoff of Cu and Zn","pub","","Galster &amp; Helmreich 2022, Water 14: 291; steep façades release less, flat roofs more"),
+  ("Road runoff: Cu and Zn","Cu 65 and Zn 440 µg/L","Urban runoff from roads","ch","","Busy road in Burgdorf (Eawag road-runoff study)"),
+  ("Road runoff: other metals","As 1, Hg 0.05, Pb 10, Cd 0.5, Ni 8, Cr 8 µg/L","Urban runoff from roads","dev","high","Replace with measured runoff from the site"),
+  ("Other roofs","As 0.5, Hg 0.02, Pb 5, Cd 0.2, Cu 20, Zn 100, Ni 2, Cr 2 µg/L","Urban runoff from tile and flat roofs","dev","high","Roofs with some metal flashings and gutters; editable on the Release tab"),
+  ("Runoff coefficients","Roofs 0.9, roads 0.8 of the annual precipitation","Runoff volume","dev","low",""),
+  ("Combined-sewer overflows","20% of the stormwater leaves untreated through overflows","Metal reaching the river from a combined system","dev","high","Varies widely with the network and its retention volume; ask the canton or the plant for measured overflow volumes"),
+  ("Held back in the treatment plant","As 40, Hg 85, Pb 85, Cd 70, Cu 85, Zn 75, Ni 40, Cr 75% into the sludge; Swiss sludge is incinerated, so this share leaves the water path","Effluent load","dev","high","Within the range reported for conventional activated-sludge plants; replace with the plant's inflow and effluent data"),
+  ("Infiltration swales","90% held back in the swale topsoil, the rest reaches groundwater","Infiltrating systems","dev","med","Model the swale itself as a soil release to see how fast it fills up"),
+  ("Effluent at low flow","Effluent load at Q347 if imported, otherwise a third of the mean discharge","River check below the plant","dev","high","Same low-flow rule as the stress test; the result covers only the runoff modelled here, not the household wastewater"),
  ]),
  ("law","Swiss limit values",[
   ("Limits","TBDV drinking water as amended on 19 June 2026 (Pb 5 µg/L, to be met by 1 February 2036; total Cr 20 µg/L); AltlV Annex 1 and 3 as of 1 December 2025 (As 10 µg/L; Pb in gardens 300 mg/kg); GSchV; VBBo guide and trigger values; LRV","All status labels","law","","Check against the current text on fedlex.admin.ch"),
@@ -152,17 +185,21 @@ rows_all = [r for _,_,rs in sections for r in rs]
 cnt = {k:sum(1 for r in rows_all if r[3]==k) for k in B}
 hi = sum(1 for r in rows_all if r[3]=="dev" and r[4]=="high")
 toc = '\n'.join(f'      <a href="#{sid}">{E(t)}</a>' for sid,t,_ in sections)
-def row(r):
+def row(r, rid):
     item,val,used,basis,prio,note = r
     cls,lab = B[basis]
     pr = f'<span class="prio {prio}">{P[prio]}</span>' if basis=="dev" else ""
-    return f'<tr><td><b>{E(item)}</b></td><td>{val}</td><td>{E(used)}</td><td><span class="pill {cls}">{lab}</span>{pr}</td><td>{note}</td></tr>'
+    dp = prio if basis=="dev" else ""
+    rv = (f'<td class="rv"><select data-f="v" aria-label="Your verdict on {E(item)}"><option value="">–</option><option>Agree</option><option>Disagree</option>'
+          f'<option>Better value</option><option>Not my field</option></select><textarea data-f="c" rows="2" aria-label="Better value or comment on {E(item)}" placeholder="Better value or comment"></textarea>'
+          f'<input data-f="s" aria-label="Source for {E(item)}" placeholder="Source"></td>')
+    return f'<tr data-id="{rid}" data-prio="{dp}"><td><b>{E(item)}</b></td><td>{val}</td><td>{E(used)}</td><td><span class="pill {cls}">{lab}</span>{pr}</td><td>{note}</td>{rv}</tr>'
 body = ''.join(f'''
       <section id="{sid}">
         <h2>{E(t)}</h2>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>Item</th><th>Value</th><th>Affects</th><th>Basis</th><th>Note</th></tr></thead>
-          <tbody>{''.join(row(r) for r in rs)}</tbody>
+          <thead><tr><th>Item</th><th>Value</th><th>Affects</th><th>Basis</th><th>Note</th><th class="rv">Your review</th></tr></thead>
+          <tbody>{''.join(row(r, f"{sid}-{i+1}") for i, r in enumerate(rs))}</tbody>
         </table></div>
       </section>''' for sid,t,rs in sections)
 page = head + '''.man-body .tbl-wrap table{min-width:760px}
@@ -170,6 +207,13 @@ page = head + '''.man-body .tbl-wrap table{min-width:760px}
 .prio.high{color:var(--crit)}
 .prio.med{color:var(--warn)}
 td .pill{white-space:nowrap}
+.rv{display:none}
+body.reviewing .rv{display:table-cell; min-width:200px}
+.rv select,.rv textarea,.rv input{display:block; width:100%; box-sizing:border-box; margin:0 0 4px; font:inherit; font-size:12.5px; padding:4px 6px; border:1px solid var(--rule); border-radius:3px; background:var(--paper); color:var(--ink)}
+body.only-high tr[data-id]:not([data-prio="high"]){display:none}
+.review{border:1px solid var(--rule); border-radius:4px; padding:14px 16px; background:var(--surface); margin:14px 0}
+.review .rvrow{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:8px}
+.review input[type=text]{font:inherit; font-size:13px; padding:6px 8px; border:1px solid var(--rule); border-radius:3px; background:var(--paper); color:var(--ink); min-width:0; flex:1 1 180px}
 </style>
 </head>
 <body>
@@ -179,7 +223,7 @@ td .pill{white-space:nowrap}
       <a class="logo-link" href="index.html" aria-label="CHemTrace home"><svg class="logo-svg" viewBox="3.1 -70.8 550.3 72.8" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill="#FF3B3B" d="M38.8 -10.4Q51.9 -10.4 56.9 -23.4L69.5 -18.7Q65.4 -8.7 57.6 -3.9Q49.8 1 38.8 1Q22.2 1 13.2 -8.4Q4.1 -17.8 4.1 -34.7Q4.1 -51.7 12.8 -60.7Q21.6 -69.8 38.2 -69.8Q50.3 -69.8 57.9 -65Q65.5 -60.1 68.6 -50.7L55.9 -47.2Q54.3 -52.4 49.6 -55.4Q44.9 -58.5 38.5 -58.5Q28.7 -58.5 23.7 -52.4Q18.6 -46.4 18.6 -34.7Q18.6 -22.9 23.8 -16.6Q29 -10.4 38.8 -10.4ZM123.3 0V-29.5H93.3V0H78.9V-68.8H93.3V-41.4H123.3V-68.8H137.7V0Z"/><path fill="currentColor" d="M173 1Q161.1 1 154.7 -6.1Q148.3 -13.1 148.3 -26.7Q148.3 -39.7 154.8 -46.8Q161.3 -53.8 173.2 -53.8Q184.6 -53.8 190.6 -46.3Q196.6 -38.7 196.6 -24.2V-23.8H162.7Q162.7 -16.1 165.6 -12.1Q168.5 -8.2 173.7 -8.2Q181 -8.2 182.9 -14.5L195.8 -13.4Q190.2 1 173 1ZM173 -45.2Q168.2 -45.2 165.6 -41.8Q163 -38.4 162.8 -32.4H183.3Q183 -38.8 180.3 -42Q177.6 -45.2 173 -45.2ZM238.1 0V-29.6Q238.1 -43.6 230.1 -43.6Q226 -43.6 223.4 -39.3Q220.8 -35.1 220.8 -28.3V0H207V-41Q207 -45.3 206.9 -48Q206.8 -50.7 206.6 -52.8H219.7Q219.9 -51.9 220.1 -47.9Q220.4 -43.8 220.4 -42.3H220.6Q223.1 -48.4 226.9 -51.1Q230.7 -53.9 235.9 -53.9Q248 -53.9 250.6 -42.3H250.9Q253.6 -48.5 257.4 -51.2Q261.1 -53.9 266.9 -53.9Q274.7 -53.9 278.7 -48.6Q282.8 -43.4 282.8 -33.5V0H269.1V-29.6Q269.1 -43.6 261.1 -43.6Q257.1 -43.6 254.6 -39.7Q252 -35.8 251.8 -29V0ZM326.7 -57.7V0H312.3V-57.7H290.1V-68.8H349V-57.7ZM351.5 0V-40.4Q351.5 -44.8 351.4 -47.7Q351.3 -50.6 351.1 -52.8H364.2Q364.4 -52 364.6 -47.5Q364.8 -43 364.8 -41.6H365Q367 -47.1 368.6 -49.4Q370.2 -51.7 372.3 -52.8Q374.5 -53.9 377.7 -53.9Q380.3 -53.9 381.9 -53.1V-41.7Q378.6 -42.4 376.1 -42.4Q370.9 -42.4 368.1 -38.2Q365.2 -34.1 365.2 -25.9V0ZM402.6 1Q395 1 390.7 -3.2Q386.4 -7.4 386.4 -14.9Q386.4 -23.1 391.7 -27.4Q397.1 -31.7 407.2 -31.8L418.6 -32V-34.7Q418.6 -39.9 416.8 -42.4Q415 -44.9 410.9 -44.9Q407.1 -44.9 405.3 -43.2Q403.5 -41.5 403.1 -37.5L388.8 -38.1Q390.1 -45.8 395.8 -49.8Q401.6 -53.8 411.5 -53.8Q421.5 -53.8 426.9 -48.9Q432.3 -43.9 432.3 -34.9V-15.6Q432.3 -11.2 433.3 -9.5Q434.3 -7.8 436.7 -7.8Q438.2 -7.8 439.7 -8.1V-0.7Q438.5 -0.4 437.5 -0.1Q436.5 0.1 435.5 0.2Q434.6 0.4 433.5 0.5Q432.4 0.6 430.9 0.6Q425.7 0.6 423.3 -2Q420.8 -4.5 420.3 -9.4H420Q414.3 1 402.6 1ZM418.6 -24.5 411.6 -24.4Q406.8 -24.2 404.8 -23.3Q402.8 -22.5 401.7 -20.7Q400.7 -18.9 400.7 -16Q400.7 -12.3 402.4 -10.4Q404.2 -8.6 407 -8.6Q410.3 -8.6 412.9 -10.4Q415.6 -12.1 417.1 -15.2Q418.6 -18.3 418.6 -21.8ZM468.1 1Q456.1 1 449.5 -6.2Q443 -13.3 443 -26.1Q443 -39.2 449.6 -46.5Q456.2 -53.8 468.3 -53.8Q477.6 -53.8 483.7 -49.1Q489.8 -44.4 491.4 -36.2L477.5 -35.5Q477 -39.6 474.6 -42Q472.3 -44.4 468 -44.4Q457.4 -44.4 457.4 -26.7Q457.4 -8.4 468.2 -8.4Q472.1 -8.4 474.7 -10.9Q477.3 -13.3 478 -18.2L491.7 -17.6Q491 -12.2 487.9 -7.9Q484.7 -3.7 479.6 -1.3Q474.5 1 468.1 1ZM523.3 1Q511.4 1 505 -6.1Q498.6 -13.1 498.6 -26.7Q498.6 -39.7 505.1 -46.8Q511.6 -53.8 523.5 -53.8Q534.9 -53.8 540.9 -46.3Q546.9 -38.7 546.9 -24.2V-23.8H513Q513 -16.1 515.8 -12.1Q518.7 -8.2 524 -8.2Q531.2 -8.2 533.2 -14.5L546.1 -13.4Q540.5 1 523.3 1ZM523.3 -45.2Q518.5 -45.2 515.8 -41.8Q513.2 -38.4 513.1 -32.4H533.6Q533.2 -38.8 530.5 -42Q527.8 -45.2 523.3 -45.2Z"/></svg></a>
       <span class="kicker">Contaminants in Swiss landscapes · now As · Hg · Pb · Cd · Cu · Zn · Ni · Cr, more in progress</span>
       <h1>Assumptions</h1>
-      <p class="lede">Every default and assumption in the model, what it affects and where it comes from. Version 0.15.0, 25 November 2026.</p>
+      <p class="lede">Every default and assumption in the model, what it affects and where it comes from. Version ''' + VER + ''', 10 December 2026.</p>
     </div>
     <a class="btn" href="index.html">Open the platform</a>
   </header>
@@ -205,13 +249,70 @@ td .pill{white-space:nowrap}
             <tr><td><span class="pill check">Developer assumption</span></td><td>Set by the developer for this tool; needs expert review. Priority <span class="prio high">High</span> <span class="prio med">Medium</span> <span class="prio low">Low</span> shows how much it moves key results</td><td>''' + str(cnt["dev"]) + '''</td></tr>
           </tbody>
         </table></div>
+        <div class="review" id="review">
+          <b>Are you an expert in one of these fields? Please review the assumptions.</b>
+          <p style="margin:6px 0 0">Show the review fields, mark each item you know (agree, disagree, better value), add a value or source, and download your review as a CSV file. Start with the items marked high priority. Your entries stay in this browser until you download them.</p>
+          <div class="rvrow">
+            <button type="button" class="btn" id="rvToggle" aria-pressed="false">Review these assumptions</button>
+            <label><input type="checkbox" id="rvHigh"> High priority only</label>
+            <span class="mini" id="rvCount" role="status">0 reviewed</span>
+          </div>
+          <div class="rvrow">
+            <label class="sr-only" for="rvName">Your name</label><input type="text" id="rvName" placeholder="Your name" autocomplete="name">
+            <label class="sr-only" for="rvOrg">Institution</label><input type="text" id="rvOrg" placeholder="Institution" autocomplete="organization">
+          </div>
+          <div class="rvrow">
+            <button type="button" class="btn ghost" id="rvCsv">Download my review (CSV)</button>
+            <a class="btn ghost" href="mailto:litail@ethz.ch?subject=CHemTrace%20assumption%20review">Email it to the developer</a>
+            <span class="mini">Attach the downloaded file to the email.</span>
+          </div>
+        </div>
         <p>Most values can be changed in Advanced mode, and entering measured data replaces the default. The equations are listed under "Screening equations and assumptions" on the platform, and the comparison with measurements is on the <a href="validation.html">validation page</a>.</p>
       </section>''' + body + '''
       <p class="back"><a href="index.html">← Back to the platform</a> · <a href="manual.html">User manual</a> · <a href="validation.html">Validation</a></p>
     </main>
   </div>
+<script>
+(function(){
+  var KEY = "chemtrace-review-v1", VERSION = "''' + VER + '''", st = {};
+  try{ st = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){}
+  st.items = st.items || {};
+  var body = document.body, tog = document.getElementById("rvToggle"), hi = document.getElementById("rvHigh"), cnt = document.getElementById("rvCount");
+  function filled(x){ return x && (x.v || x.c || x.s); }
+  function count(){ var n = 0; for(var k in st.items){ if(filled(st.items[k])) n++; } cnt.textContent = n + " reviewed"; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} count(); }
+  document.querySelectorAll("tr[data-id]").forEach(function(tr){
+    var id = tr.getAttribute("data-id"), x = st.items[id] || {};
+    tr.querySelectorAll("[data-f]").forEach(function(el){
+      el.value = x[el.getAttribute("data-f")] || "";
+      el.addEventListener("input", function(){ var y = st.items[id] || (st.items[id] = {}); y[el.getAttribute("data-f")] = el.value; save(); });
+      el.addEventListener("change", function(){ var y = st.items[id] || (st.items[id] = {}); y[el.getAttribute("data-f")] = el.value; save(); });
+    });
+  });
+  ["rvName", "rvOrg"].forEach(function(k){ var el = document.getElementById(k); el.value = st[k] || ""; el.addEventListener("input", function(){ st[k] = el.value; save(); }); });
+  tog.addEventListener("click", function(){ var on = !body.classList.contains("reviewing"); body.classList.toggle("reviewing", on); tog.setAttribute("aria-pressed", String(on)); tog.textContent = on ? "Hide the review fields" : "Review these assumptions"; });
+  hi.addEventListener("change", function(){ body.classList.toggle("only-high", hi.checked); });
+  function csv(){
+    var q = function(v){ v = String(v == null ? "" : v).replace(/\\s+/g, " ").trim(); return /[",;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var rows = [["id", "section", "item", "value", "basis", "priority", "verdict", "better_value_or_comment", "source", "reviewer", "institution", "date", "model_version"]];
+    document.querySelectorAll("tr[data-id]").forEach(function(tr){
+      var x = st.items[tr.getAttribute("data-id")]; if(!filled(x)) return;
+      var td = tr.children;
+      rows.push([tr.getAttribute("data-id"), tr.closest("section").querySelector("h2").textContent, td[0].textContent, td[1].textContent, td[3].querySelector(".pill").textContent,
+        tr.getAttribute("data-prio"), x.v || "", x.c || "", x.s || "", st.rvName || "", st.rvOrg || "", new Date().toISOString().slice(0, 10), VERSION]);
+    });
+    return rows.map(function(r){ return r.map(q).join(","); }).join("\\r\\n") + "\\r\\n";
+  }
+  document.getElementById("rvCsv").addEventListener("click", function(){
+    var b = new Blob([csv()], {type:"text/csv;charset=utf-8"}), a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = "chemtrace-assumption-review.csv"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+  count();
+})();
+</script>
 
-  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr).<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.15.0, 25 November 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr).<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version ''' + VER + ''', 10 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 </body>
 </html>

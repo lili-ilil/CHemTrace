@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use CHemTrace, please cite it as below."
+title: "CHemTrace: screening estimates for metal contaminants in Swiss landscapes"
+type: software
+authors:
+  - family-names: Tai
+    given-names: Li-Ling
+    affiliation: "ETH Zürich"
+version: 0.21.0
+date-released: 2026-12-10
+url: "https://lili-ilil.github.io/CHemTrace/"
+repository-code: "https://github.com/lili-ilil/CHemTrace"
+keywords:
+  - trace metals
+  - contaminated sites
+  - environmental fate modelling
+  - Switzerland

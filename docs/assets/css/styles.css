@@ -595,7 +595,25 @@ footer .copy{display:block; margin-top:6px; color:var(--ink-2)}
 .fx-warn{margin:0; border-left:4px solid var(--warn); padding:6px 10px; font-size:13px; background:var(--chip); border-radius:3px}
 
 /* 0.15.0: screening priority, measurement plan, data import */
-.prio, .plan{margin-top:28px}
+.prio, .plan, .cmp, .rem{margin-top:28px}
+#remBody{margin-top:10px}
+#remBtn{margin-left:0}
+table.rem-tbl{min-width:820px}
+table.rem-tbl small{color:var(--ink-3)}
+.morris{margin-top:10px}
+.morris .btn.sm{margin-left:0}
+#morrisOut h4{margin:14px 0 6px}
+.cmp-ctl{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 4px}
+.cmp-ctl input[type=text]{font:inherit; font-size:13.5px; padding:7px 9px; border:1px solid var(--rule); border-radius:3px; background:var(--paper); color:var(--ink); min-width:0; flex:1 1 200px; max-width:320px}
+.cmp-file{position:relative; overflow:hidden}
+.cmp-file input{position:absolute; inset:0; opacity:0; cursor:pointer; width:100%}
+.cmp-file:focus-within{outline:2px solid var(--focus, var(--ink)); outline-offset:2px}
+table.cmp-tbl{min-width:1080px}
+table.cmp-tbl small{color:var(--ink-3)}
+table.cmp-tbl tr.cmp-cur td{background:var(--chip)}
+.cmp-act{white-space:nowrap}
+.cmp-act .btn + .btn{margin-left:6px}
+.sym-s{font-family:var(--f-mono); font-weight:600}
 .pmx{display:grid; gap:4px; margin:10px 0 16px; font-size:13px}
 .pmx-row{display:grid; grid-template-columns:minmax(150px, 1.3fr) repeat(4, minmax(0, 1fr)); gap:4px}
 .pmx-hd span{font-family:var(--f-mono); font-size:11px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; padding:2px 6px}
@@ -642,3 +660,22 @@ footer .copy{display:block; margin-top:6px; color:var(--ink-2)}
 .sp-hint{font-weight:600; color:var(--warn)}
 @media (max-width: 860px){ .pmx-row{grid-template-columns:repeat(4, minmax(0, 1fr))} .pmx-sev{grid-column:1 / -1; padding:6px 2px 0} .pmx-hd span:first-child{display:none} .prow-b{grid-template-columns:repeat(2, minmax(0, 1fr))} }
 @media (max-width: 520px){ .pmx-hd span{font-size:9.5px; padding:2px} .prow-b{grid-template-columns:minmax(0, 1fr)} .plan-list{padding-left:18px} .plan-list dl{grid-template-columns:minmax(0, 1fr)} }
+
+/* 0.16.0: over time */
+.tl{margin-top:28px}
+.tl-ctl{flex-wrap:wrap; gap:10px 18px}
+.tl-ctl input[type=number]{width:72px; font:inherit; font-size:13.5px; padding:4px 6px; border:1px solid var(--rule); border-radius:4px; background:var(--paper); color:var(--ink)}
+.tl-warm input[type=number]{width:58px}
+.tl-in{display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; font-size:13.5px}
+.tl-line{fill:none; stroke-width:2.2; stroke-linejoin:round}
+.tl-a{stroke:var(--metal)} .tl-b{stroke:var(--ink-2); stroke-dasharray:7 4} .tl-c{stroke:var(--water-deep); stroke-dasharray:2 3; stroke-width:2.6}
+.tl-lim{stroke:var(--crit); stroke-width:1.4; stroke-dasharray:5 4}
+.tl-lim-t{font-family:var(--f-mono); font-size:10.5px; fill:var(--crit)}
+.tl-now{stroke:var(--ink-3); stroke-width:1}
+.tl-now-t{font-family:var(--f-mono); font-size:10.5px; fill:var(--ink-3)}
+.tl-meas{fill:var(--surface); stroke:var(--ink); stroke-width:1.6} .tl-meas.nd{stroke-dasharray:2 2}
+.tl-sw{display:inline-block; width:22px; height:0; border-top:2.6px solid; vertical-align:middle; margin-right:6px}
+.tl-sw.tl-a{border-color:var(--metal)} .tl-sw.tl-b{border-top-style:dashed; border-color:var(--ink-2)} .tl-sw.tl-c{border-top-style:dotted; border-color:var(--water-deep)}
+.tl-sw.tl-limsw{border-top:2px dashed var(--crit)} .tl-sw.tl-meassw{width:10px; height:10px; border:1.6px solid var(--ink); border-radius:50%; background:var(--surface)}
+.tl-tbl td i.tl-sw{width:18px}
+.tl-plot svg{width:100%; height:auto; display:block}

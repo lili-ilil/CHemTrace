@@ -283,7 +283,7 @@
     </div>
     <aside class="intended" aria-label="Intended use">
       <p><b>Intended use.</b> An overview of the whole system: where the metal goes, which place to act on first and what to measure, so you can form assumptions and a first plan. Check that plan with site data and the specialised models under <a href="#further">Take it further</a>. Also for teaching and comparing scenarios. <b>Not for</b> deciding under the AltlV whether a site must be investigated further or remediated, designing remediation, predicting concentrations or arrival times at a specific well, or individual health-risk assessments. Several defaults are assumptions that experts have not yet reviewed.</p>
-      <p class="imeta"><a href="manual.html#intended">Intended use and limits</a> · <a href="assumptions.html">All assumptions</a> · <a href="validation.html">Validation</a> · Version 0.15.0, 25 November 2026 · Feedback: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></p>
+      <p class="imeta"><a href="manual.html#intended">Intended use and limits</a> · <a href="assumptions.html">All assumptions</a> (<a href="assumptions.html#review">experts: review them</a>) · <a href="validation.html">Validation</a> · Version 0.21.0, 10 December 2026 · Feedback: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></p>
     </aside>
     <div class="res-grid" id="resGrid"></div>
     <div class="prio" id="prio">
@@ -302,6 +302,41 @@
       </div>
       <div id="planBody"></div>
       <p class="sp-note">A starting point for a sampling plan. Investigations under the AltlV and VBBo follow the federal sampling guidance and need a specialist; the canton can tell you what applies.</p>
+    </div>
+    <div class="rem" id="rem">
+      <div class="bud-head">
+        <h3>Remedial targets: how much is acceptable?</h3>
+        <p>The model run backwards: for each receptor, the largest release (and for soil the topsoil concentration it leaves) at which the Swiss value is just met, as a best estimate and in 90% of the uncertainty runs. Takes about a second.</p>
+      </div>
+      <button type="button" class="btn sm" id="remBtn">Calculate remedial targets</button>
+      <div id="remBody" aria-live="polite"></div>
+    </div>
+    <div class="cmp" id="cmp">
+      <div class="bud-head">
+        <h3>Priority list: which site first, what to check, and why</h3>
+        <p>Rank many sites at once: import a table with one site per row (up to 25 at a time; download the template), or add the open scenario and then the next. Every site is recalculated with the current model and ranked by its most urgent link: the rating (including your own decisions), then who is exposed, how soon, and how far above the Swiss value. For each site the table says why, and what to check first on site. The list stays in this browser; save it as a file to keep or share it.</p>
+      </div>
+      <div class="cmp-ctl">
+        <label class="sr-only" for="cmpName">Name for this scenario</label>
+        <input type="text" id="cmpName" maxlength="80" autocomplete="off">
+        <button type="button" class="btn sm" id="cmpAdd">Add this scenario</button>
+        <label class="btn ghost sm cmp-file">Import sites (CSV)<input type="file" id="cmpImport" accept=".csv,.txt,text/csv,text/plain"></label>
+        <button type="button" class="btn ghost sm" id="cmpTemplate">Template</button>
+        <button type="button" class="btn ghost sm" id="cmpCsv">Download table (CSV)</button>
+        <button type="button" class="btn ghost sm" id="cmpJson">Save list</button>
+        <label class="btn ghost sm cmp-file">Load list<input type="file" id="cmpLoad" accept=".json,application/json"></label>
+        <button type="button" class="btn ghost sm" id="cmpClear">Clear</button>
+      </div>
+      <p class="mini" id="cmpMsg" role="status" aria-live="polite"></p>
+      <div id="cmpBody"></div>
+      <p class="sp-note">A screening ranking to plan the order of work across sites, not a legal ranking: compare scenarios that were set up with the same care and the same kind of data.</p>
+    </div>
+    <div class="tl" id="tl">
+      <div class="bud-head">
+        <h3>Over time: how bad is it now, and what if it continues?</h3>
+        <p>Month by month, with the weather of each month: the same release run in the past and stopped now, run in the past and continuing, or started only now. Import a MeteoSwiss station file or a discharge series (Import data tab) to use real weather; choose a warmer climate to see the future under CH2025-type change.</p>
+      </div>
+      <div id="tlBody"></div>
     </div>
     <div class="spread" id="spread">
       <div class="bud-head">
@@ -426,6 +461,7 @@
       <div class="ctl"><label class="ctl-label" for="sensSel">Result</label><select id="sensSel"></select></div>
       <div class="sens-table" id="sensRows"></div>
       <p class="sens-note" id="sensNote"></p>
+      <div class="morris"><button type="button" class="btn ghost sm" id="morrisBtn">Check with a global method (Morris)</button><div id="morrisOut" aria-live="polite"></div></div>
     </div>
     <div class="sugg"><h3>Where and how to trap it</h3><ul class="trap" id="suggList"></ul></div>
     <div class="further" id="further">
@@ -586,7 +622,7 @@
     </ul>
   </section>
 
-  <footer>Built from literature and Swiss federal sources, checked November 2026. Explore mode is qualitative: flow weights and mobility levels are indicative. Advanced mode gives screening estimates from documented equations and does not replace a site investigation. Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.15.0, 25 November 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>Built from literature and Swiss federal sources, checked November 2026. Explore mode is qualitative: flow weights and mobility levels are indicative. Advanced mode gives screening estimates from documented equations and does not replace a site investigation. Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.21.0, 10 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 <script>
 window.addEventListener("load", function(){

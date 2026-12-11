@@ -61,8 +61,12 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
       <a href="#map">Pick a site from the map</a>
       <a href="#import">Import data</a>
       <a href="#results">Reading the results</a>
+      <a href="#unsat">From topsoil to groundwater</a>
       <a href="#priority">Where to act first</a>
       <a href="#measure">What to measure next</a>
+      <a href="#compare">Priority list for many sites</a>
+      <a href="#remedial">Remedial targets</a>
+      <a href="#overtime">Over time</a>
       <a href="#spreadmap">Where to act: the spread map</a>
       <a href="#budget">Where the metal ends up</a>
       <a href="#forms">Which forms, in which phase</a>
@@ -95,7 +99,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
 
       <section id="intended">
         <h2>Intended use and limits</h2>
-        <p class="lead">CHemTrace gives an overview of the whole system: soil, air, groundwater, rivers and lakes together. Use it to form assumptions and a first plan of where to act and what to measure. The detail belongs in specialised models and site investigations; the platform hands its inputs to them (see <a href="#further">Take it further</a>). Version 0.15.0 is a research prototype: transparent and documented, but not yet reviewed by independent experts.</p>
+        <p class="lead">CHemTrace gives an overview of the whole system: soil, air, groundwater, rivers and lakes together. Use it to form assumptions and a first plan of where to act and what to measure. The detail belongs in specialised models and site investigations; the platform hands its inputs to them (see <a href="#further">Take it further</a>). Version 0.21.0 is a research prototype: transparent and documented, but not yet reviewed by independent experts.</p>
         <ol class="steps">
           <li><b>Overview here.</b> Follow the release through all compartments, see where most of it ends up and which result is close to a Swiss limit.</li>
           <li><b>First plan.</b> Rank the places to act and the measurements that narrow the range most (spread map, mass budget, uncertainty drivers).</li>
@@ -112,9 +116,22 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
         <ul>
           <li><b>Precision.</b> Results are shown with two significant figures because they are often uncertain by a factor of 10 or more. Read the 90% range first.</li>
           <li><b>Assumptions.</b> Several defaults were set by the developer without a published source. The <a href="assumptions.html">assumptions page</a> lists every one, and says which need expert review.</li>
-          <li><b>Validation.</b> The model matches 8 of 17 published Swiss benchmarks and 5 partly; arrival times in groundwater, antimony seepage and mercury loss from topsoil do not match. See the <a href="validation.html">validation page</a>.</li>
+          <li><b>Validation.</b> The model matches 8 of 17 published Swiss benchmarks and 5 partly; arrival times in groundwater, antimony seepage and mercury loss from topsoil do not match. See the <a href="validation.html">validation page</a>. A further 54 cases, mostly from other regions, are run by a validation harness: soil Kd for cadmium, copper and lead holds up in Swedish field soils, while wetland soils (fen, peat, gyttja) lie outside the range of the Kd relations. For waterlogged soils and soils with more than 10% organic carbon the platform widens the Kd uncertainty and says so beside the Kd result: measure Kd there.</li>
           <li><b>Swiss law.</b> Contaminated-site decisions rest on measured soil, eluate and groundwater data. Check limit values against the current text on fedlex.admin.ch.</li>
+          <li><b>Experts welcome.</b> The <a href="assumptions.html#review">assumptions page</a> has a review form: mark each assumption you know (agree, disagree, better value), add a source and send the file to the developer.</li>
         </ul>
+        <h3>Where it fits in the contaminated-site procedure</h3>
+        <p>Under the AltlV the canton runs each step and decides on measured data. CHemTrace can support the people doing the work, but it never replaces a step.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Step under the AltlV</th><th>What CHemTrace can add</th><th>What it cannot do</th></tr></thead>
+          <tbody>
+            <tr><td><b>Register</b> (Kataster der belasteten Standorte)</td><td>Nothing: look the site up in the cantonal register.</td><td>Decide whether a site is polluted</td></tr>
+            <tr><td><b>Preliminary investigation</b> (Voruntersuchung: history and first measurements)</td><td>Which media and pathways matter for the metal and the site; a sampling plan (What to measure next); where the plume would go (spread map)</td><td>Replace the historical and technical investigation</td></tr>
+            <tr><td><b>Assessment</b> of the need for monitoring or remediation</td><td>Orientation: how far measured values sit from the AltlV values, and under which conditions they could rise (stress tests, Over time)</td><td>Classify a site; the canton assesses on measured eluate, seepage and groundwater values</td></tr>
+            <tr><td><b>Detailed investigation</b> (Detailuntersuchung)</td><td>Input files for PHREEQC, HYDRUS-1D and MODFLOW 6; the inputs that drive the uncertainty (what to measure first)</td><td>Site-specific transport modelling</td></tr>
+            <tr><td><b>Remediation project and monitoring</b></td><td>Rough comparison of stopping the source with letting it continue (Over time), and of several sites (Compare sites)</td><td>Design or approve measures</td></tr>
+          </tbody>
+        </table></div>
       </section>
 
 
@@ -162,11 +179,11 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
         <div class="tbl-wrap"><table>
           <thead><tr><th>Tab</th><th>What you set</th><th>Matters most for</th></tr></thead>
           <tbody>
-            <tr><td><b>Release</b></td><td>Where it is released (soil, air, road traffic for lead, groundwater, river, glacier melt for arsenic, mercury and lead), chemical form, release pattern, amount, duration, area or footprint, assessment horizon</td><td>Every result: form and amount come first</td></tr>
+            <tr><td><b>Release</b></td><td>Where it is released (soil, air, road traffic for lead, groundwater, river, urban runoff from roofs and roads, glacier melt for arsenic, mercury and lead), chemical form, release pattern, amount, duration, area or footprint, assessment horizon</td><td>Every result: form and amount come first</td></tr>
             <tr><td><b>Site &amp; climate</b></td><td>Precipitation, infiltration share, elevation, background fine dust (PM10, PM2.5)</td><td>Leaching to groundwater; snow cover; air quality context</td></tr>
             <tr><td><b>Air &amp; surface</b></td><td>Release height, wind speed and prevailing direction, particle sizes, forest and sealed shares, drainage, snow, Hg⁰ emission from soil, blown dust, background deposition and air</td><td>How much of an air release lands nearby and where it goes next; the deposition zone on the spread map</td></tr>
-            <tr><td><b>Soil</b></td><td>pH, organic carbon, iron oxides, phosphate, water regime, mixing depth, background, erosion, measured Kd</td><td>pH for lead, cadmium, zinc and nickel; pH and organic carbon for copper; iron and waterlogging for arsenic and chromium; organic carbon for mercury</td></tr>
-            <tr><td><b>Groundwater</b></td><td>Aquifer type, depth to water table, hydraulic conductivity, gradient, redox, background</td><td>Groundwater concentration and travel time</td></tr>
+            <tr><td><b>Soil</b></td><td>pH, organic carbon, iron oxides, phosphate, water regime, topsoil mixing depth, background, erosion, measured Kd; below the topsoil: depth of the soil, subsoil pH, organic carbon and measured Kd</td><td>pH for lead, cadmium, zinc and nickel; pH and organic carbon for copper; iron and waterlogging for arsenic and chromium; organic carbon for mercury</td></tr>
+            <tr><td><b>Groundwater</b></td><td>Aquifer type, depth to water table, water content and dispersivity above the water table, hydraulic conductivity, gradient, redox, aquifer iron and organic carbon, background</td><td>Groundwater concentration and travel time; the aquifer material also sets the Kd of the deposits above the water table</td></tr>
             <tr><td><b>River &amp; lake</b></td><td>Discharge, suspended sediment, lake trophic state, season, bottom-water oxygen (or estimate it from the trophic state), dissolved organic carbon, pH, sulfate, wetlands; for Hg, the escape of Hg⁰ gas from lake water</td><td>River results; mercury methylation; forms in lake water</td></tr>
             <tr><td><b>Budget &amp; floods</b></td><td>Groundwater path to the river, fast-path share, lake residence time, lake trapping, flood soil loss, flood delivery, floodplain deposition</td><td>The mass budget: where the metal sits after 1–100 years</td></tr>
             <tr><td><b>Redox (optional)</b></td><td>Switch on the redox ladder: days of topsoil saturation, natural organic carbon in the water reaching the aquifer, organic contamination as an electron donor (fuel or oil, landfill leachate, sewage or manure, or other organic carbon), manganese oxides</td><td>Gives the predominant terminal electron-accepting process below the source, which CHemTrace uses as the aquifer redox condition (and as the water regime if you give saturation days); matters most for arsenic and for releases rich in organic matter</td></tr>
@@ -181,7 +198,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li>An invalid value turns red with a message, and the last valid value is kept.</li>
           <li><b>Conditions from your inputs</b> shows the redox and pH state worked out from your inputs. It also drives the landscape animation.</li>
           <li><b>Copy inputs</b> and <b>Paste inputs</b> share a scenario as text with a colleague.</li>
-          <li><b>Release pattern.</b> Continuous or single event can be chosen for releases to soil and air. Releases straight into groundwater or a river, and the calculated road and glacier releases, are steady by construction: the menu then stays on Continuous and says why. For a one-off spill into groundwater, release it to the soil surface as a single event, or spread its mass over the years it keeps leaking.</li>
+          <li><b>Release pattern.</b> Continuous or single event can be chosen for releases to soil and air. Releases straight into groundwater or a river, and the calculated road, urban-runoff and glacier releases, are steady by construction: the menu then stays on Continuous and says why. For a one-off spill into groundwater, release it to the soil surface as a single event, or spread its mass over the years it keeps leaking.</li>
         </ul>
       </section>
 
@@ -268,6 +285,26 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
         </ul>
       </section>
 
+      <section id="unsat">
+        <h2>From the topsoil to groundwater</h2>
+        <p class="lead">The topsoil mixing depth (20–50 cm) only sets the topsoil concentration and the seepage leaving it. On its way to groundwater that seepage crosses the rest of the soil and the loose deposits above the water table, and both hold metal back.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Layer</th><th>From – to</th><th>Kd from</th><th>Where to set it</th></tr></thead>
+          <tbody>
+            <tr><td><b>Topsoil</b></td><td>0 – mixing depth</td><td>Soil pH, organic carbon, iron oxides, phosphate (or your measured Kd)</td><td>Soil tab</td></tr>
+            <tr><td><b>Subsoil</b></td><td>Mixing depth – depth of the soil (default 1 m; 50 cm in the Jura, 80 cm in Valais and Ticino)</td><td>Subsoil pH (empty: topsoil pH) and organic carbon (empty: 30% of the topsoil value), or your measured subsoil Kd</td><td>Soil tab</td></tr>
+            <tr><td><b>Loose deposits</b></td><td>Depth of the soil – water table</td><td>Groundwater pH, aquifer iron oxides and organic carbon, oxic (or your measured aquifer Kd); bulk density 1.8 kg/L, water content 0.12</td><td>Groundwater tab</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li><b>How it is calculated.</b> As in the German leachate-prognosis tool ALTEX-1D: one-dimensional advection and dispersion with linear sorption, a release that stops (or a topsoil that drains), and the concentration judged where the seepage reaches the water table. Dispersivity is 10% of the depth by default.</li>
+          <li><b>What you see.</b> <i>Travel time to the water table</i> lists each layer with its Kd and travel time. <i>Seepage at the water table, added metal</i> gives the highest concentration that arrives there and when. <i>Groundwater under the source</i> divides it by the dilution factor; the fast-path share bypasses the layers.</li>
+          <li><b>Why it matters.</b> A short release that spreads over centuries of travel arrives much diluted; a release that lasts longer than the travel-time spread arrives almost undiminished. Lead and Cr(III) are also limited by their solubility at the pH of each layer, so a calcareous subsoil keeps lead seepage low.</li>
+          <li><b>What to enter.</b> The depth of the soil and the subsoil pH from a soil profile or the cantonal soil map: a calcareous subsoil (pH 7.5–8.2 on moraine, Molasse and limestone) changes the result most. Measure pH and carbonate in the profile down to the soil base.</li>
+          <li><b>Limits.</b> Matrix flow only: cracks, root channels, colloids and dissolved organic carbon can carry metal down in years. At Swiss shooting ranges lead reached the groundwater within decades, which matrix flow cannot explain: set a fast-path share (Budget &amp; floods tab) to test this. The Kd of the deposits comes from soil relations; clean gravel has less surface, so measure it where the result depends on it.</li>
+        </ul>
+      </section>
+
       <section id="priority">
         <h2>Where to act first: screening priority</h2>
         <p class="lead">Below the result cards, every link from the source to someone or something exposed is rated Act now, Measure first, Monitor or Record only. This is a screening priority, not a legal classification: under the AltlV the canton decides whether a contaminated site needs monitoring or remediation, and how urgently.</p>
@@ -283,6 +320,8 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <thead><tr><th>Rule</th><th>Rating</th></tr></thead>
           <tbody>
             <tr><td>A measured value (Import data tab) is above the Swiss value</td><td><span class="pill crit">Act now</span></td></tr>
+            <tr><td>The background alone (soil, groundwater or river background on the Site, Groundwater and River tabs) is above the Swiss value: judged by what the release adds. Adds less than 10% of the value</td><td><span class="pill info">Record only</span>: a question for the canton's monitoring, not for this source</td></tr>
+            <tr><td>Background above the value, and the release adds 10–100% of the value</td><td><span class="pill warn">Monitor</span>; more than the value: the rules below apply</td></tr>
             <tr><td>The model is above in at least half the runs, but your measurements are below</td><td><span class="pill check">Measure first</span></td></tr>
             <tr><td>At least 90% of the runs are above, the impact is now or within 5 years, and the consequence is high or medium</td><td><span class="pill crit">Act now</span></td></tr>
             <tr><td>At least 90% of the runs are above the soil guide value (low consequence)</td><td><span class="pill check">Measure first</span>: confirm and find the cause</td></tr>
@@ -295,7 +334,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           </tbody>
         </table></div>
         <ul>
-          <li>The child dose is rated against 10% of the health reference, the share of it that Swiss values allot to soil.</li>
+          <li>The child dose is rated against 10% of the health reference, the share of it that Swiss values allot to soil. For lead, ordinary garden background soil already gives a dose above that share, so the background rule above decides: the release is judged by what it adds.</li>
           <li><b>Your decision:</b> each link has a menu to set your own rating and a field for the reason. Both, and the suggested rating, go into the report.</li>
           <li><b>No-regret measures</b> under the matrix are cheap steps that help in every scenario, such as stopping the source, keeping soil covered or liming acidic soil.</li>
         </ul>
@@ -312,6 +351,46 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li>Values you have already imported are counted on each item.</li>
         </ul>
         <p>It is a starting point for a sampling plan. Investigations under the AltlV and VBBo follow the federal sampling guidance and need a specialist.</p>
+      </section>
+
+      <section id="compare">
+        <h2>Priority list: which site first, what to check, and why</h2>
+        <p class="lead">With several sites, metals or release scenarios, the priority list ranks them by their most urgent link and says, for each, why and what to check first on site.</p>
+        <ul>
+          <li><b>Import many sites at once:</b> press <i>Template</i>, fill one row per site in Excel or any editor, save as CSV and press <i>Import sites (CSV)</i>. Up to 25 sites per import. Columns: name, metal, preset (plateau, jura, visp, ticino), release (soil, air, groundwater, river, road, urban runoff), amount_kg_per_yr, years, area_m2, land_use (garden, agri, forest, ind), drinking_water (yes, no), soil_pH, organic_carbon_pct, aquifer (porous, karst, fractured), depth_to_groundwater_m and, if you have them, measured values: soil_measured_mg_kg, seepage_measured_ug_L, groundwater_measured_ug_L, river_measured_ug_L. Empty cells keep the preset's value. Commas or semicolons and decimal commas both work, and any input name of the platform can be used as a column too.</li>
+          <li><b>Why and what to check:</b> each row gives the reason for its rating and the first measurement of its plan, with where to take it. The downloaded CSV adds how and when, and the second measurement.</li>
+          <li><b>Add a scenario:</b> give it a name (empty: the preset or map site) and press <i>Add this scenario</i>. Then change the site, metal or release, and add the next one. The scenario open now is shown in the table too, marked <i>open now, not added</i>.</li>
+          <li><b>Ranking:</b> first by the highest rating of any link (Act now before Measure first before Monitor before Record only, with your own decisions), then by consequence, by time to impact, and by how many times the value is exceeded.</li>
+          <li><b>Always current:</b> saved scenarios keep their inputs, not their results, and are recalculated with the model version you are using.</li>
+          <li><b>Open</b> loads a saved scenario to look at or change it; add it again to keep the change. <b>Download table</b> gives a CSV with the ranking, the most urgent link and the number of links per rating. <b>Save list</b> and <b>Load list</b> keep the scenarios in a file, for another computer or a colleague; otherwise the list stays in this browser only.</li>
+          <li>Up to 50 scenarios. From the console, <code>CHemTrace.compare([{name, metal, inputs}, …])</code> gives the same ranking.</li>
+        </ul>
+        <p>Compare scenarios that were set up with the same care: one with measured inputs and one with defaults are not equally certain, and the ranking cannot see that.</p>
+      </section>
+
+      <section id="remedial">
+        <h2>Remedial targets: how much is acceptable?</h2>
+        <p class="lead">For releases to soil, groundwater and rivers, the platform runs the model backwards: for each receptor it finds the largest release at which the Swiss value is just met.</p>
+        <ul>
+          <li><b>Receptors:</b> seepage water leaving the topsoil (AltlV concentration value), groundwater (drinking-water limit, or the AltlV value if it is not used for drinking) and the river (GSchV value).</li>
+          <li><b>Best estimate and 90%:</b> the acceptable release for the default inputs, and the release that meets the value in 90% of the uncertainty runs. Plan with the 90% column.</li>
+          <li><b>Topsoil target:</b> for soil releases, the peak topsoil concentration that the acceptable release leaves, which is the soil remediation target for that receptor under this site's conditions.</li>
+          <li><b>Change needed:</b> how much the release must drop, or how much room there is. "Background alone is above" means the receptor fails even without the source; "not limiting" means the receptor would need an implausible release, or more time than the horizon, to fail.</li>
+          <li>The method is the same idea as remedial-target back-calculations used in contaminated-land practice. The targets inherit every model assumption: confirm them with site Kd or eluate tests before they go into a remediation concept. Under the AltlV the canton sets remediation goals. From the console: <code>CHemTrace.remedialTargets(metal, inputs)</code>.</li>
+        </ul>
+      </section>
+
+      <section id="overtime">
+        <h2>Over time: how bad is it now, and what if it continues?</h2>
+        <p class="lead">The same release, month by month, in three scenarios: released in the past and stopped now, released in the past and continuing, and released only from now on. It answers "how bad is it now" for an old source and "what happens if it goes on" for planning.</p>
+        <ul>
+          <li><b>Past release started in</b> sets when the past release began; <b>Future release lasts</b> sets how long the continuing and the new release run; <b>Look ahead</b> sets how far the chart goes.</li>
+          <li><b>Weather.</b> Without imported data, each month gets the average climate from your precipitation and the site elevation (colder months recharge more; below 0 °C precipitation is stored as snow and melts in the next warmer month). Import a MeteoSwiss station file on the Import data tab and click <b>Use as weather history</b>: past months then use the real precipitation and temperature of each month, so wet years leach and erode more. A discharge series can replace the estimated monthly river flow.</li>
+          <li><b>Future weather:</b> average climate; a repeat of the imported record; or a warmer climate. CH2025 gives about +4.9 °C for Switzerland at 3 °C global warming, drier summers, slightly wetter winters and heavier rain. The precipitation changes are yours to set (defaults: winter +10%, summer −15%, heavy rain +10%), ideally from the CH2025 web atlas for your region.</li>
+          <li><b>The table</b> gives, for each scenario, the value now, the highest value in the period, and the first year above the Swiss value. Your measured values with a date appear as circles on the chart.</li>
+          <li>Best estimate only. Groundwater follows the seepage after crossing the subsoil and deposits, spread out by dispersion, with the fast-path share arriving within the month; the river carries eroded soil, so storms and snowmelt show as peaks.</li>
+        </ul>
+        <p><b>Try this:</b> copper, Load example: vineyard. The seepage keeps rising while spraying continues and stays almost level after it stops: copper leaves vineyard soil over centuries, so a stop now does not bring the soil back for generations.</p>
       </section>
 
       <section id="spreadmap">
@@ -392,6 +471,8 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li>Longer bars mean a stronger link. The number is a rank correlation from −1 to +1. "Raises the result" means a higher input value gives a higher result.</li>
           <li><b>Measure first</b> names the input to measure to narrow the range most, and how.</li>
           <li>Enter a measured value (for example a measured Kd) and run again: that input's bar shrinks because its spread is narrower.</li>
+          <li><b>Soil pH</b> is one of the uncertain inputs (±0.3 units). The soil Kd and the lead and Cr(III) solubility follow it in the same run, so they no longer vary independently of each other.</li>
+          <li><b>Check with a global method (Morris).</b> The rank correlation can miss inputs that act together or only beyond a threshold. The button runs a Morris screening: each input is stepped across its range, one at a time, along 20 random paths through the other inputs. μ* is the overall effect; a large σ/μ* means the input acts non-linearly or interacts with others. When both methods put the same input first, measure it; when they disagree, the inputs interact and both are worth measuring.</li>
         </ul>
       </section>
 
@@ -405,6 +486,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li><b>Forests, snow, sealed ground.</b> Forests catch more fine dust and take up Hg⁰ through their leaves, which reaches the soil with the autumn litter. Snow holds what lands on it until melt; much of the mercury returns to air first. Rain on roofs and roads drains to streams, treatment plants or road shoulders, as you set it.</li>
           <li><b>Back to air.</b> Mercury in topsoil slowly returns to air as Hg⁰, and wind lifts a little dust from bare ground.</li>
           <li><b>Roads and glaciers.</b> Road traffic (lead only for now) is calculated from traffic, road length and an emission factor; most of it stays within 5 m of the road. Glacier melt releases metal deposited from air in 1950–1990 into the glacier stream.</li>
+          <li><b>Urban runoff.</b> Choose <i>Urban runoff: roofs and roads</i> as the release to follow rain from roofs and roads through the drainage system. Copper and zinc roofs release a fixed amount per square metre and year (1.3 g Cu, 3.2 g Zn on titanium-zinc; Galster &amp; Helmreich 2022); other roofs and roads release runoff × concentration, with the Cu and Zn defaults for a busy road from the Eawag study in Burgdorf and all other defaults marked as assumptions. In a combined sewer, part of the stormwater overflows untreated at heavy rain and the rest reaches the treatment plant, which holds part of the metal back in the sludge (incinerated in Switzerland); in a separate system everything reaches the stream; with infiltration it stays in the swale soil or reaches groundwater. The effluent flows every day, so the river is also checked at low flow (Q347 from the Import data tab, otherwise a third of the mean discharge). Overflow share and plant removal are assumptions: replace them with the plant's and the canton's data. The sewer support layer on the map shows where the canton publishes its pipes.</li>
           <li><b>Air quality.</b> PM10 and PM2.5 annual means come from the FOEN maps when you fill inputs from the map. They are context: the dust people already breathe before the release.</li>
         </ul>
         <p><b>Try this:</b> lead, Swiss Plateau preset, release to air, PbO dust, 3,000 kg/yr, release height 15 m, prevailing wind from the southwest. The spread map at 50 years shows topsoil above the VBBo guide value up to about 330 m from the stack, stretching to the northeast.</p>
@@ -647,7 +729,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
     </main>
   </div>
 
-  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.15.0, 25 November 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.21.0, 10 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 </body>
 </html>
