@@ -35,67 +35,32 @@
         </select>
       </div>
     </div>
-  </header>
-
-  <nav class="jump" aria-label="Sections">
-    <a href="#explorer">Explorer</a><a href="#inputs">Inputs for a professional run</a><a href="#limits">Swiss reference values</a><a href="#data">Swiss data to connect</a><a href="#roadmap">From explainer to model</a><a href="#sources">Sources</a><a href="manual.html"><b>User manual</b></a><a href="validation.html">Validation</a><a href="assumptions.html">Assumptions</a>
-  </nav>
-
-  <div class="controls" id="explorer">
-    <div class="ctl"><span class="ctl-label" id="lblMode">Mode</span>
-      <div class="seg" role="radiogroup" aria-labelledby="lblMode" id="modeSeg">
-        <button role="radio" aria-checked="true" data-mode="explore" id="mExplore">Explore</button>
-        <button role="radio" aria-checked="false" data-mode="advanced" id="mAdv">Advanced</button>
-      </div></div>
-    <div class="ctl" id="ctlDerived" hidden><span class="ctl-label">Conditions from your inputs</span><span class="derived" id="derivedTxt"></span></div>
-    <div class="ctl" id="ctlRedox"><span class="ctl-label" id="lblRedox">Redox</span>
-      <div class="seg" role="radiogroup" aria-labelledby="lblRedox" data-key="redox">
-        <button role="radio" aria-checked="true" data-v="oxic" id="rdOx">Oxic</button>
-        <button role="radio" aria-checked="false" data-v="reducing" id="rdRed">Reducing</button>
-      </div></div>
-    <div class="ctl" id="ctlPh"><span class="ctl-label" id="lblPh">Soil &amp; water pH</span>
-      <div class="seg" role="radiogroup" aria-labelledby="lblPh" data-key="ph">
-        <button role="radio" aria-checked="true" data-v="calc" id="phCalc">Calcareous 7–8</button>
-        <button role="radio" aria-checked="false" data-v="acid" id="phAcid">Acidic 4–5</button>
-      </div></div>
-    <div class="ctl"><span class="ctl-label" id="lblWater">Water regime</span>
-      <div class="seg" role="radiogroup" aria-labelledby="lblWater" data-key="water">
-        <button role="radio" aria-checked="true" data-v="base" id="wBase">Base flow</button>
-        <button role="radio" aria-checked="false" data-v="melt" id="wMelt">Snowmelt</button>
-        <button role="radio" aria-checked="false" data-v="storm" id="wStorm">Storm</button>
-      </div></div>
-    <div class="ctl"><span class="ctl-label">Flows</span>
-      <button class="playbtn" id="playBtn" aria-pressed="false"><span id="playIcon">❚❚</span> <span id="playTxt">Pause</span></button></div>
-    <div class="ctl ctl-end"><span class="ctl-label" id="lblTheme">Theme</span>
+    <div class="ctl hdr-ctl">
+      <nav class="hdr-links" aria-label="Documents"><a href="manual.html">Manual</a><a href="assumptions.html">Assumptions</a><a href="validation.html">Validation</a></nav>
+      <span class="ctl-label sr-only" id="lblTheme">Theme</span>
       <div class="seg" role="radiogroup" aria-labelledby="lblTheme" id="themeSeg">
         <button role="radio" aria-checked="true" data-theme="light" id="thLight">Light</button>
         <button role="radio" aria-checked="false" data-theme="dark" id="thDark">Dark</button>
-      </div></div>
-  </div>
-
-  <section class="adv" id="adv" hidden aria-labelledby="advTitle">
-    <div class="adv-bar">
-      <div class="adv-title">
-        <h2 id="advTitle">Scenario inputs</h2>
-        <p>Enter a release and site data. Results update as you type and appear on the profile, in the side panel and under Screening results.</p>
       </div>
-      <div class="adv-actions">
+    </div>
+  </header>
+
+  <nav class="stp-nav" id="stepNav" role="tablist" aria-label="Steps"></nav>
+
+  <section class="step" id="step-site" data-step="site" role="tabpanel" aria-labelledby="stp-site" hidden>
+    <div class="step-head">
+      <div class="step-title"><span class="step-n">1</span><h2>Choose the site</h2><button type="button" class="qbtn" aria-expanded="false" aria-controls="help-site" title="What is on this step and how it is calculated">?</button></div>
+      <p class="step-intro">Pick a place on the map or a Swiss preset. Its climate, soil, aquifer and background values fill the inputs.</p>
+    </div>
+    <div class="help-box" id="help-site" hidden></div>
+    <div class="site-bar"><div class="adv-actions">
         <label class="mini" for="presetSel">Swiss site preset</label>
         <select id="presetSel"></select>
         <button class="btn ghost" id="applyPreset">Apply preset</button>
         <button class="btn" id="loadExample">Load example</button>
-        <button class="btn ghost" id="copyJson">Copy inputs</button>
-        <button class="btn ghost" id="pasteJson">Paste inputs</button>
-        <button class="btn ghost" id="copyReport">Copy report</button>
-      </div>
-    </div>
-    <div class="json-box" id="jsonBox" hidden>
-      <label class="mini" for="jsonTxt">Inputs as JSON</label>
-      <textarea id="jsonTxt" rows="7" spellcheck="false"></textarea>
-      <div class="json-row"><button class="btn" id="jsonApply">Apply</button><button class="btn ghost" id="jsonClose">Close</button><span class="mini" id="jsonMsg" role="status"></span></div>
-    </div>
-    <div class="site-pick" id="sitePick">
-      <div class="sp-head"><h3>Pick a site in Switzerland</h3><p>Click the map or enter LV95 coordinates. The site's climate, soil, aquifer and background values can then fill the inputs below.</p></div>
+      </div></div>
+<div class="site-pick" id="sitePick">
+      <div class="sp-head"><h3>Pick a site in Switzerland</h3><p>Click the map or enter LV95 coordinates. The site's climate, soil, aquifer and background values can then fill the inputs in step 2.</p></div>
       <div class="sp-map" id="spMap" aria-label="Map of Switzerland: click to choose a site"></div>
       <div class="sp-side">
         <div class="sp-coords">
@@ -107,11 +72,63 @@
         <button class="btn" id="spApply" disabled>Fill inputs from this site</button>
       </div>
     </div>
+    <div class="step-nav"><span class="sp"></span><button type="button" class="btn go" data-go="next">Next: inputs →</button></div>
+  </section>
+  <section class="step" id="step-inputs" data-step="inputs" role="tabpanel" aria-labelledby="stp-inputs" hidden>
+    <div class="step-head">
+      <div class="step-title"><span class="step-n">2</span><h2>Describe the release and the site</h2><button type="button" class="qbtn" aria-expanded="false" aria-controls="help-inputs" title="What is on this step and how it is calculated">?</button></div>
+      <p class="step-intro">Work through the tabs; every field has a default. Results update as you type.</p>
+    </div>
+    <div class="help-box" id="help-inputs" hidden></div>
+    <div class="inp-bar">
+      <div class="ctl" id="ctlDerived"><span class="ctl-label">Conditions from your inputs</span><span class="derived" id="derivedTxt"></span></div>
+      <div class="adv-actions">
+        <button class="btn ghost" id="copyJson">Copy inputs</button>
+        <button class="btn ghost" id="pasteJson">Paste inputs</button>
+      </div>
+    </div>
+<div class="json-box" id="jsonBox" hidden>
+      <label class="mini" for="jsonTxt">Inputs as JSON</label>
+      <textarea id="jsonTxt" rows="7" spellcheck="false"></textarea>
+      <div class="json-row"><button class="btn" id="jsonApply">Apply</button><button class="btn ghost" id="jsonClose">Close</button><span class="mini" id="jsonMsg" role="status"></span></div>
+    </div>
     <div class="tabs" role="tablist" id="advTabs" aria-label="Input groups"></div>
     <div id="advPanels"></div>
+    <div class="step-nav"><button type="button" class="btn ghost" data-go="back">← Site</button><span class="sp"></span><button type="button" class="btn go" data-go="next" data-calc="1">Calculate →</button></div>
   </section>
-
-  <div class="explorer">
+  <section class="step" id="step-results" data-step="results" role="tabpanel" aria-labelledby="stp-results" hidden>
+    <div class="step-head">
+      <div class="step-title"><span class="step-n">3</span><h2>Screening results</h2><button type="button" class="qbtn" aria-expanded="false" aria-controls="help-results" title="What is on this step and how it is calculated">?</button></div>
+      <p class="step-intro">Best estimates with their uncertainty, compared with Swiss values.</p>
+    </div>
+    <div class="help-box" id="help-results" hidden></div>
+    <p class="res-intro" id="resIntro"></p>
+<aside class="intended" aria-label="Intended use">
+      <p><b>Intended use.</b> An overview of the whole system: where the metal goes, which place to act on first and what to measure, so you can form assumptions and a first plan. Check that plan with site data and the specialised models under <a href="#further">Take it further</a>. Also for teaching and comparing scenarios. <b>Not for</b> deciding under the AltlV whether a site must be investigated further or remediated, designing remediation, predicting concentrations or arrival times at a specific well, or individual health-risk assessments. Several defaults are assumptions that experts have not yet reviewed.</p>
+      <p class="imeta"><a href="manual.html#intended">Intended use and limits</a> · <a href="assumptions.html">All assumptions</a> (<a href="assumptions.html#review">experts: review them</a>) · <a href="validation.html">Validation</a> · Version 0.22.0, 11 December 2026 · Feedback: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></p>
+    </aside>
+    <div class="res-grid" id="resGrid"></div>
+    <div class="profile" id="profile">
+      <div class="bud-head"><h3>Soil profile to the water table</h3><p>The layers the seepage crosses on its way to groundwater, with the values used for each.</p></div>
+      <div id="profileBox"></div>
+    </div>
+    <div class="mbx" id="mbx">
+      <div class="bud-head"><h3>Soil microbes</h3><p>What microbial processes change in this run. Switch them on or off here or on the Microbes tab in step 2.</p></div>
+      <div id="mbBox"></div>
+    </div>
+    <div class="sysview">
+      <div class="bud-head"><h3>Landscape: where it goes</h3><p>Badges mark the places affected in this run; hover or tap a place for its results. Line weight shows the relative flux.</p></div>
+      <div class="sys-ctl">
+        <div class="ctl"><span class="ctl-label" id="lblWater">River flow</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lblWater" data-key="water">
+        <button role="radio" aria-checked="true" data-v="base" id="wBase">Base flow</button>
+        <button role="radio" aria-checked="false" data-v="melt" id="wMelt">Snowmelt</button>
+        <button role="radio" aria-checked="false" data-v="storm" id="wStorm">Storm</button>
+      </div></div>
+        <div class="ctl"><span class="ctl-label">Flows</span>
+        <button class="playbtn" id="playBtn" aria-pressed="false"><span id="playIcon">❚❚</span> <span id="playTxt">Pause</span></button></div>
+      </div>
+<div class="explorer">
     <div class="stage">
       <div class="stage-scroll">
 <svg id="scene" viewBox="0 0 1200 660" role="group" aria-label="Schematic profile of an Alpine catchment. Each compartment can be selected.">
@@ -274,19 +291,28 @@
 
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
-
-  <!-- RESULTS -->
-  <section class="sec" id="results" hidden>
-    <div class="sec-head">
-      <h2>Screening results</h2>
-      <p id="resIntro"></p>
     </div>
-    <aside class="intended" aria-label="Intended use">
-      <p><b>Intended use.</b> An overview of the whole system: where the metal goes, which place to act on first and what to measure, so you can form assumptions and a first plan. Check that plan with site data and the specialised models under <a href="#further">Take it further</a>. Also for teaching and comparing scenarios. <b>Not for</b> deciding under the AltlV whether a site must be investigated further or remediated, designing remediation, predicting concentrations or arrival times at a specific well, or individual health-risk assessments. Several defaults are assumptions that experts have not yet reviewed.</p>
-      <p class="imeta"><a href="manual.html#intended">Intended use and limits</a> · <a href="assumptions.html">All assumptions</a> (<a href="assumptions.html#review">experts: review them</a>) · <a href="validation.html">Validation</a> · Version 0.21.0, 10 December 2026 · Feedback: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></p>
-    </aside>
-    <div class="res-grid" id="resGrid"></div>
-    <div class="prio" id="prio">
+<div class="sugg"><h3>Where and how to trap it</h3><ul class="trap" id="suggList"></ul></div>
+<div class="sens" id="sens">
+      <div class="bud-head">
+        <h3>What drives the uncertainty?</h3>
+        <p>Which uncertain input moves a result most across the Monte Carlo runs. Measure the top one first to narrow the range.</p>
+      </div>
+      <div class="ctl"><label class="ctl-label" for="sensSel">Result</label><select id="sensSel"></select></div>
+      <div class="sens-table" id="sensRows"></div>
+      <p class="sens-note" id="sensNote"></p>
+      <div class="morris"><button type="button" class="btn ghost sm" id="morrisBtn">Check with a global method (Morris)</button><div id="morrisOut" aria-live="polite"></div></div>
+    </div>
+<details class="methods"><summary>Screening equations and assumptions</summary><div id="methods"></div></details>
+    <div class="step-nav"><button type="button" class="btn ghost" data-go="back">← Inputs</button><span class="sp"></span><button type="button" class="btn go" data-go="next">Next: what to do →</button></div>
+  </section>
+  <section class="step" id="step-act" data-step="act" role="tabpanel" aria-labelledby="stp-act" hidden>
+    <div class="step-head">
+      <div class="step-title"><span class="step-n">4</span><h2>What to do first</h2><button type="button" class="qbtn" aria-expanded="false" aria-controls="help-act" title="What is on this step and how it is calculated">?</button></div>
+      <p class="step-intro">Priority of each pathway, what to measure next and how much release is acceptable.</p>
+    </div>
+    <div class="help-box" id="help-act" hidden></div>
+<div class="prio" id="prio">
       <div class="bud-head">
         <h3>Where to act first: screening priority</h3>
         <p>Each link from the source to someone or something exposed, rated by consequence, time to impact, the share of uncertainty runs above the Swiss value, your measured values (Import data tab) and a stress test with harsher conditions. The rules are listed under <a href="manual.html#priority">Where to act first</a> in the manual. You decide: change any rating and give a reason; both go into the report.</p>
@@ -295,7 +321,7 @@
       <div id="prioNoRegret"></div>
       <p class="sp-note"><b>Screening priority, not a legal classification.</b> Under the AltlV the canton decides whether a contaminated site needs monitoring or remediation, and how urgently. Use this to plan the next steps and to talk with the authority.</p>
     </div>
-    <div class="plan" id="plan">
+<div class="plan" id="plan">
       <div class="bud-head">
         <h3>What to measure next</h3>
         <p>Measurements that would decide an open outcome or confirm an exceedance, in order of priority, with where, how and when. Values you import on the Import data tab are counted here.</p>
@@ -303,7 +329,7 @@
       <div id="planBody"></div>
       <p class="sp-note">A starting point for a sampling plan. Investigations under the AltlV and VBBo follow the federal sampling guidance and need a specialist; the canton can tell you what applies.</p>
     </div>
-    <div class="rem" id="rem">
+<div class="rem" id="rem">
       <div class="bud-head">
         <h3>Remedial targets: how much is acceptable?</h3>
         <p>The model run backwards: for each receptor, the largest release (and for soil the topsoil concentration it leaves) at which the Swiss value is just met, as a best estimate and in 90% of the uncertainty runs. Takes about a second.</p>
@@ -311,34 +337,22 @@
       <button type="button" class="btn sm" id="remBtn">Calculate remedial targets</button>
       <div id="remBody" aria-live="polite"></div>
     </div>
-    <div class="cmp" id="cmp">
-      <div class="bud-head">
-        <h3>Priority list: which site first, what to check, and why</h3>
-        <p>Rank many sites at once: import a table with one site per row (up to 25 at a time; download the template), or add the open scenario and then the next. Every site is recalculated with the current model and ranked by its most urgent link: the rating (including your own decisions), then who is exposed, how soon, and how far above the Swiss value. For each site the table says why, and what to check first on site. The list stays in this browser; save it as a file to keep or share it.</p>
-      </div>
-      <div class="cmp-ctl">
-        <label class="sr-only" for="cmpName">Name for this scenario</label>
-        <input type="text" id="cmpName" maxlength="80" autocomplete="off">
-        <button type="button" class="btn sm" id="cmpAdd">Add this scenario</button>
-        <label class="btn ghost sm cmp-file">Import sites (CSV)<input type="file" id="cmpImport" accept=".csv,.txt,text/csv,text/plain"></label>
-        <button type="button" class="btn ghost sm" id="cmpTemplate">Template</button>
-        <button type="button" class="btn ghost sm" id="cmpCsv">Download table (CSV)</button>
-        <button type="button" class="btn ghost sm" id="cmpJson">Save list</button>
-        <label class="btn ghost sm cmp-file">Load list<input type="file" id="cmpLoad" accept=".json,application/json"></label>
-        <button type="button" class="btn ghost sm" id="cmpClear">Clear</button>
-      </div>
-      <p class="mini" id="cmpMsg" role="status" aria-live="polite"></p>
-      <div id="cmpBody"></div>
-      <p class="sp-note">A screening ranking to plan the order of work across sites, not a legal ranking: compare scenarios that were set up with the same care and the same kind of data.</p>
+    <div class="step-nav"><button type="button" class="btn ghost" data-go="back">← Results</button><span class="sp"></span><button type="button" class="btn go" data-go="next">Next: over time →</button></div>
+  </section>
+  <section class="step" id="step-time" data-step="time" role="tabpanel" aria-labelledby="stp-time" hidden>
+    <div class="step-head">
+      <div class="step-title"><span class="step-n">5</span><h2>Over time and on the map</h2><button type="button" class="qbtn" aria-expanded="false" aria-controls="help-time" title="What is on this step and how it is calculated">?</button></div>
+      <p class="step-intro">How the situation develops, where it spreads and where the metal ends up.</p>
     </div>
-    <div class="tl" id="tl">
+    <div class="help-box" id="help-time" hidden></div>
+<div class="tl" id="tl">
       <div class="bud-head">
         <h3>Over time: how bad is it now, and what if it continues?</h3>
         <p>Month by month, with the weather of each month: the same release run in the past and stopped now, run in the past and continuing, or started only now. Import a MeteoSwiss station file or a discharge series (Import data tab) to use real weather; choose a warmer climate to see the future under CH2025-type change.</p>
       </div>
       <div id="tlBody"></div>
     </div>
-    <div class="spread" id="spread">
+<div class="spread" id="spread">
       <div class="bud-head">
         <h3>Where to act: how it spreads over time</h3>
         <p>Red marks where the metal is above the Swiss standard at the best estimate (groundwater; for releases to air, also topsoil); amber where at least 10% of the uncertainty runs are above it. Use it to decide where to remove or cover soil, which wells and springs to protect, and where to place monitoring.</p>
@@ -430,7 +444,7 @@
       <div class="sp-act"><h4>Where to act in year <span id="spActT">10</span></h4><ul class="trap" id="spAct"></ul></div>
       <p class="sp-note">A screening picture to plan where to look, sample and act, not a map of measured contamination. Groundwater spread: Domenico (1987) screening plume with your aquifer inputs. Deposition from air: long-term plume averaged over wind sectors, with dry and wet deposition by particle size. Terrain and streams: swisstopo, 2.4 km window at 50 m.</p>
     </div>
-    <div class="budget" id="budget">
+<div class="budget" id="budget">
       <div class="bud-head">
         <h3 id="budTitle">Where is the metal after 1 year?</h3>
         <p>Mass budget: every kilogram released, followed to where it sits now. The rows add up to 100%. Results above are concentrations; this shows amounts.</p>
@@ -445,7 +459,7 @@
       <div class="bud-head"><h4>Share in each place over 100 years</h4><p>Logarithmic scale, so small shares stay visible. Same release and flood setting as above.</p></div>
       <div class="ser" id="serChart"></div>
     </div>
-    <div class="fphase pal" id="forms">
+<div class="fphase pal" id="forms">
       <div class="bud-head">
         <h3 id="formsTitle">Which forms, in which phase: five scenarios</h3>
         <p>The same release under five sets of conditions. For each, the share of the released metal in soil and sediment, water and air, and which chemical forms make up each phase. Hover a bar segment for its share.</p>
@@ -453,18 +467,43 @@
       <div id="formsBody"></div>
       <p class="sp-note">Masses come from the mass budget rerun for each scenario. The split into forms follows indicative rules from general geochemistry (see the equations and assumptions below), so read the shares as orders of magnitude. In water, the solid-bound forms are metal carried on suspended particles. These are indicative classes, not a speciation calculation: species distributions need thermodynamics with measured pH and concentrations. Enter your analysis on the Water analysis tab and use the PHREEQC export under <a href="#further">Take it further</a>.</p>
     </div>
-    <div class="sens" id="sens">
-      <div class="bud-head">
-        <h3>What drives the uncertainty?</h3>
-        <p>Which uncertain input moves a result most across the Monte Carlo runs. Measure the top one first to narrow the range.</p>
-      </div>
-      <div class="ctl"><label class="ctl-label" for="sensSel">Result</label><select id="sensSel"></select></div>
-      <div class="sens-table" id="sensRows"></div>
-      <p class="sens-note" id="sensNote"></p>
-      <div class="morris"><button type="button" class="btn ghost sm" id="morrisBtn">Check with a global method (Morris)</button><div id="morrisOut" aria-live="polite"></div></div>
+    <div class="step-nav"><button type="button" class="btn ghost" data-go="back">← What to do</button><span class="sp"></span><button type="button" class="btn go" data-go="next">Next: compare sites →</button></div>
+  </section>
+  <section class="step" id="step-compare" data-step="compare" role="tabpanel" aria-labelledby="stp-compare" hidden>
+    <div class="step-head">
+      <div class="step-title"><span class="step-n">6</span><h2>Compare sites</h2><button type="button" class="qbtn" aria-expanded="false" aria-controls="help-compare" title="What is on this step and how it is calculated">?</button></div>
+      <p class="step-intro">Rank many sites to see which to check first, what to check there and why.</p>
     </div>
-    <div class="sugg"><h3>Where and how to trap it</h3><ul class="trap" id="suggList"></ul></div>
-    <div class="further" id="further">
+    <div class="help-box" id="help-compare" hidden></div>
+<div class="cmp" id="cmp">
+      <div class="bud-head">
+        <h3>Priority list: which site first, what to check, and why</h3>
+        <p>Rank many sites at once: import a table with one site per row (up to 25 at a time; download the template), or add the open scenario and then the next. Every site is recalculated with the current model and ranked by its most urgent link: the rating (including your own decisions), then who is exposed, how soon, and how far above the Swiss value. For each site the table says why, and what to check first on site. The list stays in this browser; save it as a file to keep or share it.</p>
+      </div>
+      <div class="cmp-ctl">
+        <label class="sr-only" for="cmpName">Name for this scenario</label>
+        <input type="text" id="cmpName" maxlength="80" autocomplete="off">
+        <button type="button" class="btn sm" id="cmpAdd">Add this scenario</button>
+        <label class="btn ghost sm cmp-file">Import sites (CSV)<input type="file" id="cmpImport" accept=".csv,.txt,text/csv,text/plain"></label>
+        <button type="button" class="btn ghost sm" id="cmpTemplate">Template</button>
+        <button type="button" class="btn ghost sm" id="cmpCsv">Download table (CSV)</button>
+        <button type="button" class="btn ghost sm" id="cmpJson">Save list</button>
+        <label class="btn ghost sm cmp-file">Load list<input type="file" id="cmpLoad" accept=".json,application/json"></label>
+        <button type="button" class="btn ghost sm" id="cmpClear">Clear</button>
+      </div>
+      <p class="mini" id="cmpMsg" role="status" aria-live="polite"></p>
+      <div id="cmpBody"></div>
+      <p class="sp-note">A screening ranking to plan the order of work across sites, not a legal ranking: compare scenarios that were set up with the same care and the same kind of data.</p>
+    </div>
+    <div class="step-nav"><button type="button" class="btn ghost" data-go="back">← Over time</button><span class="sp"></span><button type="button" class="btn go" data-go="next">Next: export →</button></div>
+  </section>
+  <section class="step" id="step-export" data-step="export" role="tabpanel" aria-labelledby="stp-export" hidden>
+    <div class="step-head">
+      <div class="step-title"><span class="step-n">7</span><h2>Export and reference</h2><button type="button" class="qbtn" aria-expanded="false" aria-controls="help-export" title="What is on this step and how it is calculated">?</button></div>
+      <p class="step-intro">Files for specialised models, a text report, and the reference tables behind the platform.</p>
+    </div>
+    <div class="help-box" id="help-export" hidden></div>
+<div class="further" id="further">
       <div class="bud-head">
         <h3>Take it further: specialised models</h3>
         <p>This site gives the overview of the whole system: where the metal goes, which place to act on first and what to measure. Once you have a first plan, check the part that matters with a specialised model. Each file is a starting point filled with your current inputs; values marked ASSUMED must be replaced with site data.</p>
@@ -498,15 +537,14 @@
       <p class="fx-warn" id="furtherNote" hidden></p>
       <p class="sp-note">The files carry the screening values so you can compare. They are tested with PHREEQC 3 (minteq.v4.dat) and MODFLOW 6.7 with FloPy 3.11. The HYDRUS-1D sheet lists the values to enter in its dialogs, because HYDRUS project files depend on the program version.</p>
     </div>
-    <details class="methods"><summary>Screening equations and assumptions</summary><div id="methods"></div></details>
-  </section>
-
-  <!-- INPUTS -->
-  <section class="sec" id="inputs">
+    <div class="adv-actions exp-actions"><button class="btn ghost" id="copyReport">Copy report</button><span class="mini">A text summary of this run for notes or e-mail.</span></div>
+    <div class="ref">
+      <h3 class="ref-h">Reference</h3>
+      <details class="ref-d"><summary>Inputs for a professional run</summary>
+<section class="sec" id="inputs">
     <div class="sec-head">
       <h2>Inputs for a professional run</h2>
       <p>What researchers and consultants should define before any number comes out of a model. Each item notes why it matters for As, Hg or Pb and where Swiss data can fill it.</p>
-      <button class="btn ghost" id="goAdv">Enter them in Advanced mode</button>
     </div>
     <div class="car" id="inputCar" aria-roledescription="carousel" aria-label="Input groups">
       <div class="car-head">
@@ -523,9 +561,9 @@
       </div>
     </div>
   </section>
-
-  <!-- LIMITS -->
-  <section class="sec" id="limits">
+      </details>
+      <details class="ref-d"><summary>Swiss reference values</summary>
+<section class="sec" id="limits">
     <div class="sec-head">
       <h2>Swiss reference values</h2>
       <p>Benchmarks a result should be compared with. Check the current consolidated text on fedlex.admin.ch before using them in a report.</p>
@@ -551,33 +589,18 @@
     </div>
     <p class="note">Drinking water: the TBDV amendment of 19 June 2026 lowers lead from 10 to 5 µg/L at taps in buildings, to be met by 1 February 2036, and sets total chromium to 20 µg/L, deleting the separate Cr(VI) value. AltlV as of 1 December 2025: arsenic 10 µg/L (was 50) and lead in gardens and playgrounds 300 mg/kg (was 1,000). A dash means no value is set for that medium.</p>
   </section>
-
-  <!-- DATA -->
-  <section class="sec" id="data">
+      </details>
+      <details class="ref-d"><summary>Swiss data to connect</summary>
+<section class="sec" id="data">
     <div class="sec-head">
       <h2>Swiss data to connect</h2>
-      <p>Open federal datasets that can fill inputs from a coordinate in LV95 (EPSG:2056). The map in Advanced mode already uses MeteoSwiss climate normals, KOBO soil maps, the geochemical soil atlas, the hydrogeological map and BFS land-use statistics.</p>
+      <p>Open federal datasets that can fill inputs from a coordinate in LV95 (EPSG:2056). The map in step 1 already uses MeteoSwiss climate normals, KOBO soil maps, the geochemical soil atlas, the hydrogeological map and BFS land-use statistics.</p>
     </div>
     <div class="data-grid" id="dataGrid"></div>
   </section>
-
-  <!-- ROADMAP -->
-  <section class="sec" id="roadmap">
-    <div class="sec-head">
-      <h2>From explainer to model</h2>
-      <p>This page is the knowledge layer: qualitative, rule-based, and checked against literature. The steps below turn it into a quantitative tool.</p>
-    </div>
-    <ol class="steps">
-      <li><b>Knowledge layer (Explore mode)</b><span>Forms, pathways, risks and trapping options per compartment and scenario.</span></li>
-      <li><b>Screening calculator (Advanced mode)</b><span>Release and site inputs, Kd-based soil mass balance, leaching, dilution, river partitioning and exposure checks against Swiss values.</span></li>
-      <li class="now"><b>Automatic site lookup</b><span>Map click fills precipitation, soil pH, organic carbon, aquifer type, land use and background values from Swiss national datasets (1 km grid).</span></li>
-      <li><b>Speciation and transport engines</b><span>PHREEQC for pH, redox and DOC-dependent speciation; HYDRUS-type vadose transport; a lake oxygen module for Hg methylation.</span></li>
-      <li><b>Uncertainty and validation</b><span>Monte Carlo ranges; test against NABO, NAQUA, NADUF and case data from Visp and shooting ranges.</span></li>
-    </ol>
-  </section>
-
-  <!-- SOURCES -->
-  <section class="sec" id="sources">
+      </details>
+      <details class="ref-d"><summary>Sources</summary>
+<section class="sec" id="sources">
     <div class="sec-head"><h2>Sources</h2></div>
     <ul class="srcs">
       <li><a href="https://opendatadocs.meteoswiss.ch/c-climate-data/c7-spatial-climate-normals" target="_blank" rel="noopener">MeteoSwiss: spatial climate normals 1991–2020 (Source: MeteoSwiss)</a></li>
@@ -621,8 +644,11 @@
       <li><a href="https://www.newsd.admin.ch/newsd/message/attachments/60237.pdf" target="_blank" rel="noopener">GSchV amendment 2020: surface-water requirements</a></li>
     </ul>
   </section>
-
-  <footer>Built from literature and Swiss federal sources, checked November 2026. Explore mode is qualitative: flow weights and mobility levels are indicative. Advanced mode gives screening estimates from documented equations and does not replace a site investigation. Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.21.0, 10 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+      </details>
+    </div>
+    <div class="step-nav"><button type="button" class="btn ghost" data-go="back">← Compare sites</button><span class="sp"></span></div>
+  </section>
+  <footer>Built from literature and Swiss federal sources, checked December 2026. Screening estimates from documented equations; they do not replace a site investigation. Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.22.0, 11 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 <script>
 window.addEventListener("load", function(){

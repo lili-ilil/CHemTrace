@@ -1388,7 +1388,7 @@ const PRESETS = {
 };
 const BASE = {preset:"plateau", medium:"soil", form:"", pattern:"continuous", amount:10, duration:20, horizon:100, reactive:100,
   area:1000, footprint:10, fdep:"", gwWidth:50, gwThick:5, wellDist:200, depthMix:20, bgReactive:20, loss:0,
-  soilBase:100, pHsub:"", ocSub:"", kdSubM:"", thetaV:0.12, dispF:10,
+  soilBase:100, pHsub:"", ocSub:"", kdSubM:"", thetaV:0.12, dispF:10, microbes:"off", docX:10, crK:0.03,
   kdSoil:"", kdAq:"", kdSS:"", land:"garden", drink:"yes", bw:10, ir:0.25, rba:100, fish:"none", siteName:"",
   eros:"", sdr:10, er:1.5, sbShare:3, sbMobile:12, kdSb:20,
   rivDist:500, fastShare:0, trapEff:90, floodEros:10, floodSdr:30, floodPlain:10, budT:1, flood:"none",
@@ -1411,7 +1411,7 @@ const EXAMPLES = {
   Ni:{short:"plating-shop spill", preset:"plateau", v:{medium:"soil", form:"ni2", pattern:"pulse", amount:20, horizon:50, area:100, depthMix:20, land:"ind", drink:"yes", fish:"none"}},
   Cr:{short:"chromate plume", preset:"plateau", v:{medium:"gw", form:"cr6", amount:1, horizon:50, gwWidth:30, gwThick:5, wellDist:300, land:"ind", drink:"yes", fish:"none"}}
 };
-const TABS = [{id:"rel", label:"Release"},{id:"site", label:"Site & climate"},{id:"air", label:"Air & surface"},{id:"soil", label:"Soil"},{id:"gw", label:"Groundwater"},{id:"sw", label:"River & lake"},{id:"bud", label:"Budget & floods"},{id:"redox", label:"Redox (optional)"},{id:"water", label:"Water analysis (optional)"},{id:"exp", label:"Exposure"},{id:"imp", label:"Import data"}];
+const TABS = [{id:"rel", label:"Release"},{id:"site", label:"Site & climate"},{id:"air", label:"Air & surface"},{id:"soil", label:"Soil"},{id:"gw", label:"Groundwater"},{id:"sw", label:"River & lake"},{id:"bud", label:"Budget & floods"},{id:"redox", label:"Redox (optional)"},{id:"mic", label:"Microbes"},{id:"water", label:"Water analysis (optional)"},{id:"exp", label:"Exposure"},{id:"imp", label:"Import data"}];
 const soilLike = I => I.medium === "soil" || I.medium === "air" || I.medium === "road";
 // a single event is possible for releases to soil and air; the other releases are steady by construction
 const isPulse = I => (I.medium === "soil" || I.medium === "air") && I.pattern === "pulse";
@@ -1507,6 +1507,9 @@ const FIELDS = [
   {k:"aq", tab:"gw", label:"Aquifer type", type:"select", opts:[["porous","Gravel or sand"],["karst","Karst"],["fractured","Fractured crystalline rock"]]},
   {k:"wt", tab:"gw", label:"Depth to water table", unit:"m", min:0},
   {k:"thetaV", tab:"gw", label:"Water content above the water table", unit:"m³/m³", gt:0, max:0.6, show:I => soilLike(I), help:"In the loose deposits between the soil base and the water table. Sand and gravel at field capacity hold about 0.05–0.2 (assumed 0.12). Their Kd comes from the aquifer inputs below, as oxic."},
+  {k:"microbes", tab:"mic", label:"Microbial processes in soil and subsoil", type:"select", opts:[["off","Off: chemistry only"],["on","On: include microbial processes"]], help:"On adds Cr(VI) bioreduction, methylmercury and methyl arsines, metal sulfides from sulfate-reducing bacteria in waterlogged soil, and extra dissolved organic carbon from decomposition. The results then show the effect of each."},
+  {k:"docX", tab:"mic", label:"Extra dissolved organic carbon from decomposition", unit:"mg/L", min:0, max:300, show:I => mbOn(I), help:"Above the 15 mg/L already inside the Kd relations. More after manure, compost, sludge or in wet, warm soils; 0 switches this process off. Raises dissolved Cu and Pb most."},
+  {k:"crK", tab:"mic", label:"Cr(VI) bioreduction rate without oxygen", unit:"1/day", min:0, max:2, show:I => mbOn(I) && S.metal === "Cr", help:"First-order rate in soil without oxygen: 0.011–0.11 per day in seven soils, faster with more organic matter, Fe(II) and bacterial diversity (Xiao et al. 2012). Scaled ×0.1 in well-drained and ×0.3 in periodically waterlogged soil and by organic carbon relative to 2%."},
   {k:"dispF", tab:"gw", label:"Dispersivity above the water table", unit:"% of depth", min:1, max:100, show:I => soilLike(I), help:"Spreads the travel times, which lowers short peaks. 10% of the travel distance, the value used in the ALTEX-1D case studies (assumption)."},
   {k:"K", tab:"gw", label:"Hydraulic conductivity", unit:"m/s", gt:0, max:1, help:"Gravel 1e-3 to 1e-2; fractured rock 1e-7 to 1e-5."},
   {k:"grad", tab:"gw", label:"Hydraulic gradient", unit:"m/m", gt:0, max:1},
@@ -1577,6 +1580,7 @@ const TABNOTES = {
   gw: I => (I.medium === "gw" ? "The release enters the aquifer directly." : "Used for leaching from soil and the long-term groundwater estimate.") + (I.rlOn === "on" ? " Redox condition: set by the redox ladder (predominant electron-accepting process)." : ""),
   sw: I => (riverLike(I) ? "River values drive the river calculation. " : "River values apply when the release goes to a river. ") + (S.metal === "Hg" ? "Lake values drive the methylation index." : "Lake oxygen also sets the redox state shown on the profile."),
   bud: () => "These settings drive the mass budget below the results. Flood values are assumptions: replace them with event data if you have it.",
+  mic: I => mbOn(I) ? "Microbial processes are on for the topsoil and subsoil. The loose deposits above the water table are taken as too poor in organic carbon for them. As(V) reduction in waterlogged soil and Hg⁰ escape from soil are already in the defaults." : "Off: results use the chemistry of the screening model only. Switch on to see how soil microbes change mobility, form and toxicity.",
   redox: I => I.rlOn === "on" ? "The ladder finds the predominant terminal electron-accepting process below the source. CHemTrace uses it as the aquifer redox condition (and as the soil water regime if you give saturation days); its electron balance appears among the results. It is a first indication only: species distributions need thermodynamics with measured pH and concentrations (PHREEQC export). Switching it off keeps the last calculated values." : "Off. Switch on if you have oxygen, nitrate, sulfate and organic-carbon data for the water reaching the aquifer.",
   water: () => "Optional. Enter your water analysis (filtered samples). The PHREEQC export uses these values in place of its assumed ones, which is what a thermodynamic species calculation needs; oxygen, nitrate and sulfate also feed the redox ladder. pH comes from the Soil, Groundwater or River & lake tab.",
   exp: () => "The child soil-ingestion dose is calculated for gardens and playgrounds.",
@@ -1619,7 +1623,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SUPS = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
 // results are screening estimates, often uncertain by a factor of 10: show two significant figures, not more
 const NF = new Intl.NumberFormat("en-US", {maximumSignificantDigits:2});
-const APP_VERSION = "0.21.0", APP_DATE = "2026-12-10";
+const APP_VERSION = "0.22.0", APP_DATE = "2026-12-11";
 function fmt(v){
   if(v == null || isNaN(v)) return "–";
   if(!isFinite(v)) return "∞";
@@ -1701,11 +1705,12 @@ const crKd6 = p => Math.pow(10, clamp(1.1 + 0.5 * Math.log10(Math.max(p.fe == nu
 const CR_F6_REDOX = {oxic:1, suboxic:0.5, anoxic:0.05, sulfidic:0.01}, CR_F6_DRAIN = {well:0.8, periodic:0.3, perm:0.05};
 function crF6(p){
   const v = p.redox ? CR_F6_REDOX[p.redox] : CR_F6_DRAIN[p.drain || "well"];
-  return p.sp === "III" ? (v == null ? 1 : v) * 0.01 : (v == null ? 1 : v);      // released as Cr(III): about 1% oxidised in oxic conditions (assumption)
+  const f = p.f6m == null ? 1 : p.f6m;      // microbial reduction (0.22.0): Cr(VI) left after bioreduction
+  return (p.sp === "III" ? (v == null ? 1 : v) * 0.01 : (v == null ? 1 : v)) * f;      // released as Cr(III): about 1% oxidised in oxic conditions (assumption)
 }
 // Cr(OH)3 keeps dissolved Cr(III) below about 50 µg/L at pH 5–12 (Palmer & Puls 1994); far more soluble in acidic water
 const crCap = pH => pH >= 5 ? 50 : Math.min(1e5, 50 * Math.pow(10, 1.5 * (5 - pH)));
-const cr6Of = (I, m, added) => m === "Cr" ? Math.max(0, added) * crF6({sp:(FORMS.Cr.find(f => f.id === I.form) || {}).sp, drain:I.drain}) : 0;
+const cr6Of = (I, m, added, f6m) => m === "Cr" ? Math.max(0, added) * crF6({sp:(FORMS.Cr.find(f => f.id === I.form) || {}).sp, drain:I.drain, f6m}) : 0;
 // Pb solubility in soil solution: about 0.3 mg/L (carbonate control) at pH 7-9, about 10 mg/L (sulfate control) in acidic soil
 function pbCap(pH){
   if(pH > 9.5) return 1e5;
@@ -1882,6 +1887,32 @@ function vzConvAt(P, i, K, dt){
   }
   return c;
 }
+/* ================= MICROBIAL PROCESSES IN SOIL AND SUBSOIL (0.22.0, optional) =================
+   Off (default): the chemistry of the screening model. On: four groups of processes that soil microbes drive,
+   applied to the topsoil and the subsoil (the loose deposits are taken as too poor in organic carbon):
+   redox (Cr(VI) bioreduction), methylation (methylmercury, volatile methyl arsines), sulfide precipitation by
+   sulfate-reducing bacteria, and dissolved organic carbon (DOC) from decomposition that keeps Cu, Pb and others in
+   solution. As(V) reduction in waterlogged soil and Hg(II) reduction to Hg⁰ are already in the defaults (the water-regime
+   Kd change and the measured soil Hg⁰ emission include the microbes' work) and are not added again. */
+const MB_O2 = {well:0.1, periodic:0.3, perm:1};          // Cr(VI) bioreduction: share of the anaerobic rate by water regime (developer assumption)
+const MB_SULF = {well:0, periodic:0.2, perm:0.5};        // log Kd added by metal sulfides (as the sulfidic aquifer rule)
+const MB_SULF_M = new Set(["Cd", "Cu", "Zn", "Pb", "Ni", "Hg"]);
+const MB_FDOC = {Cu:0.9, Pb:0.9, Hg:0.95, Ni:0.5, Zn:0.3, Cd:0.2};   // share of dissolved metal bound to DOC in topsoil solution (developer assumption)
+const MB_DOC0 = 15;                                      // mg/L DOC in topsoil solution already inside the Kd relations (Fest 2007: 12–14 mg/L)
+const MB_MEHG = {well:0.005, periodic:0.01, perm:0.03};  // methylmercury share of soil Hg (Grigal 2003: below 1% in soils; wetlands produce MeHg)
+const MB_MEHG_W = {well:0.02, periodic:0.1, perm:0.3};   // methylmercury share of dissolved Hg in soil water (as in the forms by phase)
+const MB_ASVOL = {well:1e-6, periodic:5e-6, perm:1e-5};  // per year: As methylated and volatilised (Mestrot et al. 2011, field: up to 240 mg/ha/yr at 11 mg/kg)
+const mbOn = I => I.microbes === "on";
+const drainOf = I => MB_O2[I.drain] != null ? I.drain : "well";
+// Kd factor from sulfides and extra DOC; applied to the calculated Kd of topsoil and subsoil, not to a measured one
+function mbKdFactor(I, m){
+  if(!mbOn(I)) return 1;
+  const sul = MB_SULF_M.has(m) ? Math.pow(10, MB_SULF[drainOf(I)]) : 1;
+  const doc = 1 + (MB_FDOC[m] || 0) * Math.max(0, num(I.docX)) / MB_DOC0;
+  return sul / doc;
+}
+// Cr(VI) bioreduction rate in the topsoil, per year: the anaerobic rate scaled by water regime and organic carbon
+const mbCrK = I => mbOn(I) ? Math.max(0, num(I.crK)) * 365 * MB_O2[drainOf(I)] * clamp(num(I.oc) / 2, 0.25, 4) : 0;
 const ONES = {kd:1, kdAq:1, kdSS:1, infil:1, react:1, eros:1, K:1, fdep:1, bg:1, evas:1};
 const MC_N = 400;
 const PH_SD = 0.3;   // uncertainty of the soil pH, pH units (developer assumption: spatial spread and measurement)
@@ -1892,12 +1923,18 @@ function core(I, m, u){
   const pHigh = I.pstat === "high";
   const kdUser = num(I.kdSoil);
   const pHs = I.pH + (u.dpH || 0);   // soil pH of this run (0.19.0): Kd and solubility follow it together
-  o.kdCalc = kdFn(m, {pH:pHs, oc:I.oc, fe:I.fe, pHigh, sp, drain:I.drain});
+  // microbes (0.22.0): Cr(VI) left after bioreduction in the topsoil (steady state of reduction against leaching), sulfides and DOC
+  o.mbF = mbKdFactor(I, m); o.crK = m === "Cr" ? mbCrK(I) : 0; o.f6m = 1;
+  if(o.crK > 0){
+    const kd6 = crKd6({fe:I.fe, pH:pHs}), k6 = Math.min(1, I.reactive / 100) * q / (I.depthMix / 100 * (I.theta + I.rhob * kd6)) + I.loss / 100;
+    o.f6m = k6 / (k6 + o.crK);
+  }
+  o.kdCalc = kdFn(m, {pH:pHs, oc:I.oc, fe:I.fe, pHigh, sp, drain:I.drain, f6m:o.f6m}) * o.mbF;
   const Kd = (kdUser || o.kdCalc) * u.kd;
   // subsoil (0.21.0): its own pH and organic carbon if entered, else the topsoil pH and 30% of its organic carbon;
   // phosphate stays in the topsoil; a measured topsoil Kd carries its ratio to the relation into the subsoil
   const pHsub = (num(I.pHsub) || I.pH) + (u.dpH || 0), ocSub = num(I.ocSub) || I.oc * 0.3;
-  o.kdSubCalc = kdFn(m, {pH:pHsub, oc:ocSub, fe:I.fe, sp, drain:I.drain});
+  o.kdSubCalc = kdFn(m, {pH:pHsub, oc:ocSub, fe:I.fe, sp, drain:I.drain}) * o.mbF;
   const kdSub = (num(I.kdSubM) || o.kdSubCalc * (kdUser ? kdUser / o.kdCalc : 1)) * u.kd;
   // loose deposits above the water table: the aquifer material, oxic (air in the pores)
   o.kdDepCalc = kdFn(m, {pH:I.gwpH, oc:I.aqOC, fe:I.aqFe, sp, redox:"oxic"});
@@ -1926,7 +1963,8 @@ function core(I, m, u){
     const E = erosRate(I) * u.eros * 0.1;                       // kg/(m2 yr)
     const kE = E * I.er / Ms;
     // Hg⁰ emission from the topsoil, proportional to its Hg content; dust blown off bare ground (the part leaving the area)
-    const kEv = m === "Hg" ? num(I.hgSoilF) * 8766e-6 / (I.rhob * 1000 * d) * ({hg0:10, hgs:0.1}[I.form] || 1) * (u.evas || 1) : 0;
+    const kEv = (m === "Hg" ? num(I.hgSoilF) * 8766e-6 / (I.rhob * 1000 * d) * ({hg0:10, hgs:0.1}[I.form] || 1) * (u.evas || 1) : 0)
+      + (m === "As" && mbOn(I) ? MB_ASVOL[drainOf(I)] : 0);     // microbes: methyl arsines escape to air
     const kRs = resuspOf(I) / 100 * RESUSP_EXPORT;
     const kL = fr * q / (d * (I.theta + I.rhob * Kd)), kO = I.loss / 100, k = kL + kO + kE + kEv + kRs;
     o.kEv = kEv; o.kRs = kRs;
@@ -1946,7 +1984,7 @@ function core(I, m, u){
     if(m === "Pb") cap = pbCap(pHs);
     else if(m === "Cr" && sp === "III") cap = crCap(pHs);
     if(cap != null && cwAdd + cwBg > cap){ const s = cap / (cwAdd + cwBg); cwAdd *= s; cwBg *= s; capped = true; sCap = s; }
-    o.cr6 = cr6Of(I, m, dC);
+    o.cr6 = cr6Of(I, m, dC, o.f6m);
     const cw = cwAdd + cwBg;
     const leachKg = q * cwAdd * A / 1e6;
     // unsaturated zone (0.21.0): subsoil to the soil base, then loose deposits to the water table
@@ -1957,12 +1995,15 @@ function core(I, m, u){
     // solubility at the pH of each layer: lead carbonates and Cr(OH)3 precipitate where the seepage meets a higher pH
     let capWt = null;
     if(cap != null){ const cf = m === "Pb" ? pbCap : crCap; capWt = cap; if(lay[0].L > 0) capWt = Math.min(capWt, cf(pHsub)); if(lay[1].L > 0) capWt = Math.min(capWt, cf(I.gwpH)); }
-    let cwt = cwAdd / sCap * pk.v, cwtCapped = false;
+    // microbes: Cr(VI) is reduced further while it crosses the subsoil (rate scaled by the subsoil organic carbon)
+    const lamSub = o.crK > 0 ? o.crK * clamp(ocSub / Math.max(0.01, I.oc), 0, 1) : 0, dec = Math.exp(-lamSub * lay[0].t);
+    let cwt = cwAdd / sCap * pk.v * dec, cwtCapped = false;
     if(capWt != null && cwt > capWt){ cwt = capWt; cwtCapped = true; }
     const fFast = fastOf(I);
     const D = dafFn(Kmy, I.grad, I.thick, q, Math.sqrt(A));
     const cgw = I.bgGw[m] * u.bg + (fFast * cwAdd + (1 - fFast) * cwt) / D.daf;
-    o.vz = {lay, mu:mom.mu, cv:mom.cv, fd:fdisp, K, tPk:pk.t, att:cwAdd > 0 ? cwt / cwAdd : 1, cwt, capWt, cwtCapped, fast:fFast, Te};
+    o.vz = {lay, mu:mom.mu, cv:mom.cv, fd:fdisp, K, tPk:pk.t, att:cwAdd > 0 ? cwt / cwAdd : 1, cwt, capWt, cwtCapped, fast:fFast, Te, dec, lamSub};
+    if(m === "Hg" && mbOn(I)) o.mehg = {soil:MB_MEHG[drainOf(I)] * Ctot * 1000, seep:MB_MEHG_W[drainOf(I)] * cw};
     const erosKg = Ctot * E * I.er * A * (I.sdr / 100) * 1e-6;
     const rivTot = erosKg * 1e9 / (Q * YEAR_S * 1000);
     const rivD = I.bgRiv[m] * u.bg + rivTot * fd;
@@ -2329,7 +2370,7 @@ const BUD = [
   {k:"treat", label:"Caught in road-runoff treatment, drains or sewage sludge"},
   {k:"air", label:"Carried further than 50 km in air"},
   {k:"evas", label:"Escaped from lake water as Hg⁰ gas"},
-  {k:"reEm", label:"Re-emitted to air from soil and snow (Hg⁰)"},
+  {k:"reEm", label:"Re-emitted to air from soil and snow (Hg⁰, methyl arsines)"},
   {k:"rem", label:"Other losses you set (e.g. crop offtake)"}
 ];
 const BUD_T = [1, 5, 10, 25, 50, 100];
@@ -2416,7 +2457,7 @@ function budget(I, m, u, T, ev, snapT){
       if(w){ const fe = Math.min(0.95, I.floodEros * 0.1 * u.eros * I.er / o.Ms) * w, m2 = S * fe; S -= m2; rFlood += m2 * I.floodSdr / 100; B.down += m2 * (1 - I.floodSdr / 100); nEv += w; }
       cumLeach += leach;
       gwIn[i] += leach * fast;
-      if(leach > 0 && fast < 1) vzSpread(VZD, i, leach * (1 - fast), VZK, dt, n);
+      if(leach > 0 && fast < 1) vzSpread(VZD, i, leach * (1 - fast) * o.vz.dec, VZK, dt, n);   // Cr reduced by microbes stays in the subsoil
       vzRun += VZD[i]; gwIn[i] += vzRun;
     } else if(I.medium === "gw") gwIn[i] += relStep;
     else rIn += relStep;
@@ -2527,6 +2568,29 @@ function kdRefTxt(m, o, I, form){
   if(SAUVE[m]){ const [a, b, c] = SAUVE[m]; return `log Kd = ${a}·pH${b ? ` + ${b}·log OC` : ""} ${c < 0 ? "−" : "+"} ${Math.abs(c)} (Sauvé et al. 2000), kept within ${KDRANGE[m]} L/kg → log Kd ${lg}`; }
   if(m === "Cr"){ const f6 = crF6({sp:form.sp, drain:I.drain}); return `${fmtPct(f6)} as chromate Cr(VI) (Kd ${fmt(crKd6({fe:I.fe, pH:I.pH}))} L/kg from Fe oxides and pH), the rest Cr(III) (Kd ${fmt(CR_KD3)} L/kg) → log Kd ${lg}`; }
   return ({Pb:`log Kd = 1.99 + 0.42·pH (Carlon et al. 2004) = ${lg}`, Hg:`Kd = Koc·foc, log Koc 5.5 → log Kd ${lg}`, As:`Semi-empirical (Fe oxides, pH, redox) → log Kd ${lg}; US EPA advises site-measured Kd for As`})[m];
+}
+// what the microbial processes change in this run (0.22.0): one line per process and the effect on the key results
+function mbSummary(I, m, o){
+  const on = mbOn(I), dr = drainOf(I), drTxt = {well:"well-drained", periodic:"periodically waterlogged", perm:"permanently waterlogged"}[dr];
+  const off = on ? core(Object.assign({}, I, {microbes:"off"}), m, ONES) : o;
+  const L = [];
+  // redox
+  if(m === "Cr") L.push({p:"Redox", what: on && o.crK > 0 ? `Bacteria reduce chromate Cr(VI) to Cr(III) with a half-life of about ${fmt(Math.LN2 / o.crK * 365)} days in this ${drTxt} topsoil, and of ${o.vz && o.vz.lamSub > 0 ? fmt(Math.LN2 / o.vz.lamSub * 365) + " days" : "–"} in the subsoil. Cr(VI) share of the added chromium: ${fmt(crF6({sp:(formOf().sp), drain:I.drain}) * 100)}% without microbes, ${fmt(crF6({sp:formOf().sp, drain:I.drain, f6m:o.f6m}) * 100)}% with them` : "Bacteria reduce chromate Cr(VI) to Cr(III), which sorbs and precipitates (Xiao et al. 2012: half-lives of about 6–60 days in soil without oxygen)"});
+  else if(m === "As") L.push({p:"Redox", what:"Reduction of As(V) to the more mobile As(III) in waterlogged soil is already in the water-regime setting (Kd −0.5 or −1.2 log units; Masscheleyn et al. 1991 found 13 times more dissolved As at −200 mV), so it is not added again"});
+  else if(m === "Hg") L.push({p:"Redox", what:"Reduction of Hg(II) to Hg⁰ gas is already in the soil Hg⁰ emission, which is measured in the field and includes microbial reduction"});
+  else L.push({p:"Redox", what:`${METALS[m].name} has one oxidation state in soil; microbes change it only indirectly (sulfides, organic carbon)`});
+  // methylation
+  if(m === "Hg") L.push({p:"Methylation", what: on && o.mehg ? `About ${fmt(MB_MEHG[dr] * 100)}% of the soil mercury is methylmercury (${fmt(o.mehg.soil)} µg/kg) and about ${fmt(MB_MEHG_W[dr] * 100)}% of the dissolved mercury in seepage (${fmt(o.mehg.seep)} µg/L). Methylmercury is the form that builds up in fish and people` : "Sulfate- and iron-reducing bacteria turn part of the mercury into methylmercury, most in wet soils (Grigal 2003: below 1% of soil Hg; more in wetlands)"});
+  else if(m === "As") L.push({p:"Methylation", what: on ? `Microbes methylate arsenic and a little escapes as methyl arsines: about ${fmt(MB_ASVOL[dr] * 100)}% of the topsoil As per year here (field fluxes up to 240 mg/ha/yr, Mestrot et al. 2011). Negligible for the mass budget` : "Microbes methylate arsenic and a little escapes as methyl arsines (field fluxes up to 240 mg/ha/yr, Mestrot et al. 2011)"});
+  else L.push({p:"Methylation", what:`Not relevant for ${METALS[m].name.toLowerCase()} in soil`});
+  // sulfides
+  if(MB_SULF_M.has(m)) L.push({p:"Sulfides", what: MB_SULF[dr] > 0 ? `Sulfate-reducing bacteria precipitate ${METALS[m].name.toLowerCase()} sulfide in this ${drTxt} soil: Kd × ${fmt(Math.pow(10, MB_SULF[dr]))}${on ? "" : " when switched on"}` : "No effect in well-drained soil: sulfides form only where the soil is waterlogged"});
+  else L.push({p:"Sulfides", what:`${METALS[m].name} does not form stable sulfides in soil at screening level`});
+  // DOC
+  if(MB_FDOC[m]) L.push({p:"Dissolved organic carbon", what:`About ${fmt(MB_FDOC[m] * 100)}% of dissolved ${METALS[m].name.toLowerCase()} is bound to organic carbon. ${on ? `${fmt(num(I.docX))} mg/L more DOC from decomposition divides the Kd by ${fmt(1 + MB_FDOC[m] * Math.max(0, num(I.docX)) / MB_DOC0)}` : "Extra DOC from decomposition would keep more of it in solution"}`});
+  else L.push({p:"Dissolved organic carbon", what:`Weak binding of ${METALS[m].name.toLowerCase()} to dissolved organic carbon at screening level`});
+  const eff = [["Kd in topsoil", off.Kd, o.Kd, "L/kg"], ["Seepage leaving the topsoil", off.cw, o.cw, "µg/L"], ["Added metal at the water table", off.vz ? off.vz.cwt : null, o.vz ? o.vz.cwt : null, "µg/L"], ["Groundwater under the source", off.cgw, o.cgw, "µg/L"]].filter(x => x[1] != null && isFinite(x[1]));
+  return {on, rows:L, eff};
 }
 function compute(){
   const m = S.metal, I = INP, rows = [], sugg = [];
@@ -2751,7 +2815,8 @@ function compute(){
   const nC = rows.filter(r => r.status === "crit").length, nW = rows.filter(r => r.status === "warn" || r.status === "check").length;
   const summary = (nC ? `${nC} result${nC > 1 ? "s exceed" : " exceeds"} a Swiss limit or health reference point.` : nW ? `No limit exceeded at the best estimate; ${nW} result${nW > 1 ? "s need" : " needs"} checking.` : "All screened results are below Swiss limits.") + ` Ranges come from ${MC_N} Monte Carlo runs. Screening only: confirm with site data.`;
   const prio = prioLinks(I, m, {rows, MC}, o), plan = planOf(I, m, {rows, MC, sens, bud}, prio);
-  return {rows, sugg:[...new Set(sugg)], compStatus, relPos, summary, bud, sens, MC, ser, forms, o0:o, prio, plan, title:`Release to ${MEDIUM_LBL[I.medium]}`, form, kdCalc:o.kdCalc, kdAqCalc:o.kdAqCalc, kdSSdef:kdSSOf(m, form.sp)};
+  const mb = soilLike(I) ? mbSummary(I, m, o) : null;
+  return {rows, sugg:[...new Set(sugg)], compStatus, relPos, summary, bud, sens, MC, ser, forms, o0:o, mb, prio, plan, title:`Release to ${MEDIUM_LBL[I.medium]}`, form, kdCalc:o.kdCalc, kdAqCalc:o.kdAqCalc, kdSSdef:kdSSOf(m, form.sp)};
 }
 
 function deriveConditions(){
@@ -2779,6 +2844,7 @@ function renderResults(){
   $("#resIntro").textContent = `${METALS[S.metal].name} · ${R.form.label} · released to ${MEDIUM_LBL[I.medium]} · ${amt} · ${I.preset === "custom" ? "custom site" : PRESETS[I.preset].label}. ${R.summary}`;
   $("#resGrid").innerHTML = R.rows.map(r => `<div class="res" data-s="${r.status}"><div class="rl"><span>${esc(r.label)}</span><span class="pill ${r.status}">${esc(r.tag)}</span></div><div class="rv">${esc(r.vtxt)}<small>${esc(r.unit)}</small></div>${rangeHTML(r)}<div class="rr">${esc(r.ref)}</div><div class="rh">${esc(r.how)}</div>${r.bench ? `<div class="bench"><b>Measured</b>${esc(r.bench)}</div>` : ""}</div>`).join("");
   $("#suggList").innerHTML = R.sugg.map(s => `<li>${esc(s)}</li>`).join("");
+  renderProfile(); renderMicrobes();
   renderBudget(); renderSens(); renderSeries(); renderForms(); renderSpread(); renderFurther(); renderPrio(); renderPlan(); renderTimeline(); cmpBind(); renderCmp(); remReset();
   if(S.tab === "imp") renderImport();
   const ph = (id, v) => { const el = document.getElementById(id); if(el) el.placeholder = "default: " + fmt(v); };
@@ -2791,6 +2857,38 @@ function renderResults(){
   ph("f-efRoad", (ROAD_EF[I.roadEra] || ROAD_EF.today)[m] || 0);
   const bga = bgAirOf(Object.assign({}, I, {bgDep:{[m]:""}, bgAir:{[m]:""}}), m);
   if(bga.dep) ph("f-bgDep", bga.dep.v); if(bga.air) ph("f-bgAir", bga.air.v);
+}
+// the soil profile from the surface to the water table with the values of each layer (0.22.0)
+function renderProfile(){
+  const box = $("#profileBox"); if(!box) return;
+  const R = RES, I = INP, o = R.o0, m = S.metal;
+  if(!soilLike(I) || !o.vz){ box.innerHTML = `<p class="mini">No soil path in this scenario: the release enters ${I.medium === "gw" ? "groundwater" : "surface water"} directly.</p>`; return; }
+  const vz = o.vz, sub = vz.lay[0], dep = vz.lay[1];
+  const L = [{n:"Topsoil (mixing layer)", top:0, bot:o.d, pH:I.pH, oc:I.oc, kd:o.Kd, th:I.theta, t:o.half, tl:"half-life", c:o.cw, cl:"seepage leaving it", cls:"pf-top"}];
+  if(sub.L > 0) L.push({n:"Subsoil", top:sub.top, bot:sub.bot, pH:o.pHsub, oc:o.ocSub, kd:sub.Kd, th:sub.theta, t:sub.t, tl:"travel time", cls:"pf-sub"});
+  if(dep.L > 0) L.push({n:"Loose deposits", top:dep.top, bot:dep.bot, pH:I.gwpH, oc:I.aqOC, kd:dep.Kd, th:dep.theta, t:dep.t, tl:"travel time", cls:"pf-dep"});
+  const hOf = x => Math.max(34, 30 * Math.sqrt(Math.max(0.01, x.bot - x.top) / 0.2));
+  let y = 8; const W = 120, rows = [];
+  const svg = L.map(x => { const h = hOf(x), g = `<rect class="${x.cls}" x="8" y="${y}" width="${W}" height="${h}" rx="3"/><text class="pf-d" x="${W + 14}" y="${y + 12}">${fmt(x.top)} m</text>`; x.y = y; x.h = h; y += h; return g; }).join("");
+  const wt = `<line class="pf-wt" x1="4" x2="${W + 12}" y1="${y}" y2="${y}"/><text class="pf-d" x="${W + 14}" y="${y + 4}">${fmt(Math.max(o.d, num(I.wt)))} m · water table</text><rect class="pf-aq" x="8" y="${y + 3}" width="${W}" height="26" rx="3"/>`;
+  const H = y + 34;
+  L.forEach(x => rows.push(`<tr><td><span class="pf-key ${x.cls}"></span>${esc(x.n)}</td><td>${fmt(x.top)}–${fmt(x.bot)} m</td><td>${fmt(x.pH)}</td><td>${fmt(x.oc)}%</td><td>${fmt(x.kd)}</td><td>${fmt(x.th)}</td><td>${fmtYr(x.t)} yr <small>${x.tl}</small></td></tr>`));
+  rows.push(`<tr><td><span class="pf-key pf-aq"></span>Aquifer</td><td>below ${fmt(Math.max(o.d, num(I.wt)))} m</td><td>${fmt(I.gwpH)}</td><td>${fmt(I.aqOC)}%</td><td>${fmt(o.kdAq)}</td><td>${fmt(I.ne)} <small>porosity</small></td><td>–</td></tr>`);
+  const f = vz.fast > 0 && vz.fast < 1 ? ` (${fmt(vz.fast * 100)}% of the seepage takes fast paths and skips the layers)` : vz.fast >= 1 ? " (karst or fractured rock: treated as fast paths that skip the layers)" : "";
+  box.innerHTML = `<div class="pf-wrap"><svg class="pf-svg" viewBox="0 0 330 ${H}" width="330" height="${H}" role="img" aria-label="Soil profile from the surface to the water table">${svg}${wt}</svg>
+  <div class="pf-side"><div class="tbl-wrap"><table class="pf-tbl"><thead><tr><th>Layer</th><th>Depth</th><th>pH</th><th>Organic C</th><th>Kd, L/kg</th><th>Water content</th><th>Time</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>
+  <ul class="pf-flow"><li>Seepage leaving the topsoil: <b>${fmt(o.cw)} µg/L</b> (${fmt(o.cwAdd)} added)</li><li>Added metal reaching the water table, highest: <b>${fmt(vz.cwt)} µg/L</b> after ${vz.tPk > 1e6 ? "more than a million" : "about " + fmtYr(vz.tPk)} years${vz.cwtCapped ? `, limited by solubility at pH ${fmt(I.gwpH)}` : ""}${f}</li><li>Groundwater under the source: <b>${fmt(o.cgw)} µg/L</b> after dilution ×${fmt(o.D.daf)}</li></ul>
+  <p class="mini">Change the depth of the soil and the subsoil values on the Soil tab, the water table and the deposits on the Groundwater tab (step 2). <a href="manual.html#unsat">How the layers are calculated</a></p></div></div>`;
+}
+function renderMicrobes(){
+  const box = $("#mbBox"); if(!box) return;
+  const R = RES, mb = R.mb;
+  if(!mb){ box.innerHTML = `<p class="mini">Microbial processes act in the soil; this scenario has no soil path.</p>`; return; }
+  const eff = mb.on ? `<div class="tbl-wrap"><table class="mb-eff"><thead><tr><th>Result</th><th>Without microbes</th><th>With microbes</th><th>Change</th></tr></thead><tbody>${mb.eff.map(([l, a, b, u]) => `<tr><td>${esc(l)}</td><td>${fmt(a)} ${u}</td><td>${fmt(b)} ${u}</td><td>${a > 0 ? "×" + fmt(b / a) : "–"}</td></tr>`).join("")}</tbody></table></div>` : "";
+  box.innerHTML = `<div class="mb-head"><span class="pill ${mb.on ? "ok" : "info"}">${mb.on ? "On" : "Off"}</span><button type="button" class="btn ghost sm" id="mbToggle">${mb.on ? "Switch off" : "Switch on"}</button></div>
+  <ul class="mb-list">${mb.rows.map(r => `<li><b>${esc(r.p)}.</b> ${esc(r.what)}.</li>`).join("")}</ul>${eff}
+  <p class="mini">${mb.on ? "Applied to the topsoil and subsoil, not to a measured Kd. " : ""}Rates and shares are on the Microbes tab (step 2) and the <a href="assumptions.html#mic">assumptions page</a>; see <a href="manual.html#microbes">the manual</a>.</p>`;
+  $("#mbToggle").addEventListener("click", () => { INP.microbes = mb.on ? "off" : "on"; renderForm(); refreshAll(); saveAdv(); });
 }
 function renderBudget(){
   const R = RES, bd = R.bud, c = bd.c, I = INP;
@@ -2915,7 +3013,7 @@ function renderAdvOverview(){
     <section><h3>Key results</h3><div class="runlist">${R.rows.filter(r => r.key).map(runRow).join("")}</div></section>
     ${(() => { const c = R.bud.c; const t3 = BUD.map(b => [b, c.rel > 0 ? c.B[b.k] / c.rel : 0]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 3); return t3.length ? `<section><h3>Where it is after ${R.bud.T} yr</h3><div class="runlist">${t3.map(([b, p]) => `<div class="runrow"><span>${esc(b.label)}<b>${fmtPct(p)}</b></span></div>`).join("")}</div></section>` : ""; })()}
     <section><h3>Where to act first</h3><ul class="trap">${R.sugg.slice(0, 3).map(s => `<li>${esc(s)}</li>`).join("")}</ul></section>
-    <p class="mini">Hover a compartment for its field guide · <a href="#results">all results and equations</a></p>`;
+    <p class="mini">Hover a compartment for its field guide · <a href="#resGrid">all result cards</a> · equations at the end of this step</p>`;
 }
 function advBlock(id){
   if(!RES) return "";
@@ -3023,8 +3121,9 @@ function renderForm(){
   $("#advPanels").innerHTML = TABS.map(t => {
     const note = TABNOTES[t.id](INP);
     const fs = FIELDS.filter(f => f.tab === t.id && (!f.show || f.show(INP)));
-    if(t.id === "imp") return `<div class="imp-panel" role="tabpanel" id="tp-imp" aria-labelledby="tab-imp"${S.tab === t.id ? "" : " hidden"}><div id="impBox"></div></div>`;
-    return `<div class="fields" role="tabpanel" id="tp-${t.id}" aria-labelledby="tab-${t.id}"${S.tab === t.id ? "" : " hidden"}>${note ? `<p class="tabnote">${esc(note)}</p>` : ""}${fs.map(fieldHTML).join("")}</div>`;
+    const qh = TAB_HELP[t.id] ? `<div class="tab-q"><button type="button" class="qbtn sm" aria-expanded="false" aria-controls="th-${t.id}" title="What this tab does">?</button><div class="help-box" id="th-${t.id}" hidden>${TAB_HELP[t.id]}</div></div>` : "";
+    if(t.id === "imp") return `<div class="imp-panel" role="tabpanel" id="tp-imp" aria-labelledby="tab-imp"${S.tab === t.id ? "" : " hidden"}>${qh}<div id="impBox"></div></div>`;
+    return `<div class="fields" role="tabpanel" id="tp-${t.id}" aria-labelledby="tab-${t.id}"${S.tab === t.id ? "" : " hidden"}>${qh}${note ? `<p class="tabnote">${esc(note)}</p>` : ""}${fs.map(fieldHTML).join("")}</div>`;
   }).join("");
   renderImport();
 }
@@ -3086,25 +3185,17 @@ function markCustom(k){
   INP.preset = "custom"; $("#presetSel").value = "custom";
   const n = document.querySelector("#tp-site .tabnote"); if(n) n.textContent = TABNOTES.site(INP);
 }
+// 0.22.0: Explore mode is gone; the calculator is always on and the page is a sequence of steps
 function setMode(adv, quiet){
-  S.adv = adv;
-  $("#modeSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String((b.dataset.mode === "advanced") === adv)));
-  $("#adv").hidden = !adv; $("#results").hidden = !adv;
-  $("#ctlRedox").hidden = adv; $("#ctlPh").hidden = adv; $("#ctlDerived").hidden = !adv;
-  if(adv){ if(!INP) loadExample(false); advMetalChanged(); showMapIfNeeded(); }
-  else {
-    S.redox = document.querySelector('.seg[data-key="redox"] [aria-checked="true"]').dataset.v;
-    S.ph = document.querySelector('.seg[data-key="ph"] [aria-checked="true"]').dataset.v;
-    RES = null;
-  }
+  S.adv = true;
+  if(!INP) loadExample(false);
+  advMetalChanged(); showMapIfNeeded();
   S.pinned = null; S.hover = null;
   if(!quiet){ refreshAll(); saveAdv(); }
 }
 function initAdv(){
   $("#presetSel").innerHTML = Object.entries(PRESETS).map(([id, p]) => `<option value="${id}">${esc(p.label)}</option>`).join("") + `<option value="custom">Custom values</option>`;
   $("#methods").innerHTML = METHODS_HTML();
-  $("#modeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(b && (b.dataset.mode === "advanced") !== S.adv) setMode(b.dataset.mode === "advanced"); });
-  $("#goAdv").addEventListener("click", () => { if(!S.adv) setMode(true); $("#adv").scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"}); });
   $("#applyPreset").addEventListener("click", () => {
     const id = $("#presetSel").value; if(!PRESETS[id]) return;
     Object.assign(INP, clone(PRESETS[id].v), {preset:id, siteName:"", srcE:"", srcN:""}); renderForm(); refreshAll(); saveAdv();
@@ -3171,7 +3262,7 @@ function initAdv(){
   });
   let saved = null; try{ saved = JSON.parse(localStorage.getItem("smp-adv") || "null"); }catch(e){}
   if(saved && saved.v === 1 && saved.inp && typeof saved.inp === "object"){ INP = sanitize(saved.inp); if(TABS.some(t => t.id === saved.tab)) S.tab = saved.tab; }
-  return location.hash === "#advanced" || !!(saved && saved.adv);
+  return true;
 }
 
 /* ================= SITE LOOKUP (map + Swiss data grid) ================= */
@@ -3755,7 +3846,7 @@ function drawSpread(){
     soilTxt = {};
     const air = I.medium === "air", A = air ? I.footprint * 1e6 : I.area, h = Math.sqrt(A) / 2;
     const corner = (a, b) => toLL(s.E + a * fE - b * fN, s.N + a * fN + b * fE);
-    const conc = ser ? I.bg[m] + ser.B.top * 1e6 / (A * Ms) : null, ss = conc != null ? soilStatus(m, conc, I.land, cr6Of(I, m, conc - I.bg[m])) : ["info"];
+    const conc = ser ? I.bg[m] + ser.B.top * 1e6 / (A * Ms) : null, ss = conc != null ? soilStatus(m, conc, I.land, cr6Of(I, m, conc - I.bg[m], RES && RES.o0 ? RES.o0.f6m : 1)) : ["info"];
     const col = ss[0] === "crit" ? crit : ss[0] === "warn" ? warn : soilC;
     let shape;
     if(air) shape = LF.circle(toLL(s.E, s.N), {radius:Math.sqrt(A / Math.PI), renderer:SP.canvas, color:col, weight:2, fillColor:col, fillOpacity:0.06});
@@ -4782,7 +4873,7 @@ function tlRun(I, m, opt){
       cwA.forEach((c, i) => { P[i + 1] = P[i] + c; });
       // seepage crosses the subsoil and the deposits with the travel-time distribution of the screening model;
       // a solubility limit at depth (lead, Cr(III)) caps what reaches the water table
-      months.forEach((x, i) => { let late = vzConvAt(P, i, o.vz.K, dt); if(o.vz.capWt != null) late = Math.min(late, o.vz.capWt); ser.gw.push(I.bgGw[m] + (fast * cwA[i] + (1 - fast) * late) / o.D.daf); });
+      months.forEach((x, i) => { let late = vzConvAt(P, i, o.vz.K, dt) * o.vz.dec; if(o.vz.capWt != null) late = Math.min(late, o.vz.capWt); ser.gw.push(I.bgGw[m] + (fast * cwA[i] + (1 - fast) * late) / o.D.daf); });
     } else if(I.medium === "gw"){
       const lag = Math.round(o.tW * 12);
       months.forEach((x, i) => { const j = i - (isFinite(lag) ? lag : 1e9); const tj = j >= 0 ? months[j].y + (months[j].m - 1) / 12 : -1e9; ser.gw.push(I.bgGw[m] + (j >= 0 && tj >= a - 1e-9 && tj < b - 1e-9 ? o.cAdd : 0)); });
@@ -5295,6 +5386,15 @@ window.SMP = window.CHemTrace = Object.freeze({
       setup("Cd", {preset:"plateau", medium:"soil", pattern:"continuous", amount:0.1, duration:1000, horizon:1000, area:1000, wt:1.5, pH:4.5, fastShare:0}); const wL = core(INP, "Cd", ONES);
       ok("Unsaturated zone: a deeper water table arrives later and lower; a long release arrives almost undiminished", wD.tArr > wSh.tArr && wD.vz.cwt < wSh.vz.cwt && wSh.vz.cwt < wSh.cwAdd && wL.vz.att > 0.9,
         `Cd single event: ${fmt(wSh.vz.att * 100)}% after ${fmtYr(wSh.tArr)} years at 3 m, ${fmt(wD.vz.att * 100)}% after ${fmtYr(wD.tArr)} years at 12 m; 1000-year release at pH 4.5 and 1.5 m: ${fmt(wL.vz.att * 100)}%`);
+      // microbes (0.22.0): off changes nothing; on reduces chromate, adds sulfides in wet soil and DOC binding; the budget stays closed
+      const mbRun = (metal, src) => { setup(metal, Object.assign({preset:"plateau", medium:"soil", pattern:"continuous", amount:1, duration:20, horizon:100, area:1000, fastShare:0}, src)); return core(INP, metal, ONES); };
+      const cOff = mbRun("Cr", {form:"cr6"}), cOn = mbRun("Cr", {form:"cr6", microbes:"on"}), cOff2 = mbRun("Cr", {form:"cr6", microbes:"off", docX:50, crK:1});
+      const zW = mbRun("Zn", {drain:"perm", microbes:"on", docX:0}), zW0 = mbRun("Zn", {drain:"perm"}), cuD = mbRun("Cu", {microbes:"on", docX:15}), cu0 = mbRun("Cu", {});
+      setup("As", {preset:"plateau", medium:"soil", pattern:"pulse", amount:10, area:1000, horizon:100, drain:"perm", microbes:"on"}); const asB = budget(INP, "As", ONES, 10, []);
+      const asErr = Math.abs(BUD.reduce((a, b) => a + asB.B[b.k], 0) / asB.rel - 1);
+      ok("Microbes: off changes nothing; on reduces chromate, adds sulfides in waterlogged soil and DOC binding; the budget stays closed",
+        cOff.cgw === cOff2.cgw && cOn.cw < cOff.cw && cOn.f6m < 1 && Math.abs(zW.Kd / zW0.Kd - Math.pow(10, 0.5)) < 1e-9 && Math.abs(cu0.Kd / cuD.Kd - 1.9) < 1e-9 && asErr < 1e-9 && asB.B.reEm > 0,
+        `Cr(VI) seepage ${fmt(cOff.cw)} → ${fmt(cOn.cw)} µg/L; Zn Kd ×${fmt(zW.Kd / zW0.Kd)} when waterlogged; Cu Kd ÷${fmt(cu0.Kd / cuD.Kd)} with 15 mg/L DOC; As budget error ${asErr.toExponential(1)}`);
       // site comparison: ranking rules and no side effects on the open scenario
       setup("Pb", {preset:"plateau", medium:"soil", amount:1}); const iBefore = INP, sBefore = JSON.stringify(INP);
       const cR = cmpRun([{name:"small", metal:"Pb", inputs:{preset:"plateau", medium:"soil", amount:0.001}}, {name:"large", metal:"Pb", inputs:{preset:"plateau", medium:"soil", land:"garden", amount:400, area:2000}}, {name:"zinc runoff", metal:"Zn", inputs:{preset:"plateau", medium:"sewer"}}]);
@@ -5835,12 +5935,145 @@ function renderFurther(){
   $("#furtherNote").hidden = !w.length;
 }
 
+/* ================= STEPS AND HELP (0.22.0) =================
+   The page is a sequence of seven steps. Each step and each input tab has a "?" box that says what its parts do
+   and how the numbers are calculated, with links to the manual. */
+const STEPS = [
+  {id:"site", n:1, label:"Site"},
+  {id:"inputs", n:2, label:"Inputs"},
+  {id:"results", n:3, label:"Results"},
+  {id:"act", n:4, label:"Act"},
+  {id:"time", n:5, label:"Over time & map"},
+  {id:"compare", n:6, label:"Compare sites"},
+  {id:"export", n:7, label:"Export & reference"}
+];
+const M = (a, t) => `<a href="manual.html#${a}" target="_blank" rel="noopener">${t}</a>`;
+const STEP_HELP = {
+  site:`<p><b>What this step does.</b> Sets where the release happens. Everything that depends on the place (rain, soil, aquifer, background values) is filled from Swiss national data or a preset.</p>
+<ul>
+<li><b>Metal</b> (top of the page): the contaminant for every step. Changing it keeps your site and release.</li>
+<li><b>Swiss site preset</b>: four typical settings (Swiss Plateau, Visp, Jura karst, Ticino). <i>Apply preset</i> overwrites the site values; <i>Load example</i> also sets a typical release for this metal.</li>
+<li><b>Map</b>: click a point or enter LV95 coordinates. The panel lists climate, soil pH, organic carbon, clay, aquifer type, land use and background metal from a 1 km grid (MeteoSwiss, KOBO soil maps, geochemical soil atlas, hydrogeological map, BFS). <i>Fill inputs from this site</i> copies them into step 2.</li>
+</ul>
+<p>More: ${M("map", "Pick a site from the map")} · ${M("advanced", "Advanced inputs")}</p>`,
+  inputs:`<p><b>What this step does.</b> Describes the release and the site. Results recalculate as you type; <i>Calculate</i> opens them.</p>
+<ul>
+<li><b>Tabs</b>: Release, Site &amp; climate, Air &amp; surface, Soil, Groundwater, River &amp; lake, Budget &amp; floods, Redox, Microbes, Water analysis, Exposure, Import data. Each tab has its own <b>?</b>.</li>
+<li><b>Conditions from your inputs</b>: the redox and pH class the model derives (shown above the tabs).</li>
+<li><b>Copy / paste inputs</b>: the whole scenario as text, to save or share it.</li>
+<li>Grey placeholders show the default the model uses when a field is left empty.</li>
+</ul>
+<p>More: ${M("advanced", "Entering a scenario")} · <a href="assumptions.html" target="_blank" rel="noopener">every default and its source</a></p>`,
+  results:`<p><b>What this step shows.</b> The screening estimate for every place the metal can reach, compared with Swiss values.</p>
+<ul>
+<li><b>Result cards</b>: best estimate, label (red above a Swiss value, orange to check, green below, grey for information), the 90% range from 400 Monte Carlo runs and how the number was calculated.</li>
+<li><b>Soil profile to the water table</b>: topsoil, subsoil, loose deposits and aquifer with pH, organic carbon, Kd, water content and travel time, and the concentration leaving the topsoil, reaching the water table and in groundwater.</li>
+<li><b>Soil microbes</b>: what each microbial process changes here, with and without it.</li>
+<li><b>Landscape</b>: badges on the places that are affected; hover for details. <i>River flow</i> switches base flow, snowmelt (Q ×2, sediment ×3) and storm (Q ×5, sediment ×10).</li>
+<li><b>What drives the uncertainty</b>: rank correlation and Morris screening of the inputs.</li>
+</ul>
+<p><b>Main equations.</b> Topsoil: dS/dt = J − k·S with k = k<sub>leach</sub> + k<sub>erosion</sub> + k<sub>other</sub>, k<sub>leach</sub> = f<sub>r</sub>·q/(d·(θ + ρ<sub>b</sub>·Kd)). Seepage C<sub>w</sub> = f<sub>r</sub>·C<sub>s</sub>/(Kd + θ/ρ<sub>b</sub>). Unsaturated zone: 1D advection–dispersion with travel time t<sub>i</sub> = L<sub>i</sub>·(θ<sub>i</sub> + ρ<sub>i</sub>·Kd<sub>i</sub>)/q per layer. Groundwater C<sub>gw</sub> = C<sub>bg</sub> + C<sub>wt</sub>/DAF (US EPA dilution factor). River: load/Q × dissolved share 1/(1 + Kd<sub>ss</sub>·SSC). The full list is under <i>Screening equations and assumptions</i> at the end of this step.</p>
+<p>More: ${M("results", "Reading the results")} · ${M("unsat", "From topsoil to groundwater")} · ${M("microbes", "Soil microbes")} · ${M("drivers", "What drives the uncertainty")}</p>`,
+  act:`<p><b>What this step does.</b> Turns the results into a first plan: what to do first, what to measure and how much release is acceptable.</p>
+<ul>
+<li><b>Where to act first</b>: each link from the source to someone or something exposed is rated Act now, Measure first, Monitor or Record only, from its consequence, time to impact, the share of runs above the Swiss value, your measured values and a stress test. You can override a rating with a reason.</li>
+<li><b>What to measure next</b>: measurements in order of priority, with where, how and when; the inputs that drive the uncertainty come first.</li>
+<li><b>Remedial targets</b>: the model run backwards. For seepage (AltlV), groundwater (drinking-water limit) and river (GSchV) it finds the release and topsoil content that just meet the value, as a best estimate and as met in 90% of runs.</li>
+</ul>
+<p>Not a legal classification: under the AltlV the canton decides. More: ${M("priority", "Screening priority")} · ${M("measure", "What to measure next")} · ${M("remedial", "Remedial targets")}</p>`,
+  time:`<p><b>What this step shows.</b> How the situation develops.</p>
+<ul>
+<li><b>Over time</b>: a monthly run with real or average weather for a release in the past that stopped now, one that continues and one that starts now; snow, recharge by temperature and rain-driven erosion. Groundwater follows the seepage through the subsoil and deposits.</li>
+<li><b>Spread map</b>: where topsoil and groundwater are above the chosen standard, year by year. Groundwater: Domenico (1987) plume with dispersivity from Xu &amp; Eckstein (1995); runoff follows the steepest descent on swisstopo terrain.</li>
+<li><b>Mass budget</b>: where the released kilograms are after 1–100 years (topsoil, downslope, subsoil, groundwater, river, lake, air), with optional floods. The rows add up to the released mass.</li>
+<li><b>Forms by phase</b>: which chemical forms the metal takes in five scenarios.</li>
+</ul>
+<p>More: ${M("overtime", "Over time")} · ${M("spreadmap", "The spread map")} · ${M("budget", "The mass budget")} · ${M("forms", "Forms by phase")}</p>`,
+  compare:`<p><b>What this step does.</b> Ranks many sites so you know which one to check first, what to check there and why.</p>
+<ul>
+<li><b>Add the open scenario</b> to the list, then change the site, metal or release and add the next one.</li>
+<li><b>Import a table</b> of up to 25 sites (CSV; download the template). Columns include metal, release, amount, area, soil pH, depth to groundwater, soil depth, subsoil pH and measured values.</li>
+<li>Every site is recalculated with the current model and ranked by its most urgent link, then consequence, time to impact and ratio to the Swiss value. The table and CSV give the reason and the first two checks on site.</li>
+</ul>
+<p>More: ${M("compare", "Priority list for many sites")}</p>`,
+  export:`<p><b>What this step offers.</b> The way out to specialised models, and the reference tables behind the platform.</p>
+<ul>
+<li><b>PHREEQC</b> input (speciation, solubility, a 1D column), <b>HYDRUS-1D</b> sheet (three materials: topsoil, subsoil, deposits), <b>MODFLOW 6</b> script (plume in plan view) and the whole run as <b>JSON</b>.</li>
+<li><b>Copy report</b>: a text summary of the run for notes or e-mail.</li>
+<li><b>Reference</b>: inputs a professional run needs, Swiss reference values, Swiss datasets and the sources.</li>
+</ul>
+<p>More: ${M("further", "Take it further")} · <a href="validation.html" target="_blank" rel="noopener">Validation</a> · <a href="assumptions.html" target="_blank" rel="noopener">Assumptions</a></p>`
+};
+const TAB_HELP = {
+  rel:`<b>Release.</b> Where the metal enters (soil, air, road, groundwater, river, urban runoff, glacier melt), its chemical form, pattern (continuous or a single event), amount, duration, area and the assessment horizon. The form sets the reactive share and, for Cr and As, the oxidation state. Topsoil input J = amount/area. ${M("advanced", "Manual")}`,
+  site:`<b>Site &amp; climate.</b> Precipitation × infiltration share = net recharge q, which drives leaching (k<sub>leach</sub> ∝ q) and the travel time to groundwater (t ∝ 1/q). Elevation sets snow; PM10 and PM2.5 give the air background. Filled from the map in step 1. ${M("map", "Manual")}`,
+  air:`<b>Air &amp; surface.</b> For air and road releases: release height, wind, particle sizes, forest and sealed shares, snow and re-emission. Deposition follows a long-term Gaussian plume with dry deposition v<sub>d</sub> and washout W·P per size class; what lands in the footprint enters the topsoil. ${M("airsurf", "Manual")}`,
+  soil:`<b>Soil.</b> pH, organic carbon and iron oxides set the topsoil Kd (Pb: log Kd = 1.99 + 0.42·pH; Cd, Cu, Zn, Ni: Sauvé et al. 2000; Hg: Koc × f<sub>oc</sub>; As: iron oxides and pH). The topsoil mixing depth sets the topsoil concentration. Below it: the depth of the soil and the subsoil pH, organic carbon or measured Kd, which set how long seepage takes through the subsoil. Erosion moves topsoil to the river. ${M("unsat", "From topsoil to groundwater")}`,
+  gw:`<b>Groundwater.</b> Depth to the water table, aquifer type, conductivity K and gradient i (groundwater flow K·i), thickness, porosity, redox and background. The loose deposits between the soil and the water table take their Kd from the aquifer inputs; their water content and the dispersivity (10% of the depth) spread the travel times. Dilution: DAF = 1 + K·i·d<sub>m</sub>/(q·L). ${M("unsat", "Manual")}`,
+  sw:`<b>River &amp; lake.</b> Discharge Q and suspended sediment SSC give the dissolved share 1/(1 + Kd<sub>ss</sub>·SSC); lake residence time, trapping efficiency, oxygen and trophic state set settling and, for mercury, methylation and Hg⁰ escape. ${M("lakes", "Manual")}`,
+  bud:`<b>Budget &amp; floods.</b> Time span and flood scenario for the mass budget, the fast-path share of seepage (cracks, root channels, colloids; arrives within the month and skips the soil layers), distance to the river and flood parameters. ${M("budget", "Manual")}`,
+  redox:`<b>Redox (optional).</b> The redox ladder works out the predominant electron acceptor (O₂, nitrate, Mn(IV), Fe(III), sulfate, methanogenesis) below the source from the oxygen, nitrate, sulfate and organic carbon you enter, and sets the soil water regime and aquifer redox. It is an electron balance, not a species calculation. ${M("lakes", "Manual")}`,
+  mic:`<b>Microbes.</b> Switches microbial processes in the topsoil and subsoil on or off. On adds: Cr(VI) bioreduction (first-order, 0.011–0.11 per day without oxygen, scaled by water regime and organic carbon); methylmercury (0.5–3% of soil Hg) and volatile methyl arsines; metal sulfides from sulfate-reducing bacteria in waterlogged soil (Kd × 1.6 or × 3.2); and extra dissolved organic carbon from decomposition, which divides the Kd by 1 + f<sub>DOC</sub>·DOC<sub>extra</sub>/15 mg/L. ${M("microbes", "Soil microbes")}`,
+  water:`<b>Water analysis (optional).</b> Measured major ions, alkalinity, Fe²⁺, Mn²⁺, sulfide, temperature and Eh replace the assumed water in the PHREEQC file, which a speciation calculation needs. ${M("further", "Manual")}`,
+  exp:`<b>Exposure.</b> Land use decides which Swiss soil values apply; drinking use decides whether groundwater is compared with the drinking-water limit (TBDV) or the AltlV value. Child soil ingestion: dose = C<sub>soil</sub> × intake × bioavailability / body weight. ${M("results", "Manual")}`,
+  imp:`<b>Import data.</b> Reads FOEN hydrology, NAQUA/NADUF/NAWA, laboratory tables, NABEL and MeteoSwiss files in the browser: discharge, Q347, precipitation, groundwater levels, water temperature and measured metal values, which then feed the priority rating and the measurement plan. ${M("import", "Manual")}`
+};
+function stepIndex(id){ return Math.max(0, STEPS.findIndex(s => s.id === id)); }
+function showStep(id, opt){
+  opt = opt || {};
+  const i = stepIndex(id), prev = S.step == null ? i : stepIndex(S.step), dir = i >= prev ? "fwd" : "back";
+  S.step = STEPS[i].id;
+  document.querySelectorAll("#stepNav [data-step]").forEach(b => { const on = b.dataset.step === S.step; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle("done", stepIndex(b.dataset.step) < i); });
+  document.querySelectorAll(".step[data-step]").forEach(p => {
+    const on = p.dataset.step === S.step;
+    p.hidden = !on; p.classList.remove("in-fwd", "in-back");
+    if(on && !opt.quiet && !reduceMotion){ void p.offsetWidth; p.classList.add(dir === "fwd" ? "in-fwd" : "in-back"); }
+  });
+  try{ localStorage.setItem("chemtrace-step", S.step); }catch(e){}
+  if(!opt.keepHash && history.replaceState) history.replaceState(null, "", "#step-" + S.step);
+  if(S.step === "site" || S.step === "time") showMapIfNeeded();
+  if(!opt.quiet){ const top = $("#stepNav"); if(top && top.getBoundingClientRect().top < 0) top.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"}); }
+}
+function initSteps(){
+  $("#stepNav").innerHTML = STEPS.map(s => `<button role="tab" type="button" data-step="${s.id}" id="stp-${s.id}" aria-controls="step-${s.id}" aria-selected="false" tabindex="-1"><span class="sn">${s.n}</span><span class="sl">${esc(s.label)}</span></button>`).join("");
+  $("#stepNav").addEventListener("click", e => { const b = e.target.closest("[data-step]"); if(b) showStep(b.dataset.step); });
+  $("#stepNav").addEventListener("keydown", e => {
+    if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const i = stepIndex(S.step) + (e.key === "ArrowRight" ? 1 : -1); if(i < 0 || i >= STEPS.length) return;
+    showStep(STEPS[i].id); $("#stp-" + STEPS[i].id).focus(); e.preventDefault();
+  });
+  document.addEventListener("click", e => {
+    const g = e.target.closest("[data-go]");
+    if(g){ const i = stepIndex(S.step), to = g.dataset.go === "next" ? STEPS[Math.min(STEPS.length - 1, i + 1)].id : g.dataset.go === "back" ? STEPS[Math.max(0, i - 1)].id : g.dataset.go;
+      if(g.dataset.calc){ refreshAll(); saveAdv(); }
+      showStep(to); return; }
+    // an in-page link to something on another step opens that step first
+    const a = e.target.closest('a[href^="#"]');
+    if(a && a.getAttribute("href").length > 1 && !a.getAttribute("href").startsWith("#step-")){
+      const t = document.querySelector(a.getAttribute("href")), st = t && t.closest(".step[data-step]");
+      if(st && st.hidden){ e.preventDefault(); showStep(st.dataset.step, {quiet:true}); setTimeout(() => t.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"}), 30); }
+      return;
+    }
+    const q = e.target.closest(".qbtn");
+    if(q){ const box = document.getElementById(q.getAttribute("aria-controls")); if(!box) return; const open = q.getAttribute("aria-expanded") !== "true"; q.setAttribute("aria-expanded", String(open)); box.hidden = !open; }
+  });
+  window.addEventListener("hashchange", () => { const h = location.hash.replace(/^#/, ""); if(h.startsWith("step-") && STEPS.some(s => s.id === h.slice(5)) && h.slice(5) !== S.step) showStep(h.slice(5), {keepHash:true}); });
+  STEPS.forEach(s => { const b = document.getElementById("help-" + s.id); if(b) b.innerHTML = STEP_HELP[s.id]; });
+  let first = null;
+  const h = (location.hash || "").replace(/^#/, "");
+  if(h.startsWith("step-") && STEPS.some(s => s.id === h.slice(5))) first = h.slice(5);
+  else if(h === "advanced") first = "inputs";
+  else { try{ const v = localStorage.getItem("chemtrace-step"); if(STEPS.some(s => s.id === v)) first = v; }catch(e){} }
+  showStep(first || "site", {quiet:true, keepHash:!h.startsWith("step-")});
+}
+
 /* ================= INIT ================= */
 setPlay(S.playing);
 initSite();
-if(initAdv()) setMode(true, true);
+initAdv(); setMode(true, true);
 setMetal(S.metal);
+initSteps();
 (function(){ const sc = $(".stage-scroll"); if(sc.scrollWidth > sc.clientWidth) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * .6; })();
 requestAnimationFrame(tick);
-if(S.adv) showMapIfNeeded();
+showMapIfNeeded();
 })();

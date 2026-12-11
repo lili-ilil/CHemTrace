@@ -679,3 +679,80 @@ table.cmp-tbl tr.cmp-cur td{background:var(--chip)}
 .tl-sw.tl-limsw{border-top:2px dashed var(--crit)} .tl-sw.tl-meassw{width:10px; height:10px; border:1.6px solid var(--ink); border-radius:50%; background:var(--surface)}
 .tl-tbl td i.tl-sw{width:18px}
 .tl-plot svg{width:100%; height:auto; display:block}
+
+/* ================= STEPS (0.22.0) ================= */
+.hdr-ctl{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px}
+.hdr-links{display:flex; gap:14px; font-size:13.5px}
+.hdr-links a{color:var(--ink-2); text-decoration:none; border-bottom:1px solid var(--rule)}
+.hdr-links a:hover{color:var(--ink); border-color:var(--ink)}
+.stp-nav{position:sticky; top:0; z-index:500; display:flex; gap:4px; overflow-x:auto; background:var(--paper); padding:8px 0; border-bottom:1px solid var(--rule); scrollbar-width:thin}
+.stp-nav button{appearance:none; border:1px solid var(--rule); background:var(--surface); color:var(--ink-2); font:600 13.5px/1 var(--f-body); padding:9px 12px; border-radius:20px; cursor:pointer; display:flex; align-items:center; gap:7px; white-space:nowrap; flex:none}
+.stp-nav button:hover{color:var(--ink); border-color:var(--ink-3)}
+.stp-nav .sn{display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--chip); color:var(--ink-2); font:600 11px/1 var(--f-mono)}
+.stp-nav button.done .sn{background:color-mix(in srgb, var(--metal) 25%, transparent); color:var(--ink)}
+.stp-nav button[aria-selected="true"]{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.stp-nav button[aria-selected="true"] .sn{background:var(--metal); color:#fff}
+.step{display:flex; flex-direction:column; gap:18px; min-width:0}
+.step[hidden]{display:none}
+.step.in-fwd{animation:stepInFwd .34s cubic-bezier(.2,.7,.2,1)}
+.step.in-back{animation:stepInBack .34s cubic-bezier(.2,.7,.2,1)}
+@keyframes stepInFwd{from{opacity:0; transform:translateX(60px)} to{opacity:1; transform:none}}
+@keyframes stepInBack{from{opacity:0; transform:translateX(-60px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){ .step.in-fwd, .step.in-back{animation:none} }
+.step-head{display:flex; flex-direction:column; gap:6px; border-top:2px solid var(--ink); padding-top:14px}
+.step-title{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.step-title h2{font-size:clamp(22px, 2.6vw, 30px); font-weight:800; font-stretch:112%; line-height:1.1}
+.step-n{display:inline-grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--metal); color:#fff; font:700 16px/1 var(--f-mono); flex:none}
+.step-intro{color:var(--ink-2); max-width:80ch}
+.qbtn{appearance:none; width:30px; height:30px; border-radius:50%; border:1.5px solid var(--ink-3); background:var(--surface); color:var(--ink); font:700 15px/1 var(--f-body); cursor:pointer; flex:none}
+.qbtn:hover{border-color:var(--ink)}
+.qbtn[aria-expanded="true"]{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.qbtn.sm{width:24px; height:24px; font-size:12.5px}
+.help-box{background:var(--surface); border:1px solid var(--rule); border-left:4px solid var(--metal); border-radius:4px; padding:12px 16px; font-size:13.5px; line-height:1.6; color:var(--ink-2); display:block; max-width:110ch}
+.help-box > * + *{margin-top:8px}
+.help-box p{margin:0}
+.help-box[hidden]{display:none}
+.help-box b{color:var(--ink)}
+.help-box ul{margin:8px 0 0; padding-left:18px; display:flex; flex-direction:column; gap:4px}
+.help-box a{color:var(--ink)}
+.tab-q{grid-column:1/-1; display:flex; flex-direction:column; gap:8px; align-items:flex-start}
+.step-nav{display:flex; align-items:center; gap:10px; border-top:1px solid var(--rule); padding-top:14px; margin-top:6px}
+.step-nav .sp{flex:1}
+.btn.go{background:var(--metal); border-color:var(--metal); color:#fff; font-size:14px; padding:11px 16px}
+.site-bar, .inp-bar{display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; justify-content:space-between}
+.inp-bar .ctl{max-width:70ch}
+.res-intro{color:var(--ink-2); max-width:90ch}
+.profile, .mbx, .sysview{background:var(--surface); border:1px solid var(--rule); border-radius:4px; padding:16px 18px; display:flex; flex-direction:column; gap:12px; min-width:0}
+.sysview .explorer{grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr)}
+.sys-ctl{display:flex; flex-wrap:wrap; gap:12px 26px; align-items:flex-end}
+.pf-wrap{display:grid; grid-template-columns:auto minmax(0,1fr); gap:18px; align-items:start}
+.pf-svg{max-width:100%; height:auto}
+.pf-svg .pf-top, .pf-key.pf-top{fill:var(--soil); background:var(--soil)}
+.pf-svg .pf-sub, .pf-key.pf-sub{fill:var(--soil-light); background:var(--soil-light)}
+.pf-svg .pf-dep, .pf-key.pf-dep{fill:var(--gravel); background:var(--gravel)}
+.pf-svg .pf-aq, .pf-key.pf-aq{fill:var(--gw); background:var(--gw)}
+.pf-svg .pf-d{font:11px var(--f-mono); fill:var(--ink-2)}
+.pf-svg .pf-wt{stroke:var(--water-deep); stroke-width:2; stroke-dasharray:5 3}
+.pf-key{display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:7px; vertical-align:-1px; border:1px solid var(--rule)}
+.pf-side{display:flex; flex-direction:column; gap:10px; min-width:0}
+.pf-tbl, .mb-eff{font-size:13px; border-collapse:collapse; min-width:560px}
+.pf-tbl th, .pf-tbl td, .mb-eff th, .mb-eff td{padding:6px 9px; border-bottom:1px solid var(--rule); text-align:left; white-space:nowrap}
+.pf-tbl small{color:var(--ink-3)}
+.pf-flow, .mb-list{margin:0; padding-left:18px; font-size:13.5px; display:flex; flex-direction:column; gap:4px; max-width:100ch}
+.mb-head{display:flex; align-items:center; gap:12px}
+.mb-eff{min-width:440px}
+.ref{display:flex; flex-direction:column; gap:10px}
+.ref-h{font-size:17px; font-weight:800; font-stretch:108%; border-top:1px solid var(--rule); padding-top:14px}
+.ref-d{background:var(--surface); border:1px solid var(--rule); border-radius:4px; padding:12px 18px}
+.ref-d > summary{cursor:pointer; font-weight:700; font-size:15px}
+.ref-d .sec{padding-top:12px}
+.ref-d .sec-head{border-top:0; padding-top:0}
+.ref-d .sec-head h2{display:none}
+.exp-actions{gap:12px}
+@media (max-width: 980px){ .sysview .explorer{grid-template-columns:1fr} }
+@media (max-width: 760px){
+  .pf-wrap{grid-template-columns:1fr}
+  .stp-nav .sl{display:none}
+  .stp-nav button[aria-selected="true"] .sl{display:inline}
+  .step-nav .btn{white-space:normal}
+}

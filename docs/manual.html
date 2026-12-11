@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>User Manual · CHemTrace</title>
-<meta name="description" content="How to use CHemTrace: Explore mode, Advanced mode, the site map, reading results, the spread map, the mass budget, and ten examples to try.">
+<meta name="description" content="How to use CHemTrace: the seven steps, the site map, soil microbes, reading results, the spread map, the mass budget, and ten examples to try.">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/styles.css">
 <script>
@@ -56,12 +56,13 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
       <b>Contents</b>
       <a href="#what">What the platform does</a>
       <a href="#intended">Intended use and limits</a>
-      <a href="#explore">Explore mode</a>
-      <a href="#advanced">Advanced mode</a>
+      <a href="#steps">The seven steps</a>
+      <a href="#advanced">Entering a scenario</a>
       <a href="#map">Pick a site from the map</a>
       <a href="#import">Import data</a>
       <a href="#results">Reading the results</a>
       <a href="#unsat">From topsoil to groundwater</a>
+      <a href="#microbes">Soil microbes</a>
       <a href="#priority">Where to act first</a>
       <a href="#measure">What to measure next</a>
       <a href="#compare">Priority list for many sites</a>
@@ -85,21 +86,15 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
       <section id="what">
         <h2>What the platform does</h2>
         <p class="lead">CHemTrace shows how contaminants move through a Swiss landscape: arsenic (As), mercury (Hg), lead (Pb), cadmium (Cd), copper (Cu), zinc (Zn), nickel (Ni) and chromium (Cr) today, with more contaminants being added. It also gives screening estimates for a release at a real Swiss site. It has two modes:</p>
-        <div class="tbl-wrap"><table>
-          <thead><tr><th>Mode</th><th>Made for</th><th>What you do</th><th>What you get</th></tr></thead>
-          <tbody>
-            <tr><td><b>Explore</b></td><td>Learning, teaching, a first look</td><td>Point at parts of an animated landscape</td><td>The metal's forms, where it moves next, its threat to people, how to trap it</td></tr>
-            <tr><td><b>Advanced</b></td><td>Researchers and consultants</td><td>Enter a release and site data, or click a place on the map</td><td>Concentrations compared with Swiss limits, uncertainty ranges, measured Swiss benchmarks, recommended measures, a copyable report</td></tr>
-          </tbody>
-        </table></div>
+        <p>You work through seven steps, each a tab that slides in: <b>1 Site</b>, <b>2 Inputs</b>, <b>3 Results</b>, <b>4 Act</b>, <b>5 Over time &amp; map</b>, <b>6 Compare sites</b> and <b>7 Export &amp; reference</b>. Every step and every input tab has a <b>?</b> button that says what is on it and how the numbers are calculated.</p>
         <p>Results are screening-level estimates. They do not replace a site investigation.</p>
-        <p>Choose a metal in the Metal menu at the top right and a mode with the Explore and Advanced buttons; the page colour follows the metal. The site remembers your metal, mode, theme and inputs in your browser.</p>
+        <p>Choose a metal in the Metal menu at the top right; the page colour follows the metal. The site remembers your metal, step, theme and inputs in your browser.</p>
         <p><b>Contact and feedback:</b> Li-Ling T., ETH Zürich, <a href="mailto:litail@ethz.ch">litail@ethz.ch</a>. More contaminants are being added; suggestions for which ones matter most to you are welcome.</p>
       </section>
 
       <section id="intended">
         <h2>Intended use and limits</h2>
-        <p class="lead">CHemTrace gives an overview of the whole system: soil, air, groundwater, rivers and lakes together. Use it to form assumptions and a first plan of where to act and what to measure. The detail belongs in specialised models and site investigations; the platform hands its inputs to them (see <a href="#further">Take it further</a>). Version 0.21.0 is a research prototype: transparent and documented, but not yet reviewed by independent experts.</p>
+        <p class="lead">CHemTrace gives an overview of the whole system: soil, air, groundwater, rivers and lakes together. Use it to form assumptions and a first plan of where to act and what to measure. The detail belongs in specialised models and site investigations; the platform hands its inputs to them (see <a href="#further">Take it further</a>). Version 0.22.0 is a research prototype: transparent and documented, but not yet reviewed by independent experts.</p>
         <ol class="steps">
           <li><b>Overview here.</b> Follow the release through all compartments, see where most of it ends up and which result is close to a Swiss limit.</li>
           <li><b>First plan.</b> Rank the places to act and the measurements that narrow the range most (spread map, mass budget, uncertainty drivers).</li>
@@ -135,46 +130,37 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
       </section>
 
 
-      <section id="explore">
-        <h2>Explore mode</h2>
-        <p class="lead">Explore mode is a field guide. It shows a cross-section from glacier to lake; point at any part to learn what the metal does there.</p>
-        <p><b>The landscape.</b> It contains atmosphere, glacier, bedrock and ore veins, forest soil, farmland and gardens, a contaminated site, village, industry, wastewater plant (ARA), river, lake, lake sediment and groundwater. The contaminated site changes with the metal: a mine dump for arsenic, a waste canal for mercury, a shooting-range berm for lead.</p>
-        <p><b>The moving dots</b> show where the metal travels:</p>
-        <ul>
-          <li>Filled circle: dissolved in water</li>
-          <li>Filled square: bound to particles</li>
-          <li>Ring: gas</li>
-          <li>Thicker line: larger flow (indicative only, not calculated)</li>
-        </ul>
-        <p><b>The side panel.</b> Hover over a part to preview it (tap on a phone). Click to pin it, and use the back button to return to the metal profile. For each part the panel shows:</p>
-        <ul>
-          <li>mobility</li>
-          <li>the forms you will find</li>
-          <li>what happens there</li>
-          <li>what changes in the current scenario</li>
-          <li>where the metal moves next and where it comes from (both clickable)</li>
-          <li>the threat to people</li>
-          <li>where and how to trap it</li>
-          <li>a Swiss example</li>
-          <li>the model inputs that matter</li>
-        </ul>
-        <p><b>Scenario switches</b> change the chemistry: Redox (Oxic or Reducing), Soil and water pH (Calcareous or Acidic) and Water regime (Base flow, Snowmelt or Storm). After each switch, the flows that change light up for a few seconds, red where more metal moves and green where less, with the factor (for example ×5), and a note below the profile lists the largest changes. Pause stops the animation.</p>
-        <p><b>Try this:</b> choose lead and switch Soil and water pH to Acidic: leaching from farmland to groundwater rises about five-fold. Then choose arsenic, set Redox to Reducing and hover over Groundwater. Then choose mercury and hover over the Lake to see methylation.</p>
+      <section id="steps">
+        <h2>The seven steps</h2>
+        <p class="lead">The page is a sequence of steps. Click a step at the top, or use <b>Back</b> and <b>Next</b> at the end of each one; the step slides in from the side. Results recalculate as you type, so you can go back and forth freely.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Step</th><th>What you do there</th><th>What you get</th></tr></thead>
+          <tbody>
+            <tr><td><b>1 Site</b></td><td>Pick a preset, load an example or click the map</td><td>Climate, soil, aquifer and background values for the inputs</td></tr>
+            <tr><td><b>2 Inputs</b></td><td>Describe the release and the site in tabs; <b>Calculate</b> opens the results</td><td>Every field with its default and help; the conditions the model derives</td></tr>
+            <tr><td><b>3 Results</b></td><td>Read the result cards, the soil profile, the soil microbes box and the landscape</td><td>Concentrations against Swiss values with uncertainty, what drives it, measures</td></tr>
+            <tr><td><b>4 Act</b></td><td>Check the priority of each pathway, the measurement plan and remedial targets</td><td>What to do first, what to measure, how much release is acceptable</td></tr>
+            <tr><td><b>5 Over time &amp; map</b></td><td>Follow the run month by month, on the map and in the mass budget</td><td>How it develops, where it spreads, where the metal ends up, its forms</td></tr>
+            <tr><td><b>6 Compare sites</b></td><td>Add scenarios or import a table of up to 25 sites</td><td>A ranked list with the reason and the first checks on site</td></tr>
+            <tr><td><b>7 Export &amp; reference</b></td><td>Download files for PHREEQC, HYDRUS-1D, MODFLOW 6 and JSON, or copy the report</td><td>The way to specialised models; Swiss values, data and sources</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>The ? buttons.</b> Each step title and each input tab has one. It lists the parts of that step, the main equations behind the numbers and links to the matching section of this manual.</p>
+        <p><b>The landscape</b> (step 3) shows your run on a cross-section from glacier to lake: badges mark the affected places, and hovering or tapping a place shows its results and field guide. <i>River flow</i> switches base flow, snowmelt and storm, which change river results.</p>
       </section>
 
       <section id="advanced">
-        <h2>Advanced mode: entering a scenario</h2>
-        <p class="lead">Advanced mode turns a release into numbers. Describe what was released, where, and the site; results update as you type.</p>
+        <h2>Entering a scenario (steps 1 and 2)</h2>
+        <p class="lead">Describe what was released, where, and the site; results update as you type.</p>
         <ol>
-          <li>Click <b>Advanced</b> in the controls row.</li>
-          <li>Choose a starting point:
+          <li>In step 1, choose a starting point:
             <ul>
               <li><b>Swiss site preset</b> (Visp, Swiss Plateau, Jura karst, Ticino), then <b>Apply preset</b></li>
               <li><b>Load example</b>, one ready-made case per metal</li>
               <li><b>Pick a site on the map</b> (next section)</li>
             </ul>
           </li>
-          <li>Change the inputs in the seven tabs.</li>
+          <li>In step 2, change the inputs in the tabs, then click <b>Calculate</b>.</li>
         </ol>
         <div class="tbl-wrap"><table>
           <thead><tr><th>Tab</th><th>What you set</th><th>Matters most for</th></tr></thead>
@@ -187,6 +173,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
             <tr><td><b>River &amp; lake</b></td><td>Discharge, suspended sediment, lake trophic state, season, bottom-water oxygen (or estimate it from the trophic state), dissolved organic carbon, pH, sulfate, wetlands; for Hg, the escape of Hg⁰ gas from lake water</td><td>River results; mercury methylation; forms in lake water</td></tr>
             <tr><td><b>Budget &amp; floods</b></td><td>Groundwater path to the river, fast-path share, lake residence time, lake trapping, flood soil loss, flood delivery, floodplain deposition</td><td>The mass budget: where the metal sits after 1–100 years</td></tr>
             <tr><td><b>Redox (optional)</b></td><td>Switch on the redox ladder: days of topsoil saturation, natural organic carbon in the water reaching the aquifer, organic contamination as an electron donor (fuel or oil, landfill leachate, sewage or manure, or other organic carbon), manganese oxides</td><td>Gives the predominant terminal electron-accepting process below the source, which CHemTrace uses as the aquifer redox condition (and as the water regime if you give saturation days); matters most for arsenic and for releases rich in organic matter</td></tr>
+            <tr><td><b>Microbes</b></td><td>Microbial processes in soil and subsoil on or off; extra dissolved organic carbon from decomposition; the Cr(VI) bioreduction rate</td><td>Chromium form and mobility, methylmercury, sulfides in waterlogged soil, copper and lead in solution</td></tr>
             <tr><td><b>Water analysis (optional)</b></td><td>Temperature, dissolved O₂, nitrate, sulfate, Ca, Mg, Na, K, Cl, alkalinity, dissolved Fe²⁺ and Mn²⁺, sulfide, measured Eh</td><td>Replaces the assumed values in the PHREEQC file, which needs measured pH and concentrations for a species calculation; O₂, nitrate and sulfate also feed the redox ladder</td></tr>
             <tr><td><b>Import data</b></td><td>Read FOEN, MeteoSwiss, NABEL or laboratory files: discharge, precipitation, groundwater levels, water temperature and measured metal concentrations</td><td>Site inputs from real series; measured values for the priority rating and the measurement plan</td></tr>
             <tr><td><b>Exposure</b></td><td>Land use, drinking water from the aquifer, child body weight, soil ingestion, bioavailability, fish</td><td>Land use decides which Swiss limits apply</td></tr>
@@ -206,7 +193,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
         <h2>Pick a site from the map</h2>
         <p class="lead">One click on a place in Switzerland fills the site inputs from national datasets.</p>
         <ol>
-          <li>In Advanced mode, click the map. You can zoom with + and − or the scroll wheel. You can also type LV95 coordinates (E and N) and click <b>Look up</b>.</li>
+          <li>In step 1, click the map. You can zoom with + and − or the scroll wheel. You can also type LV95 coordinates (E and N) and click <b>Look up</b>.</li>
           <li>Read the site table. It lists:
             <ul>
               <li>elevation, precipitation and mean temperature</li>
@@ -298,10 +285,31 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
         </table></div>
         <ul>
           <li><b>How it is calculated.</b> As in the German leachate-prognosis tool ALTEX-1D: one-dimensional advection and dispersion with linear sorption, a release that stops (or a topsoil that drains), and the concentration judged where the seepage reaches the water table. Dispersivity is 10% of the depth by default.</li>
+          <li><b>Where to see the values.</b> Step 3 has a <i>Soil profile to the water table</i> panel: a drawing of the layers and a table of their depth, pH, organic carbon, Kd, water content and travel time, with the concentration leaving the topsoil, reaching the water table and in groundwater. Set the values on the Soil and Groundwater tabs of step 2.</li>
           <li><b>What you see.</b> <i>Travel time to the water table</i> lists each layer with its Kd and travel time. <i>Seepage at the water table, added metal</i> gives the highest concentration that arrives there and when. <i>Groundwater under the source</i> divides it by the dilution factor; the fast-path share bypasses the layers.</li>
           <li><b>Why it matters.</b> A short release that spreads over centuries of travel arrives much diluted; a release that lasts longer than the travel-time spread arrives almost undiminished. Lead and Cr(III) are also limited by their solubility at the pH of each layer, so a calcareous subsoil keeps lead seepage low.</li>
           <li><b>What to enter.</b> The depth of the soil and the subsoil pH from a soil profile or the cantonal soil map: a calcareous subsoil (pH 7.5–8.2 on moraine, Molasse and limestone) changes the result most. Measure pH and carbonate in the profile down to the soil base.</li>
           <li><b>Limits.</b> Matrix flow only: cracks, root channels, colloids and dissolved organic carbon can carry metal down in years. At Swiss shooting ranges lead reached the groundwater within decades, which matrix flow cannot explain: set a fast-path share (Budget &amp; floods tab) to test this. The Kd of the deposits comes from soil relations; clean gravel has less surface, so measure it where the result depends on it.</li>
+        </ul>
+      </section>
+
+      <section id="microbes">
+        <h2>Soil microbes</h2>
+        <p class="lead">Microbes change how metals behave in soil: they reduce chromate, methylate mercury and arsenic, precipitate sulfides and release dissolved organic carbon. You decide whether the results include them: Microbes tab in step 2, or the switch in the <i>Soil microbes</i> box of step 3. They are off by default.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Process</th><th>What the model does when it is on</th><th>Basis</th></tr></thead>
+          <tbody>
+            <tr><td><b>Redox</b></td><td>Chromate Cr(VI) is reduced to Cr(III) at a first-order rate: 0.03 per day without oxygen by default, ×0.3 in periodically and ×0.1 in well-drained soil, scaled by organic carbon relative to 2%. In the topsoil the Cr(VI) share left is k<sub>6</sub>/(k<sub>6</sub> + k<sub>red</sub>), with k<sub>6</sub> the loss rate of Cr(VI) by leaching; in the subsoil the seepage loses e<sup>−k<sub>red,sub</sub>·t</sup> during its travel time. Reduced chromium stays in the subsoil in the mass budget.</td><td>Xiao et al. 2012 (J. Environ. Qual. 41:1452): 0.011–0.11 per day in seven soils without oxygen, faster with more organic matter, Fe(II) and bacterial diversity. The oxygen and depth scaling are assumptions.</td></tr>
+            <tr><td><b>Methylation</b></td><td>Methylmercury is 0.5%, 1% or 3% of the soil mercury (well drained, periodically, permanently waterlogged) and 2%, 10% or 30% of the dissolved mercury in seepage. Arsenic is methylated and escapes as methyl arsines at 0.0001–0.001% of the topsoil As per year.</td><td>Grigal 2003 (J. Environ. Qual. 32:393): methylmercury below 1% of soil Hg, produced in wet soils and wetlands. Mestrot et al. 2011 (Environ. Sci. Technol. 45:1798): arsine fluxes up to 240 mg/ha/yr from paddy soil with 11 mg/kg As. The shares for wet soils are assumptions.</td></tr>
+            <tr><td><b>Sulfides</b></td><td>Sulfate-reducing bacteria precipitate Cd, Cu, Zn, Pb, Ni and Hg sulfides: Kd ×10<sup>0.5</sup> in permanently and ×10<sup>0.2</sup> in periodically waterlogged soil.</td><td>Same step as the sulfidic-aquifer rule of the model; an assumption.</td></tr>
+            <tr><td><b>Dissolved organic carbon</b></td><td>Extra DOC from decomposition (10 mg/L by default) keeps metal in solution: Kd ÷ (1 + f<sub>DOC</sub>·DOC<sub>extra</sub>/15 mg/L), with f<sub>DOC</sub> the share bound to DOC: Cu and Pb 0.9, Hg 0.95, Ni 0.5, Zn 0.3, Cd 0.2. The 15 mg/L already present is inside the Kd relations.</td><td>DOC binding matters most for Cu and Pb, little for Cd (Temminghoff 1998; Fest 2007, whose Dutch sandy topsoils held 12–14 mg/L DOC). The shares are assumptions.</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li><b>Not added again.</b> Reduction of As(V) to the more mobile As(III) in waterlogged soil is already in the water-regime setting (Masscheleyn et al. 1991 found 13 times more dissolved As at −200 mV), and Hg(II) reduction to Hg⁰ is already in the measured soil Hg⁰ emission.</li>
+          <li><b>Where.</b> Topsoil and subsoil only. The loose deposits above the water table hold too little organic carbon to feed microbes at screening level, which is cautious for chromium.</li>
+          <li><b>What you see.</b> The <i>Soil microbes</i> box in step 3 lists each process for the chosen metal and, when on, compares Kd, seepage, the water table and groundwater with and without microbes.</li>
+          <li><b>Limits.</b> Rates depend strongly on temperature, moisture, organic matter and the microbial community; they are not calibrated to Swiss soils. A measured Kd or a column test with site soil already contains the site's microbes, so the switch does not change a measured Kd.</li>
         </ul>
       </section>
 
@@ -692,7 +700,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
         <ul>
           <li>Read <b>% of runs above</b> rather than the single number. It tells you how likely an exceedance is.</li>
           <li>For arsenic in gardens, set a realistic relative bioavailability (often 30–50%). Otherwise even natural background is flagged by the strict EFSA reference point.</li>
-          <li>The Water regime buttons also change river results in Advanced mode: snowmelt and storm raise discharge and suspended sediment.</li>
+          <li>The River flow buttons (step 3, landscape) change river results: snowmelt and storm raise discharge and suspended sediment.</li>
           <li>Use <b>Copy inputs</b> to save a scenario as text, and <b>Paste inputs</b> to load it again.</li>
           <li>Researchers can rerun any scenario from the browser console with <code>SMP.run("Pb", {…})</code>. The <a href="validation.html#reproduce">validation page</a> shows how.</li>
         </ul>
@@ -729,7 +737,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
     </main>
   </div>
 
-  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.21.0, 10 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.22.0, 11 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 </body>
 </html>

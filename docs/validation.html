@@ -357,6 +357,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li><b>Mercury:</b> the NABO trend is shown beside soil results, and a suggestion to test Other losses is added (test 14).</li>
           <li><b>Shooting-range benchmarks:</b> labelled correctly as lab eluates (water:solid 10:1, &lt; 0.5 mm), with field lysimeter values added for antimony (tests 1, 5, 6).</li>
           <li><b>New "Measured" lines</b> on results for river dissolved share, lake settling, Hg methylation, topsoil after the horizon, travel time and groundwater arsenic.</li>
+          <li><b>Soil microbes (0.22.0):</b> an optional switch for Cr(VI) bioreduction, methylation, sulfide precipitation and dissolved organic carbon. It is off by default, so the validation results above are unchanged; none of the 54 cases measured microbial activity, so the switched-on rates are not validated.</li>
           <li><b>Soil profile below the topsoil (0.21.0):</b> subsoil and loose deposits down to the water table with their own Kd, dispersion and solubility, as in ALTEX-1D. The shooting-range lead in groundwater is no longer matched by matrix flow; see the harness section.</li>
         </ul>
         <h3>What we did not change, and why</h3>
@@ -392,7 +393,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
 
       <section id="checks">
         <h2>Code checks</h2>
-        <p class="lead">Validation asks whether the model matches reality. Code checks ask whether the code does what the equations say. Version 0.21.0 passes all 32 automated checks.</p>
+        <p class="lead">Validation asks whether the model matches reality. Code checks ask whether the code does what the equations say. Version 0.22.0 passes all 33 automated checks.</p>
         <div class="tbl-wrap"><table>
           <thead><tr><th>Check</th><th>Result</th></tr></thead>
           <tbody>
@@ -410,6 +411,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
             <tr><td>The Kd uncertainty widens by 0.5 log units in waterlogged or organic soils (over 10% organic carbon), and a measured Kd keeps its own</td><td><span class="pill ok">Pass</span></td></tr>
             <tr><td>Unsaturated zone: the travel-time distribution reproduces the inverse-Gaussian solution of the advection–dispersion equation, and its peaks at the water table match an independent finite-difference solution within 2% (pulse, short and long releases, 4 m, dispersivity 10%)</td><td><span class="pill ok">Pass</span></td></tr>
             <tr><td>Unsaturated zone: a deeper water table arrives later and lower, a single event arrives spread out, and a release lasting longer than the travel-time spread arrives almost undiminished</td><td><span class="pill ok">Pass</span></td></tr>
+            <tr><td>Soil microbes: switched off they change nothing; switched on they reduce chromate seepage, raise the Kd of zinc in waterlogged soil by the sulfide step, lower the Kd of copper by the DOC binding, and keep the mass budget closed when arsenic escapes as methyl arsines</td><td><span class="pill ok">Pass</span></td></tr>
             <tr><td>Remedial targets: the back-calculated release reproduces the Swiss value exactly, a background above the value is reported as such, and site tables (semicolon or comma, decimal comma, metal names or symbols) are read correctly</td><td><span class="pill ok">Pass</span></td></tr>
             <tr><td>The Morris screening recovers known effects (an exact effect of 3 for a linear input, zero for an unused input, spread for two interacting inputs), and the inverse normal used for its quantiles matches reference values</td><td><span class="pill ok">Pass</span></td></tr>
             <tr><td>Over time: with a flat climate the monthly engine reproduces the topsoil mass balance exactly, and the average climate keeps the annual recharge</td><td><span class="pill ok">Pass</span></td></tr>
@@ -473,7 +475,7 @@ SMP.run("Hg", {preset:"visp", medium:"soil", form:"hgsed", pattern:"pulse",
     </main>
   </div>
 
-  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Benchmarks quoted from the sources listed; model runs from the platform's own engine.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.21.0, 10 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Benchmarks quoted from the sources listed; model runs from the platform's own engine.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.22.0, 11 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 </body>
 </html>
