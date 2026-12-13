@@ -730,6 +730,7 @@ table.cmp-tbl tr.cmp-cur td{background:var(--chip)}
 .pf-svg .pf-top, .pf-key.pf-top{fill:var(--soil); background:var(--soil)}
 .pf-svg .pf-sub, .pf-key.pf-sub{fill:var(--soil-light); background:var(--soil-light)}
 .pf-svg .pf-dep, .pf-key.pf-dep{fill:var(--gravel); background:var(--gravel)}
+.pf-svg .pf-clay, .pf-key.pf-clay{fill:var(--bedrock); background:var(--bedrock)}
 .pf-svg .pf-aq, .pf-key.pf-aq{fill:var(--gw); background:var(--gw)}
 .pf-svg .pf-d{font:11px var(--f-mono); fill:var(--ink-2)}
 .pf-svg .pf-wt{stroke:var(--water-deep); stroke-width:2; stroke-dasharray:5 3}
@@ -756,3 +757,13 @@ table.cmp-tbl tr.cmp-cur td{background:var(--chip)}
   .stp-nav button[aria-selected="true"] .sl{display:inline}
   .step-nav .btn{white-space:normal}
 }
+
+/* 0.24.0 remediation options */
+.tl-line.rm-base{stroke:var(--ink-3); stroke-dasharray:5 4}
+.tl-line.rm-with{stroke:var(--ok); stroke-width:2.4}
+.tl-sw.rm-base{border-top-style:dashed; border-color:var(--ink-3)}
+.tl-sw.rm-with{border-color:var(--ok)}
+.rm-tbl td{white-space:normal; vertical-align:top}
+.rm-tbl td:last-child{min-width:260px}
+.rm-tbl tr.on td{background:var(--chip)}
+.tl.rm{margin-top:22px}

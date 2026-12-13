@@ -62,12 +62,17 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
       <a href="#import">Import data</a>
       <a href="#results">Reading the results</a>
       <a href="#unsat">From topsoil to groundwater</a>
+      <a href="#alkaline">High pH and chloride</a>
       <a href="#microbes">Soil microbes</a>
+      <a href="#newsrc">Excavated rock, rock glaciers</a>
+      <a href="#waste">Landfill or deposited waste</a>
+      <a href="#vvea">VVEA class</a>
       <a href="#priority">Where to act first</a>
       <a href="#measure">What to measure next</a>
       <a href="#compare">Priority list for many sites</a>
       <a href="#remedial">Remedial targets</a>
       <a href="#overtime">Over time</a>
+      <a href="#remed">Remediation options</a>
       <a href="#spreadmap">Where to act: the spread map</a>
       <a href="#budget">Where the metal ends up</a>
       <a href="#forms">Which forms, in which phase</a>
@@ -94,7 +99,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
 
       <section id="intended">
         <h2>Intended use and limits</h2>
-        <p class="lead">CHemTrace gives an overview of the whole system: soil, air, groundwater, rivers and lakes together. Use it to form assumptions and a first plan of where to act and what to measure. The detail belongs in specialised models and site investigations; the platform hands its inputs to them (see <a href="#further">Take it further</a>). Version 0.22.0 is a research prototype: transparent and documented, but not yet reviewed by independent experts.</p>
+        <p class="lead">CHemTrace gives an overview of the whole system: soil, air, groundwater, rivers and lakes together. Use it to form assumptions and a first plan of where to act and what to measure. The detail belongs in specialised models and site investigations; the platform hands its inputs to them (see <a href="#further">Take it further</a>). Version 0.24.0 is a research prototype: transparent and documented, but not yet reviewed by independent experts.</p>
         <ol class="steps">
           <li><b>Overview here.</b> Follow the release through all compartments, see where most of it ends up and which result is close to a Swiss limit.</li>
           <li><b>First plan.</b> Rank the places to act and the measurements that narrow the range most (spread map, mass budget, uncertainty drivers).</li>
@@ -127,6 +132,8 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
             <tr><td><b>Remediation project and monitoring</b></td><td>Rough comparison of stopping the source with letting it continue (Over time), and of several sites (Compare sites)</td><td>Design or approve measures</td></tr>
           </tbody>
         </table></div>
+              <h3>How the defaults were chosen</h3>
+        <p>Where no Swiss or published value fits, a default was chosen by six rules: anchor to the nearest published number; take the direction from known chemistry and the size from judgement; when unsure, lean towards more exposure; round and widen the uncertainty rather than pretend precision; do not tune to the test data; keep every value editable. Each developer assumption on the <a href="assumptions.html#how-chosen">assumptions page</a> says under <i>Why this value</i> which rule it follows and what would replace it.</p>
       </section>
 
 
@@ -165,13 +172,13 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
         <div class="tbl-wrap"><table>
           <thead><tr><th>Tab</th><th>What you set</th><th>Matters most for</th></tr></thead>
           <tbody>
-            <tr><td><b>Release</b></td><td>Where it is released (soil, air, road traffic for lead, groundwater, river, urban runoff from roofs and roads, glacier melt for arsenic, mercury and lead), chemical form, release pattern, amount, duration, area or footprint, assessment horizon</td><td>Every result: form and amount come first</td></tr>
+            <tr><td><b>Release</b></td><td>Where it is released (soil, air, road traffic for lead, groundwater, river, urban runoff from roofs and roads, glacier melt for arsenic, mercury and lead, excavated rock reused as fill, drainage from rock glaciers for nickel, zinc and copper), chemical form, release pattern, amount, duration, area or footprint, assessment horizon</td><td>Every result: form and amount come first</td></tr>
             <tr><td><b>Site &amp; climate</b></td><td>Precipitation, infiltration share, elevation, background fine dust (PM10, PM2.5)</td><td>Leaching to groundwater; snow cover; air quality context</td></tr>
             <tr><td><b>Air &amp; surface</b></td><td>Release height, wind speed and prevailing direction, particle sizes, forest and sealed shares, drainage, snow, Hg⁰ emission from soil, blown dust, background deposition and air</td><td>How much of an air release lands nearby and where it goes next; the deposition zone on the spread map</td></tr>
             <tr><td><b>Soil</b></td><td>pH, organic carbon, iron oxides, phosphate, water regime, topsoil mixing depth, background, erosion, measured Kd; below the topsoil: depth of the soil, subsoil pH, organic carbon and measured Kd</td><td>pH for lead, cadmium, zinc and nickel; pH and organic carbon for copper; iron and waterlogging for arsenic and chromium; organic carbon for mercury</td></tr>
-            <tr><td><b>Groundwater</b></td><td>Aquifer type, depth to water table, water content and dispersivity above the water table, hydraulic conductivity, gradient, redox, aquifer iron and organic carbon, background</td><td>Groundwater concentration and travel time; the aquifer material also sets the Kd of the deposits above the water table</td></tr>
+            <tr><td><b>Groundwater</b></td><td>Aquifer type, depth to water table, water content and dispersivity above the water table, colloid-facilitated transport (on or off, colloid concentration, filtration), hydraulic conductivity, gradient, redox, aquifer iron and organic carbon, background</td><td>Groundwater concentration and travel time; the aquifer material also sets the Kd of the deposits above the water table</td></tr>
             <tr><td><b>River &amp; lake</b></td><td>Discharge, suspended sediment, lake trophic state, season, bottom-water oxygen (or estimate it from the trophic state), dissolved organic carbon, pH, sulfate, wetlands; for Hg, the escape of Hg⁰ gas from lake water</td><td>River results; mercury methylation; forms in lake water</td></tr>
-            <tr><td><b>Budget &amp; floods</b></td><td>Groundwater path to the river, fast-path share, lake residence time, lake trapping, flood soil loss, flood delivery, floodplain deposition</td><td>The mass budget: where the metal sits after 1–100 years</td></tr>
+            <tr><td><b>Budget &amp; floods</b></td><td>Groundwater path to the river, fast-path share, lake residence time, lake trapping, lake depth, suspended matter and settling velocity, flood soil loss, flood delivery, floodplain deposition</td><td>The mass budget: where the metal sits after 1–100 years</td></tr>
             <tr><td><b>Redox (optional)</b></td><td>Switch on the redox ladder: days of topsoil saturation, natural organic carbon in the water reaching the aquifer, organic contamination as an electron donor (fuel or oil, landfill leachate, sewage or manure, or other organic carbon), manganese oxides</td><td>Gives the predominant terminal electron-accepting process below the source, which CHemTrace uses as the aquifer redox condition (and as the water regime if you give saturation days); matters most for arsenic and for releases rich in organic matter</td></tr>
             <tr><td><b>Microbes</b></td><td>Microbial processes in soil and subsoil on or off; extra dissolved organic carbon from decomposition; the Cr(VI) bioreduction rate</td><td>Chromium form and mobility, methylmercury, sulfides in waterlogged soil, copper and lead in solution</td></tr>
             <tr><td><b>Water analysis (optional)</b></td><td>Temperature, dissolved O₂, nitrate, sulfate, Ca, Mg, Na, K, Cl, alkalinity, dissolved Fe²⁺ and Mn²⁺, sulfide, measured Eh</td><td>Replaces the assumed values in the PHREEQC file, which needs measured pH and concentrations for a species calculation; O₂, nitrate and sulfate also feed the redox ladder</td></tr>
@@ -280,16 +287,30 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <tbody>
             <tr><td><b>Topsoil</b></td><td>0 – mixing depth</td><td>Soil pH, organic carbon, iron oxides, phosphate (or your measured Kd)</td><td>Soil tab</td></tr>
             <tr><td><b>Subsoil</b></td><td>Mixing depth – depth of the soil (default 1 m; 50 cm in the Jura, 80 cm in Valais and Ticino)</td><td>Subsoil pH (empty: topsoil pH) and organic carbon (empty: 30% of the topsoil value), or your measured subsoil Kd</td><td>Soil tab</td></tr>
-            <tr><td><b>Loose deposits</b></td><td>Depth of the soil – water table</td><td>Groundwater pH, aquifer iron oxides and organic carbon, oxic (or your measured aquifer Kd); bulk density 1.8 kg/L, water content 0.12</td><td>Groundwater tab</td></tr>
+            <tr><td><b>Loose deposits</b></td><td>Depth of the soil – water table</td><td>Groundwater pH, aquifer iron oxides and organic carbon, oxic (or your measured aquifer Kd), times a texture factor; water content, bulk density and diffusion from the texture (not set: sand and gravel, 1.8 kg/L, 0.12)</td><td>Groundwater tab</td></tr>
+            <tr><td><b>Clay layer</b> (optional, 0.24.0)</td><td>At the base of the deposits, the thickness you enter</td><td>The deposit relation × 4; water content 0.35, bulk density 1.5 kg/L, diffusion factor 0.1</td><td>Groundwater tab</td></tr>
           </tbody>
         </table></div>
         <ul>
           <li><b>How it is calculated.</b> As in the German leachate-prognosis tool ALTEX-1D: one-dimensional advection and dispersion with linear sorption, a release that stops (or a topsoil that drains), and the concentration judged where the seepage reaches the water table. Dispersivity is 10% of the depth by default.</li>
+          <li><b>Texture and diffusion (0.24.0).</b> The spreading term is D = α·v + D<sub>p</sub>, dispersion plus pore diffusion, as in the transport toolbox of the course Environmental Geotechnics (ETH). D<sub>p</sub> = G·D<sub>0</sub>, with D<sub>0</sub> = 10<sup>−9</sup> m²/s in free water and the geometry factor G = 0.6 in sand and gravel, 0.25 in silt and till, 0.1 in clay (course: 0.5–0.7 coarse, 0.1–0.4 fine-grained, below 0.1 compact clay). For a layer with travel time t, length L and retardation R, diffusion adds 2·D<sub>p</sub>·t³/(L²·R) to the variance of the arrival time. At normal seepage this is under 1% of the spread; it takes over only when the seepage nearly stops, under a seal or in clay. The texture of the deposits (gravel, sandy gravel, sand, silty sand, silt, moraine, clay) sets their water content, bulk density, G and a Kd factor (1 for sand and gravel up to 4 for clay, which holds more exchange sites). A clay layer conducts about 3 cm of water a year (10<sup>−9</sup> m/s), less than the usual recharge: water may perch above it and flow sideways, which the model ignores (it passes all seepage through, cautious for groundwater). The aquifer texture fills K and the effective porosity with typical values from the course table (Lege et al. 1996): gravel 0.20–0.25 and 5·10<sup>−4</sup>–3·10<sup>−3</sup> m/s, sand 0.10–0.15 and 1–4·10<sup>−4</sup> m/s, silt 0.03–0.08 and 10<sup>−8</sup>–5·10<sup>−6</sup> m/s.</li>
           <li><b>Where to see the values.</b> Step 3 has a <i>Soil profile to the water table</i> panel: a drawing of the layers and a table of their depth, pH, organic carbon, Kd, water content and travel time, with the concentration leaving the topsoil, reaching the water table and in groundwater. Set the values on the Soil and Groundwater tabs of step 2.</li>
           <li><b>What you see.</b> <i>Travel time to the water table</i> lists each layer with its Kd and travel time. <i>Seepage at the water table, added metal</i> gives the highest concentration that arrives there and when. <i>Groundwater under the source</i> divides it by the dilution factor; the fast-path share bypasses the layers.</li>
           <li><b>Why it matters.</b> A short release that spreads over centuries of travel arrives much diluted; a release that lasts longer than the travel-time spread arrives almost undiminished. Lead and Cr(III) are also limited by their solubility at the pH of each layer, so a calcareous subsoil keeps lead seepage low.</li>
           <li><b>What to enter.</b> The depth of the soil and the subsoil pH from a soil profile or the cantonal soil map: a calcareous subsoil (pH 7.5–8.2 on moraine, Molasse and limestone) changes the result most. Measure pH and carbonate in the profile down to the soil base.</li>
+          <li><b>Colloids (0.23.0).</b> Strongly bound metal also rides on mobile soil colloids, which travel with the water without retardation (years instead of millennia). Colloidal metal = sorbed content × colloid concentration (20 mg/L in acidic, decalcified soil down to 1 mg/L in calcareous soil, where calcium makes colloids clump); the share e<sup>−k·L</sup> passes, with k = 2 per metre (four times less along fast paths). This follows the course exercise on colloid-facilitated lead transport. With these defaults most colloids are filtered within a few metres, so colloids matter mainly where the water table is shallow or fast paths are open. Filtered samples (&lt; 0.45 µm) include colloids, so the seepage value includes them too.</li>
           <li><b>Limits.</b> Matrix flow only: cracks, root channels, colloids and dissolved organic carbon can carry metal down in years. At Swiss shooting ranges lead reached the groundwater within decades, which matrix flow cannot explain: set a fast-path share (Budget &amp; floods tab) to test this. The Kd of the deposits comes from soil relations; clean gravel has less surface, so measure it where the result depends on it.</li>
+        </ul>
+      </section>
+
+      <section id="alkaline">
+        <h2>High pH and chloride (0.24.0)</h2>
+        <p class="lead">Two corrections to the Kd relations, from the chemistry toolbox of the course Environmental Geotechnics (ETH).</p>
+        <ul>
+          <li><b>High pH.</b> The cation Kd relations were fitted on soils up to about pH 8, and natural Swiss soils stay below about 8.3 (calcite). Concrete, cement-stabilised soil, incineration ash and over-limed soil reach pH 10–12.5, where lead, zinc, copper and cadmium dissolve again as negatively charged hydroxo complexes (Pb(OH)₃⁻, Zn(OH)₃⁻, Zn(OH)₄²⁻, Cu(OH)₃⁻, Cd(OH)₃⁻), which the surfaces repel. Above pH 8.5 the platform holds the relation at its pH 8.5 value and multiplies Kd by the share of the metal that is not in these anionic complexes, relative to that share at pH 8.5. The oxide or hydroxide (zincite, tenorite, litharge, Cd(OH)₂) then also caps the dissolved metal. Constants: course table at zero ionic strength. Example: zinc Kd falls from 20,000 L/kg at pH 8.5 to 2,800 at pH 11, and zincite allows about 90 µg/L at pH 11 and about 1 mg/L at pH 12. Nickel is held at its pH 8.5 value (no constants in the course table); arsenate and chromate already sorb less at high pH. The soil pH input goes up to 13; a result <i>Alkaline material</i> appears above 8.5.</li>
+          <li><b>Chloride.</b> De-icing salt and landfill leachate bring chloride, and Cd, Pb, Zn and Cu form chloride complexes that are treated as not sorbing: Kd × (1 + Σβ<sub>n</sub>[Cl⁻]<sup>n</sup>) at 10 mg/L ÷ the same at your chloride. Cadmium is affected most: its Kd drops by about 40% at 250 mg/L and 75% at 1,000 mg/L. Enter chloride on the Soil tab; empty uses 10 mg/L (inside the relations), 250 mg/L beside a salted road and 500 mg/L for incineration ash (judgement). Mercury chloride complexes are not counted, because in soil mercury stays bound to organic thiol groups.</li>
+          <li><b>Liming advice.</b> Lime acidic soil to pH 6.5–7, not higher: above about 8.5 lead and zinc dissolve again, and arsenate is more mobile at high pH.</li>
+          <li><b>Limits.</b> Activity corrections are ignored, which slightly overstates complexation (cautious). Carbonate and organic complexes at high pH are not counted. Measure Kd or run an eluate test on alkaline material.</li>
         </ul>
       </section>
 
@@ -299,10 +320,10 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
         <div class="tbl-wrap"><table>
           <thead><tr><th>Process</th><th>What the model does when it is on</th><th>Basis</th></tr></thead>
           <tbody>
-            <tr><td><b>Redox</b></td><td>Chromate Cr(VI) is reduced to Cr(III) at a first-order rate: 0.03 per day without oxygen by default, ×0.3 in periodically and ×0.1 in well-drained soil, scaled by organic carbon relative to 2%. In the topsoil the Cr(VI) share left is k<sub>6</sub>/(k<sub>6</sub> + k<sub>red</sub>), with k<sub>6</sub> the loss rate of Cr(VI) by leaching; in the subsoil the seepage loses e<sup>−k<sub>red,sub</sub>·t</sup> during its travel time. Reduced chromium stays in the subsoil in the mass budget.</td><td>Xiao et al. 2012 (J. Environ. Qual. 41:1452): 0.011–0.11 per day in seven soils without oxygen, faster with more organic matter, Fe(II) and bacterial diversity. The oxygen and depth scaling are assumptions.</td></tr>
+            <tr><td><b>Redox</b></td><td>Chromate Cr(VI) is reduced to Cr(III) at a first-order rate: 0.03 per day without oxygen by default, ×0.3 in periodically and ×0.1 in well-drained soil, scaled by organic carbon relative to 2%. In the topsoil the Cr(VI) share left is k<sub>6</sub>/(k<sub>6</sub> + k<sub>red</sub>), with k<sub>6</sub> the loss rate of Cr(VI) by leaching; in the subsoil the seepage loses e<sup>−k<sub>red,sub</sub>·t</sup> during its travel time. Reduced chromium stays in the subsoil in the mass budget.</td><td>Xiao et al. 2012 (J. Environ. Qual. 41:1452): 0.011–0.11 per day in seven soils without oxygen at 25 °C, faster with more organic matter, Fe(II) and bacterial diversity. From 0.23.0 the rate halves for every 10 °C colder (annual mean temperature from elevation). The oxygen, depth and temperature scaling are assumptions.</td></tr>
             <tr><td><b>Methylation</b></td><td>Methylmercury is 0.5%, 1% or 3% of the soil mercury (well drained, periodically, permanently waterlogged) and 2%, 10% or 30% of the dissolved mercury in seepage. Arsenic is methylated and escapes as methyl arsines at 0.0001–0.001% of the topsoil As per year.</td><td>Grigal 2003 (J. Environ. Qual. 32:393): methylmercury below 1% of soil Hg, produced in wet soils and wetlands. Mestrot et al. 2011 (Environ. Sci. Technol. 45:1798): arsine fluxes up to 240 mg/ha/yr from paddy soil with 11 mg/kg As. The shares for wet soils are assumptions.</td></tr>
-            <tr><td><b>Sulfides</b></td><td>Sulfate-reducing bacteria precipitate Cd, Cu, Zn, Pb, Ni and Hg sulfides: Kd ×10<sup>0.5</sup> in permanently and ×10<sup>0.2</sup> in periodically waterlogged soil.</td><td>Same step as the sulfidic-aquifer rule of the model; an assumption.</td></tr>
-            <tr><td><b>Dissolved organic carbon</b></td><td>Extra DOC from decomposition (10 mg/L by default) keeps metal in solution: Kd ÷ (1 + f<sub>DOC</sub>·DOC<sub>extra</sub>/15 mg/L), with f<sub>DOC</sub> the share bound to DOC: Cu and Pb 0.9, Hg 0.95, Ni 0.5, Zn 0.3, Cd 0.2. The 15 mg/L already present is inside the Kd relations.</td><td>DOC binding matters most for Cu and Pb, little for Cd (Temminghoff 1998; Fest 2007, whose Dutch sandy topsoils held 12–14 mg/L DOC). The shares are assumptions.</td></tr>
+            <tr><td><b>Sulfides</b></td><td>A sulfide budget in permanently waterlogged soil: sulfate-reducing bacteria turn the reducible sulfate (default 3 mmol/kg) into sulfide, which the metals take in order of their sulfide insolubility: Hg, Cu, Cd, Pb, Zn, Ni. The other metals compete with their background contents. The share f<sub>S</sub> of a metal bound as sulfide (at most 90%) divides its Kd by 1 − f<sub>S</sub>. Periodically waterlogged soil gets no net retention: sulfides form when wet and oxidise when dry, releasing the metal and acid.</td><td>Sulfide solubilities (Rickard &amp; Luther 2006) and the floodplain experiments taught in the course (sulfate supply and stability decide which metals precipitate; nickel loses out). A strict order is an idealisation: in the experiment Cd and Pb also formed sulfide colloids.</td></tr>
+            <tr><td><b>Dissolved organic carbon</b></td><td>Extra DOC from decomposition (10 mg/L by default) keeps metal in solution: Kd ÷ (1 + f<sub>DOC</sub>·DOC<sub>extra</sub>/15 mg/L), with f<sub>DOC</sub> the share bound to DOC: Cu and Pb 0.9, Hg 0.95, Ni 0.5, Zn 0.3, Cd 0.2. The 15 mg/L already present is inside the Kd relations.</td><td>DOC binding matters most for Cu and Pb, little for Cd (Temminghoff 1998). The 15 mg/L baseline is anchored to Fest (2007), who measured 12–14 mg/L in column solutions of dried Dutch sandy topsoils, not in the field. The shares are assumptions.</td></tr>
           </tbody>
         </table></div>
         <ul>
@@ -311,6 +332,44 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li><b>What you see.</b> The <i>Soil microbes</i> box in step 3 lists each process for the chosen metal and, when on, compares Kd, seepage, the water table and groundwater with and without microbes.</li>
           <li><b>Limits.</b> Rates depend strongly on temperature, moisture, organic matter and the microbial community; they are not calibrated to Swiss soils. A measured Kd or a column test with site soil already contains the site's microbes, so the switch does not change a measured Kd.</li>
         </ul>
+      </section>
+
+      <section id="newsrc">
+        <h2>Excavated rock and rock-glacier drainage</h2>
+        <p class="lead">Two sources where sulfide minerals oxidise and release metals: rock dug out for tunnels and construction, and permafrost thawing in rock glaciers. Both are choices under <b>Released to</b> in step 2.</p>
+        <ul>
+          <li><b>Excavated rock or tunnel spoil.</b> Swiss law asks for excavated rock to be reused, and some rocks hold arsenic and metal sulfides. Enter the fill area and thickness, the sulfide sulfur and carbonate of the rock, its metal content, the share in sulfides and the oxidation rate. CHemTrace does the acid–base accounting taught in the course: AP = 2 × sulfide-S/32, NP = 2 × CaCO₃/100 (mol H⁺/kg), NNP = NP − AP. If NNP &lt; 0 the fill is acid-generating: it stays buffered while the carbonate lasts, then turns acidic. Each metal takes the phase where it is more mobile (cautious): metal cations pH 4, arsenate, which sorbs more at low pH, pH 7.8. If NNP ≥ 0 the fill stays at pH 7.8. The fill uses a rock density of 1.8 t/m³ and a water content of 0.15. The release = mass × metal content × share in sulfides × oxidation rate, held until the sulfides are used up or the horizon. The fill then acts as the source layer above the natural soil.</li>
+          <li><b>Rock-glacier drainage</b> (nickel, zinc, copper). Thawing rock glaciers in the Central Eastern Alps let air reach pyrite and release acidic water rich in aluminium, manganese, nickel and zinc. The release is the catchment area × the metal export per km² measured at Val Costainas (GR): about 85 kg Ni and 230 kg Zn per km² in the May–October monitoring periods of 2021 and 2022 (Moradi et al. 2024), taken as yearly, which is a lower bound. The acidic stream keeps the metal dissolved; it partitions onto particles only in the lake. Near the springs the water is acidic (pH 4.5–6.9), and aluminium, manganese and fluoride also exceed drinking-water limits; CHemTrace does not model those.</li>
+          <li><b>Limits.</b> Oxidation rates, the share of metal in sulfides and the fill pH are assumptions; leaching tests on the rock replace them. Rock-glacier exports come from one catchment.</li>
+        </ul>
+      </section>
+
+      <section id="waste">
+        <h2>Landfill or deposited waste (0.24.0)</h2>
+        <p class="lead">A source for old landfills and deposits of incineration ash, rubble or cement-stabilised waste, following the course Environmental Geotechnics (ETH). Choose it under <b>Released to</b> in step 2.</p>
+        <ul>
+          <li><b>The waste body is the source layer</b>, like the excavated-rock fill: its thickness, a bulk density of 1.7 t/m³ and a water content of 27% (course values). The leachable metal (content × leachable share, default 30%) is placed once and leaves with the seepage; the natural soil and the water table lie below the waste.</li>
+          <li><b>pH phases.</b> The acid neutralisation capacity sets the pH over time (course figure: pH 12 → 8 → 4). Lime (Ca(OH)₂) keeps the waste near pH 12.4 for years to decades (default 20 years for bottom ash, 50 for cement-stabilised waste, 0 for rubble); then carbonate buffers it at pH 8 for as long as 2 × carbonate × density × thickness ÷ (seepage × 5 meq/L), the acid that seepage with soil CO₂ brings by dissolving about 2.5 mmol/L of calcite (judgement); then it turns acidic. In the results each metal is judged in the phase within the horizon where it is most mobile (cautious); the Over time step follows the phases month by month.</li>
+          <li><b>Eluate test.</b> A leaching test at water:solid 10:1 gives the Kd of the waste: (leachable content − 10 L/kg × eluate) ÷ eluate, used for all phases.</li>
+          <li><b>Liner.</b> None (old landfills), a mineral liner of 0.8 m at 10<sup>−9</sup> m/s (VVEA types C–E; about 43 mm a year pass it with 0.3 m of leachate on top), or a plastic sheet on 0.5 m of mineral liner (about 0.5 mm a year through defects, judgement). While the drainage works, only the leakage reaches the ground and the rest is collected; the liner is taken to fail after 50 years, the design life of technical barriers in the course and the VVEA aftercare period. With a horizon beyond 50 years the results let all seepage through (cautious). Its clay is added to the layers below as a clay layer.</li>
+          <li><b>What you see.</b> <i>pH phases of the waste</i>, <i>Leachable metal in the waste</i> with the time for half of it to leave (the course gives decades for chloride, millennia for cadmium and about 100,000 years for copper at high contents), <i>Leachate collected by the drainage</i> compared with the GSchV discharge requirement where the course cites it (As 0.1 mg/L, Zn 2 mg/L), and the VVEA landfill limits for the content.</li>
+          <li><b>Limits.</b> The Kd relations come from soils, not from slag or ash minerals; the default contents are illustrative. An eluate test and a leachate analysis replace them. Salts, sulfate and organic leachate are not modelled.</li>
+        </ul>
+      </section>
+
+      <section id="vvea">
+        <h2>VVEA class of excavated material (0.24.0)</h2>
+        <p class="lead">For excavated rock, waste and (for comparison) dug-up soil, the result <i>VVEA class</i> compares the total content of the metal with the limits of the waste ordinance VVEA, as shown in the course Environmental Geotechnics: unpolluted excavated material (A-material, Annex 3 no. 1), weakly polluted (T-material, Annex 3 no. 2), landfill type B (Annex 5 no. 2) and types D and E (Annex 5 no. 5).</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>mg/kg</th><th>As</th><th>Pb</th><th>Cd</th><th>Cr</th><th>Cu</th><th>Ni</th><th>Hg</th><th>Zn</th></tr></thead>
+          <tbody>
+            <tr><td>Unpolluted (A)</td><td>15</td><td>50</td><td>1</td><td>50</td><td>40</td><td>50</td><td>0.5</td><td>150</td></tr>
+            <tr><td>Weakly polluted (T)</td><td>15</td><td>250</td><td>5</td><td>250</td><td>250</td><td>250</td><td>1</td><td>500</td></tr>
+            <tr><td>Landfill type B</td><td>30</td><td>500</td><td>10</td><td>500</td><td>500</td><td>500</td><td>2</td><td>1,000</td></tr>
+            <tr><td>Landfill types D and E</td><td>50</td><td>2,000</td><td>10</td><td>1,000</td><td>5,000</td><td>1,000</td><td>5</td><td>5,000</td></tr>
+          </tbody>
+        </table></div>
+        <p>The class depends on every substance, not on one metal; a natural (geogenic) excess counts as unpolluted. Dug-up topsoil and subsoil are reused by the VBBo values (Art. 18 VVEA). The values are those of the 2016 VVEA shown in the course; check the current text (revised 1 August 2026) before you use them.</p>
       </section>
 
       <section id="priority">
@@ -355,8 +414,9 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li><b>Direct measurements</b> of the exposed medium for each link rated Act now, Measure first or Monitor: groundwater wells upgradient and downgradient, eluate tests or suction cups, topsoil grids and a depth profile, garden produce, crops and the soluble soil fraction, river samples at base flow and during a storm, deposition gauges, fish and sediment for methylmercury.</li>
           <li><b>The inputs that drive the uncertainty</b> of those results (from the sensitivity ranking), such as a measured Kd or a pumping test.</li>
           <li><b>A test for fast paths</b> where groundwater arrival rests on slow matrix flow, and the <b>groundwater flow direction</b> from three wells if you have not set it.</li>
-          <li>Metal-specific additions: As(III)/As(V), Cr(VI) separately, methylmercury, DOC for copper, NaNO₃-soluble cadmium for crops.</li>
+          <li>Metal-specific additions: As(III)/As(V), Cr(VI) separately, methylmercury, DOC for copper, NaNO₃-soluble cadmium for crops; from 0.23.0 DGT samplers for the labile Cu, Zn, Ni, Pb, Cd and Hg in rivers and soils, and filtration at two pore sizes to see how much metal rides on colloids.</li>
           <li>Values you have already imported are counted on each item.</li>
+          <li><b>Sampling rules (0.24.0)</b>, as taught in the course Environmental Geotechnics (ETH): groundwater wells upgradient and downgradient as close to the source as possible, rarely more than 30 m away; in a preliminary investigation at least 4 samplings a year downgradient and 2 upgradient, in a detailed one 2 more inside the expected plume. For a source of p hectares, about 10 + 10p soundings to 0.5 m and 3 + 3p to 2 m, 1 + p groundwater wells, and the samples pooled into about 2 + p soil analyses from 0–0.5 m and 1 + p from 0.5–2 m. Take about 200 g of soil per millimetre of the largest grain.</li>
         </ul>
         <p>It is a starting point for a sampling plan. Investigations under the AltlV and VBBo follow the federal sampling guidance and need a specialist.</p>
       </section>
@@ -399,6 +459,28 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li>Best estimate only. Groundwater follows the seepage after crossing the subsoil and deposits, spread out by dispersion, with the fast-path share arriving within the month; the river carries eroded soil, so storms and snowmelt show as peaks.</li>
         </ul>
         <p><b>Try this:</b> copper, Load example: vineyard. The seepage keeps rising while spraying continues and stays almost level after it stops: copper leaves vineyard soil over centuries, so a stop now does not bring the soil back for generations.</p>
+      </section>
+
+      <section id="remed">
+        <h2>Remediation options: what would a measure change? (0.24.0)</h2>
+        <p class="lead">Below the monthly chart, the same run with a measure from the year you choose, and a table that compares five options with their default settings. It follows the course Environmental Geotechnics (ETH) and the criteria of the FOEN guide <i>Assessment of remediation options</i> (2014): feasibility and effectiveness, environmental impact, cost.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Option</th><th>What changes in the model</th><th>Default and why</th></tr></thead>
+          <tbody>
+            <tr><td><b>Cap</b> (seal or cover)</td><td>Seepage through the source × the share that still passes, no erosion, the release stops; for the life of the cap, then back to normal</td><td>10% still passes (barriers are never fully tight, course), 50 years (course: a finite life of about 50 years must be assumed)</td></tr>
+            <tr><td><b>Liming</b></td><td>Topsoil pH raised to the target; Kd and lead solubility follow</td><td>pH 6.5 (common agricultural target; not above 8.5)</td></tr>
+            <tr><td><b>Excavation</b></td><td>A share of the added metal removed at once, the release stops</td><td>95% (judgement: some is left at the edges and below)</td></tr>
+            <tr><td><b>Reactive barrier</b></td><td>Groundwater below the source × (1 − removal) for the life of the filling</td><td>90% for 20 years (course case: a double row of piles removed 97% of chromate, a single row was not enough, and the barrier was judged unusable after about 10 years)</td></tr>
+            <tr><td><b>Immobilisation</b></td><td>Topsoil Kd × a factor for the life of the amendment</td><td>×5 for 30 years (judgement: amendments often cut the leachable metal by 50–90%; long-term behaviour uncertain)</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li><b>How a cap is calculated.</b> Travel through the unsaturated zone advances with the cumulative seepage: the time axis is stretched by the seepage share. The comparison runs without the measure on the same axis, so the two curves differ only by the measure. Dilution in the aquifer follows the reduced seepage.</li>
+          <li><b>Fit for this site</b> uses the course rules: liming is a poor fit for arsenic and chromate and on soils already near neutral; a reactive barrier needs a porous aquifer (karst and fractured rock bypass it) and a filling suited to the metal (zero-valent iron for chromate, iron oxides for arsenate); excavation needs ground that is not built over and sheet piling below a shallow water table; soil washing of excavated soil works only for sandy and silty soil.</li>
+          <li><b>Not modelled</b>, but listed: pump-and-treat, soil washing, phytoextraction and natural attenuation (metals do not degrade).</li>
+          <li><b>Costs</b> are yours to add; the course gives older US orientation values. Under the AltlV the goal is to remove the need for remediation, not to make the site perfectly clean, and the canton approves the remediation project.</li>
+          <li>From the console: <code>CHemTrace.remediation(metal, inputs, {type:"cap", f:10, life:50}, "gw")</code> returns both series.</li>
+        </ul>
       </section>
 
       <section id="spreadmap">
@@ -507,6 +589,8 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li><b>Lake trophic state.</b> More nutrients mean more algae, whose decay uses up oxygen at the lake bottom. With bottom-water oxygen on <b>Estimate from trophic state</b>, a nutrient-poor lake is oxic and a moderately or very nutrient-rich lake has seasonal anoxia. The trophic state also adds to the methylation index.</li>
           <li><b>Season.</b> Summer means a stratified lake: seasonal anoxia is active at the bottom and sunlight is strong at the surface. Winter means a mixed, oxic lake. The season changes the methylation index and the forms in lake water. The mass budget always runs the seasonal cycle month by month.</li>
           <li><b>Mercury and sunlight.</b> In lake water, sunlight turns dissolved Hg(II) into Hg⁰ gas that escapes to air, and breaks down methylmercury. The default escape is 10% of the lake-water Hg per year, twice as fast from May to September. It appears in the mass budget as "Escaped from lake water as Hg⁰ gas".</li>
+          <li><b>Scavenging by settling particles (0.23.0).</b> Dissolved metal leaves the lake not only with the outflowing water: settling particles take it up and carry it to the sediment. Each element therefore has its own residence time, 1/τ<sub>element</sub> = 1/τ<sub>water</sub> + k<sub>Hg⁰</sub> + f<sub>p</sub>·v<sub>s</sub>/z (lake suspended matter 2 mg/L, settling velocity 2 m/day, mean depth by preset). Particle-reactive lead stays weeks to months, arsenic close to the water's residence time. The result card gives the residence time and how many years the lake needs to return within 10% of background after the release stops, from C<sub>t</sub> − C<sub>in</sub> = (C<sub>0</sub> − C<sub>in</sub>)·e<sup>−t/τ</sup>.</li>
+          <li><b>Methylation in oxic lakes (0.23.0).</b> Settling particles host methylating microbes even in a fully oxic water column, as in Lake Geneva. The methylation index adds 0.5, 1 or 1.5 points for oxic lakes by trophic state, so a productive oxic lake no longer scores near zero.</li>
           <li><b>Redox ladder.</b> Bacteria oxidise organic matter with oxygen first, then nitrate, then manganese and iron oxides, then sulfate; methanogenesis comes last. The ladder sets the electron donors in the water against these electron acceptors and finds the <b>predominant terminal electron-accepting process</b> below the source. Surplus donors reduce the Mn and then the Fe oxides near the source over time; once they are used up, sulfate is reduced. The process reached by the budget year is shown as a result with its electron balance, and CHemTrace uses it as the aquifer redox condition. It is a first indication only: it names the dominant process, it does not calculate species. Species distributions need thermodynamics with measured pH and concentrations; enter your analysis on the <b>Water analysis</b> tab and use the PHREEQC export. Use the ladder when you have data; otherwise keep it off and choose the states on the Soil and Groundwater tabs.</li>
           <li><b>Organic contamination as an electron donor.</b> A fuel or oil spill, landfill leachate, sewage or manure adds electron donors that use up oxygen, nitrate and the oxides, and so push the aquifer towards reducing conditions. Dissolving the Fe and Mn oxides makes arsenic and lead more mobile and can also release arsenic naturally present in the sediment, which CHemTrace does not calculate. The organic contaminants count only as electron donors: dissolved hydrocarbons at 0.42 mmol e⁻ per mg, biodegradable COD at 0.125 mmol e⁻ per mg O₂, organic carbon at 4 electrons per C. Their own fate and transformation products are not calculated, because at this level they would be poorly constrained.</li>
         </ul>
@@ -737,7 +821,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
     </main>
   </div>
 
-  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.22.0, 11 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.24.0, 13 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 </body>
 </html>

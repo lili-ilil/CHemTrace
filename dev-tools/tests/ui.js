@@ -49,6 +49,33 @@ const {chromium} = require('playwright'), path = require('path'), {URL, OUT, MET
   const mbx = await p.evaluate(() => ({rows:document.querySelectorAll('#mbBox .mb-eff tbody tr').length, prof:document.querySelectorAll('#profileBox .pf-tbl tbody tr').length, bad:/undefined|\bNaN\b/.test(document.querySelector('#mbBox').innerText + document.querySelector('#profileBox').innerText)}));
   await p.selectOption('#f-microbes', 'off'); await p.waitForTimeout(600);
   if(mbx.bad || mbx.rows < 3 || mbx.prof < 3) fails++; console.log('Microbes on → effect rows', mbx.rows, '| soil profile rows', mbx.prof);
+  // new sources (0.23.0): excavated rock (arsenic) and rock-glacier drainage (nickel) give their release rows without NaN
+  for(const [m, md, row] of [['As', 'spoil', 'aba'], ['Ni', 'rockgl', 'rgRel']]){
+    await p.selectOption('#metalSel', m); await p.waitForTimeout(250); await go('inputs'); await tabOf('#f-medium'); await p.selectOption('#f-medium', md); await p.waitForTimeout(700);
+    const ns = await p.evaluate(r => ({rows:document.querySelectorAll('#resGrid .res').length, txt:[...document.querySelectorAll('#resGrid .res')].map(x => x.innerText).join(' '), bad:/undefined|\bNaN\b/.test(document.querySelector('#resGrid').innerText)}), row);
+    const hit = await p.evaluate(() => [...document.querySelectorAll('#resGrid .res .rl span:first-child')].map(x => x.textContent).filter(t => /Acid–base|rock-glacier|Lake: residence|colloids|labile/.test(t)));
+    if(ns.bad || !hit.length) fails++; console.log('New source', m, md, '→', hit.join(' · '));
+    await p.selectOption('#f-medium', 'soil'); await p.waitForTimeout(400);
+  }
+  // 0.24.0: waste source (pH phases, VVEA limits), clay layer in the profile, remediation options and sampling rules
+  await p.selectOption('#metalSel', 'Zn'); await p.waitForTimeout(250); await go('inputs'); await tabOf('#f-medium'); await p.selectOption('#f-medium', 'waste'); await p.waitForTimeout(800);
+  const ws = await p.evaluate(() => ({hit:[...document.querySelectorAll('#resGrid .res .rl span:first-child')].map(x => x.textContent).filter(t => /pH phases|Leachable metal|Leachate|VVEA/.test(t)), bad:/undefined|\bNaN\b/.test(document.querySelector('#resGrid').innerText)}));
+  if(ws.bad || ws.hit.length < 4) fails++; console.log('Waste source Zn →', ws.hit.join(' · '));
+  await p.selectOption('#f-medium', 'soil'); await p.waitForTimeout(400);
+  await tabOf('#f-depTex'); await p.selectOption('#f-depTex', 'silt'); await p.fill('#f-clayTh', '2'); await p.waitForTimeout(800);
+  const pf = await p.evaluate(() => ({rows:[...document.querySelectorAll('#profileBox .pf-tbl tbody tr')].map(r => r.cells[0].innerText.trim()), bad:/undefined|\bNaN\b/.test(document.querySelector('#profileBox').innerText)}));
+  if(pf.bad || !pf.rows.some(r => /Clay layer/.test(r)) || !pf.rows.some(r => /silt/.test(r))) fails++; console.log('Texture and clay layer → profile rows:', pf.rows.join(' · '));
+  await p.selectOption('#f-depTex', ''); await p.fill('#f-clayTh', '0'); await p.waitForTimeout(500);
+  await go('time'); await p.waitForTimeout(800);
+  const rmo = await p.evaluate(() => ({rows:document.querySelectorAll('#rmBody tbody tr').length, svg:!!document.querySelector('#rmBody svg'), bad:/undefined|\bNaN\b/.test(document.querySelector('#rmBody').innerText)}));
+  await p.selectOption('#rm-type', 'prb'); await p.waitForTimeout(600);
+  const rmo2 = await p.evaluate(() => ({leg:(document.querySelector('#rmBody .sc-legend') || {}).innerText || '', on:(document.querySelector('#rmBody tr.on td') || {}).innerText || ''}));
+  await p.selectOption('#rm-type', 'cap'); await p.waitForTimeout(400);
+  if(rmo.bad || rmo.rows !== 6 || !rmo.svg || !/barrier/i.test(rmo2.on)) fails++; console.log('Remediation options →', rmo.rows, 'rows; selected:', rmo2.on.trim());
+  await p.selectOption('#metalSel', 'Pb'); await p.waitForTimeout(250); await go('site'); await p.click('#loadExample'); await p.waitForTimeout(800);
+  await go('act'); await p.waitForTimeout(600);
+  const sr = await p.evaluate(() => { const t = document.querySelector('#planBody').innerText; return {soundings:/soundings/.test(t), wells:/30 m/.test(t) || !/Groundwater/.test(t)}; });
+  if(!sr.soundings) fails++; console.log('Sampling rules in the plan →', JSON.stringify(sr));
   // compare sites: add two scenarios, check the ranking table and remove them again
   await go('compare');
   await p.evaluate(() => { try{ localStorage.removeItem('smp-cmp'); }catch(e){} });

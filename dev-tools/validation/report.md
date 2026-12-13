@@ -1,6 +1,6 @@
 # CHemTrace validation run
 
-Model 0.21.0 (2026-12-10), 54 cases.
+Model 0.24.0 (2026-12-13), 54 cases.
 
 - Best estimate with the inputs as reported: 25 good, 18 fair, 11 poor.
 - Over the uncertain inputs (litmus pH ±0.5, unmeasured Fe oxides): 37 good, 9 fair, 8 poor.
@@ -66,7 +66,7 @@ Model 0.21.0 (2026-12-10), 54 cases.
 | GARONNE-Cu | Cu | 5.0e+4 L/kg | 5.0e+4 | 5.0e+4–5.0e+4 | within ×3 | within ×3 | – | Garonne (France), mean lgKd cited in the same paper (its ref. 41) |  |
 | RHINE-As | As | 0.91 fraction | 0.95 | 0.95–0.95 | within 0.1 | within 0.1 | – | Median dissolved 0.74 / total 0.81 µg/L at suspended solids median 5.6 mg/L |  |
 | RHINE-Pb | Pb | 0–0.5 fraction | 0.26 | 0.26–0.26 | inside the range | inside the range | – | Dissolved Pb below detection in 12 of 13 samples, total median 0.18 µg/L: mostly particle-bound |  |
-| CH-RANGE-Pb-seep | Pb | 40–700 µg/L | 1.2e+2 | 1.2e+2–1.2e+2 | inside the range | inside the range | – | Lab eluate 40–700 µg/L at 5 of 7 Swiss 300 m ranges (model gives pore water) |  |
+| CH-RANGE-Pb-seep | Pb | 40–700 µg/L | 1.3e+2 | 1.3e+2–1.3e+2 | inside the range | inside the range | – | Lab eluate 40–700 µg/L at 5 of 7 Swiss 300 m ranges (model gives pore water) |  |
 | CH-RANGE-Pb-gw | Pb | 0.5–3 µg/L | 0.3 | 0.3–0.3 | within ×3 of the range | within ×3 of the range | – | Groundwater directly below 4 ranges, pH 6.4–7.5 |  |
 | CH-RANGE-Sb-seep | Pb | 200–5000 µg/L | 5.0e+3 | 5.0e+3–5.0e+3 | inside the range | inside the range | – | Antimony in lab eluate 200–5,000 µg/L |  |
 | CH-RANGE-Sb-gw | Pb | 2–50 µg/L | 56 | 56–56 | within ×3 of the range | within ×3 of the range | – | Antimony in groundwater below the ranges 2–50 µg/L |  |
