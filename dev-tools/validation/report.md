@@ -1,6 +1,6 @@
 # CHemTrace validation run
 
-Model 0.24.0 (2026-12-13), 54 cases.
+Model 0.25.0 (2026-12-13), 54 cases.
 
 - Best estimate with the inputs as reported: 25 good, 18 fair, 11 poor.
 - Over the uncertain inputs (litmus pH ±0.5, unmeasured Fe oxides): 37 good, 9 fair, 8 poor.

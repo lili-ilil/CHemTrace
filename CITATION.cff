@@ -6,7 +6,7 @@ authors:
   - family-names: Tai
     given-names: Li-Ling
     affiliation: "ETH Zürich"
-version: 0.24.0
+version: 0.25.0
 date-released: 2026-12-13
 url: "https://lili-ilil.github.io/CHemTrace/"
 repository-code: "https://github.com/lili-ilil/CHemTrace"

@@ -76,6 +76,23 @@ const {chromium} = require('playwright'), path = require('path'), {URL, OUT, MET
   await go('act'); await p.waitForTimeout(600);
   const sr = await p.evaluate(() => { const t = document.querySelector('#planBody').innerText; return {soundings:/soundings/.test(t), wells:/30 m/.test(t) || !/Groundwater/.test(t)}; });
   if(!sr.soundings) fails++; console.log('Sampling rules in the plan →', JSON.stringify(sr));
+  // 0.25.0: weather classes, plume rise, valley, station-year import, stack height in the remedial targets
+  await go('inputs'); await tabOf('#f-medium'); await p.selectOption('#f-medium', 'air'); await p.waitForTimeout(600);
+  await tabOf('#f-stabMode'); await p.fill('#f-exitV', '12'); await p.fill('#f-stackD', '1.5'); await p.fill('#f-gasT', '140'); await p.dispatchEvent('#f-gasT', 'input'); await p.waitForTimeout(600);
+  await p.selectOption('#f-terrain', 'valley'); await p.waitForTimeout(600);
+  const av = await p.evaluate(() => ({fields:['stabMode', 'terrain', 'valleyAz', 'valleyW', 'valleyH', 'valleyUp', 'exitV', 'stackD', 'gasT', 'heatQ'].filter(k => document.querySelector('#f-' + k)).length, wind:!!document.querySelector('#f-windFrom'),
+    met:[...document.querySelectorAll('#resGrid .res')].map(r => r.innerText).find(t => /Weather and plume rise used/.test(t)) || '', bad:/undefined|\bNaN\b/.test(document.querySelector('#resGrid').innerText)}));
+  if(av.bad || av.fields !== 10 || av.wind || !/plume rise \d/.test(av.met) || !/valley/.test(av.met)) fails++; console.log('Air weather, plume rise, valley →', av.fields, 'inputs;', av.met.replace(/\s+/g, ' ').slice(0, 140));
+  const hrs = ["station_abbr;reference_timestamp;fkl010h0;dkl010h0;gre000h0"]; for(let h = 0; h < 2000; h++){ const d = new Date(Date.UTC(2024, 0, 1) + h * 3600000), hr = d.getUTCHours();
+    hrs.push(`XYZ;${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.2024 ${String(hr).padStart(2, '0')}:00;${(hr > 9 && hr < 17 ? 3 : 1.2) + (h % 5) * 0.4};${h % 3 ? 225 : 45};${Math.max(0, Math.round(700 * Math.sin(Math.PI * (hr - 6) / 12)))}`); }
+  const tmpW = require('path').join(OUT, 'hourly.csv'); require('fs').writeFileSync(tmpW, hrs.join('\n'));
+  await tabOf('#impFile'); await p.setInputFiles('#impFile', tmpW); await p.waitForTimeout(1500); await p.click('[data-imp-met]'); await p.waitForTimeout(1200);
+  const iw = await p.evaluate(() => ({msg:document.querySelector('#impMsg').textContent, mode:(document.querySelector('#f-stabMode') || {}).value}));
+  if(!/Weather for dispersion set/.test(iw.msg) || iw.mode !== 'imp') fails++; console.log('Station year import →', iw.msg.slice(0, 90), '| mode', iw.mode);
+  await go('act'); await p.click('#remBtn'); await p.waitForTimeout(3000);
+  const sh = await p.evaluate(() => ({rows:[...document.querySelectorAll('#remH tbody tr')].map(r => r.cells[0].innerText.trim() + ': ' + r.cells[3].innerText.trim()), rec:[...document.querySelectorAll('#remBody table:first-of-type tbody tr td:first-child')].map(t => t.innerText.trim()), bad:/undefined|\bNaN\b/.test(document.querySelector('#remBody').innerText)}));
+  if(sh.bad || sh.rows.length !== 2 || !sh.rec.some(t => /dust deposition/.test(t))) fails++; console.log('Air targets and stack height →', sh.rows.join(' · '));
+  await go('inputs'); await tabOf('#impFile'); await p.click('[data-imp-met-del]').catch(() => {}); await p.waitForTimeout(300); await tabOf('#f-medium'); await p.selectOption('#f-medium', 'soil'); await p.selectOption('#f-terrain', 'open').catch(() => {}); await p.waitForTimeout(400);
   // compare sites: add two scenarios, check the ranking table and remove them again
   await go('compare');
   await p.evaluate(() => { try{ localStorage.removeItem('smp-cmp'); }catch(e){} });

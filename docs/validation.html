@@ -364,6 +364,16 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
             <tr><td>Diffusion versus dispersion (Toolbox Transport)</td><td>Dispersion dominates in flowing water; diffusion takes over when flow is slow or zero</td><td>Under 1% of the spread for 7 m of sand in 300 years; 72% when the travel takes 100,000 years</td><td>Reproduced</td></tr>
           </tbody>
         </table></div>
+        <h3>Rerun after the Air Pollution Modeling changes (0.25.0)</h3>
+        <p>Version 0.25.0 replaces the single neutral plume of the air path by the six Pasquill stability classes (shares of one year at Zürich-Affoltern, or an imported station year), adds plume rise and the wind at stack height, a valley mode, and remedial targets with the lowest stack height for releases to air, following the course Air Pollution Modeling and Chemistry (ETH/Empa). None of the 54 cases is a release to air, so rerunning them changed no value and no verdict. Three course results serve as checks of the new parts; the first is also an automated check.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Check</th><th>Course result</th><th>CHemTrace</th><th>Verdict</th></tr></thead>
+          <tbody>
+            <tr><td>Peak ground-level concentration of a plume (exercise 3)</td><td>The maximum lies where σ<sub>z</sub> = H/√2 and falls with u·H²; the stack height needed follows from it</td><td>Class A, 50 m, a gas without deposition: peak 88 ng/m³ at 170 m against 88 ng/m³ at 180 m analytically; the stack-height search finds 60 m for the 60 m peak</td><td>Reproduced (within the 6% ring spacing)</td></tr>
+            <tr><td>Where a 100 m plume reaches the ground at 5 m/s (chapter 4, slides 14–15)</td><td>Slightly unstable: maximum about 1 km from the stack; stable: beyond 5 km and lower</td><td>Class C: maximum at 930 m; class E at 4 km, class F at 13 km, with a peak 6 and 48 times lower than class C</td><td>Reproduced</td></tr>
+            <tr><td>Rise of a warm plume in stable air (VDI 3782 Part 3, slide 16)</td><td>Δh = 74.4·(Q/u)<sup>⅓</sup> for class I at 15 K/km: 111 m for 10 MW at 3 m/s</td><td>Briggs' stable formula with the same gradient: 100 m; with the class E default (20 K/km) 91 m, class F (35 K/km) 75 m</td><td>Same within 10%</td></tr>
+          </tbody>
+        </table></div>
         <p><b>Result.</b> Poor cases fell from 11 to 8 once the test used the real uncertainty of its inputs, and 7 of the 8 are wetland soils, which the platform now flags. The model's 90% range contains all 41 measured Kd values, which suggests the stated uncertainty is, if anything, on the wide side. To add cases, put rows in <code>dev-tools/validation/cases.csv</code> and run <code>node dev-tools/validation/run_validation.js</code>.</p>
       </section>
 
@@ -376,6 +386,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li><b>Mercury:</b> the NABO trend is shown beside soil results, and a suggestion to test Other losses is added (test 14).</li>
           <li><b>Shooting-range benchmarks:</b> labelled correctly as lab eluates (water:solid 10:1, &lt; 0.5 mm), with field lysimeter values added for antimony (tests 1, 5, 6).</li>
           <li><b>New "Measured" lines</b> on results for river dissolved share, lake settling, Hg methylation, topsoil after the horizon, travel time and groundwater arsenic.</li>
+          <li><b>Air Pollution Modeling and Chemistry (0.25.0):</b> stability classes A–F with Briggs plume widths and the Zürich-Affoltern class shares; import of an hourly station year (classes from a column or from wind and radiation with the course's Pasquill table); wind at stack height and plume rise after VDI 3782 Part 3 and Briggs; a valley mode; remedial targets and the lowest stack height for releases to air. No validation case is a release to air, so no result changed; three course results serve as checks.</li>
           <li><b>Environmental Geotechnics (0.24.0):</b> pore diffusion and deposit textures with an optional clay layer; the cation Kd held at pH 8.5 and lowered for hydroxo complexes above it, with oxide solubility caps; chloride complexes; a landfill and waste source with pH phases, eluate input and liner; remediation options in the monthly run with a fit-for-site table; VVEA classes; sampling rules. No validation verdict changed.</li>
           <li><b>Reasons and corrections (0.23.1):</b> every developer assumption now states why its value was chosen. Reviewing them corrected four: excavated rock now uses the pH at which each metal is most mobile (pH 4 had made arsenic look less mobile, not more), a rock-fill density and water content instead of soil values, an acidic rock-glacier stream keeps nickel, zinc and copper dissolved, and the rock-glacier exports are labelled as May–October totals (a lower bound). None of the 54 validation cases uses these sources, so the results are unchanged.</li>
           <li><b>Course-based changes (0.23.0):</b> sulfide budget, colloids, lake scavenging, labile metal, temperature-dependent microbial rates, excavated rock and rock-glacier drainage. One validation result changed (lead seepage, still inside the measured range); see the harness section.</li>
@@ -415,7 +426,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
 
       <section id="checks">
         <h2>Code checks</h2>
-        <p class="lead">Validation asks whether the model matches reality. Code checks ask whether the code does what the equations say. Version 0.24.0 passes all 42 automated checks.</p>
+        <p class="lead">Validation asks whether the model matches reality. Code checks ask whether the code does what the equations say. Version 0.25.0 passes all 49 automated checks.</p>
         <div class="tbl-wrap"><table>
           <thead><tr><th>Check</th><th>Result</th></tr></thead>
           <tbody>
@@ -501,7 +512,7 @@ SMP.run("Hg", {preset:"visp", medium:"soil", form:"hgsed", pattern:"pulse",
     </main>
   </div>
 
-  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Benchmarks quoted from the sources listed; model runs from the platform's own engine.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.24.0, 13 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Benchmarks quoted from the sources listed; model runs from the platform's own engine.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.25.0, 13 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 </body>
 </html>

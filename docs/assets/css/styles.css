@@ -600,6 +600,7 @@ footer .copy{display:block; margin-top:6px; color:var(--ink-2)}
 #remBtn{margin-left:0}
 table.rem-tbl{min-width:820px}
 table.rem-tbl small{color:var(--ink-3)}
+.rem-h{margin:20px 0 6px;font-size:1rem}
 .morris{margin-top:10px}
 .morris .btn.sm{margin-left:0}
 #morrisOut h4{margin:14px 0 6px}

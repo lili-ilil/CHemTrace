@@ -1372,19 +1372,19 @@ const PRESETS = {
   visp:{label:"Visp, Rhone valley (VS)", note:"Visp: dry inner-Alpine valley floor, calcareous Rhone alluvium over a shallow gravel aquifer.",
     v:{precip:600, infil:25, pH:7.5, oc:2, fe:3, pstat:"normal", drain:"well", rhob:1.35, theta:0.25, soilBase:80, bg:{As:10,Hg:0.1,Pb:25,Cd:0.2,Cu:25,Zn:60,Ni:30,Cr:35},
        aq:"porous", wt:2, K:1e-3, grad:0.002, thick:30, ne:0.2, gwpH:7.6, redox:"suboxic", aqFe:0.5, aqOC:0.1, bgGw:{As:1,Hg:0.01,Pb:0.5,Cd:0.01,Cu:0.5,Zn:1,Ni:0.5,Cr:0.3},
-       Q:40, ssc:100, bgRiv:{As:1,Hg:0.002,Pb:0.1,Cd:0.01,Cu:1,Zn:2,Ni:0.5,Cr:0.3}, lakeO2:"oxic", doc:1.5, lpH:8, so4:"mod", wet:"none", lakeZ:153, lakeTau:11.4, troph:"meso", elev:650, pm10:11.6, pm25:6.7}},
+       Q:40, ssc:100, bgRiv:{As:1,Hg:0.002,Pb:0.1,Cd:0.01,Cu:1,Zn:2,Ni:0.5,Cr:0.3}, lakeO2:"oxic", doc:1.5, lpH:8, so4:"mod", wet:"none", lakeZ:153, lakeTau:11.4, troph:"meso", elev:650, pm10:11.6, pm25:6.7, terrain:"valley", valleyAz:75}},
   plateau:{label:"Swiss Plateau gravel plain", note:"Swiss Plateau: neutral to slightly acidic arable soils over a productive gravel aquifer; lakes with seasonal bottom-water anoxia.",
     v:{precip:1100, infil:40, pH:6.5, oc:2, fe:4, pstat:"normal", drain:"well", rhob:1.3, theta:0.3, soilBase:100, bg:{As:8,Hg:0.1,Pb:30,Cd:0.25,Cu:20,Zn:64,Ni:27,Cr:30},
        aq:"porous", wt:8, K:2e-3, grad:0.003, thick:15, ne:0.2, gwpH:7.4, redox:"oxic", aqFe:0.5, aqOC:0.1, bgGw:{As:0.5,Hg:0.005,Pb:0.3,Cd:0.01,Cu:0.5,Zn:1,Ni:0.5,Cr:0.3},
-       Q:10, ssc:20, bgRiv:{As:0.8,Hg:0.002,Pb:0.2,Cd:0.01,Cu:1,Zn:2,Ni:0.5,Cr:0.2}, lakeO2:"seasonal", doc:3, lpH:8.2, so4:"mod", wet:"some", lakeZ:49, lakeTau:1.2, troph:"meso", elev:510, pm10:10.1, pm25:7.5}},
+       Q:10, ssc:20, bgRiv:{As:0.8,Hg:0.002,Pb:0.2,Cd:0.01,Cu:1,Zn:2,Ni:0.5,Cr:0.2}, lakeO2:"seasonal", doc:3, lpH:8.2, so4:"mod", wet:"some", lakeZ:49, lakeTau:1.2, troph:"meso", elev:510, pm10:10.1, pm25:7.5, terrain:"open"}},
   jura:{label:"Jura karst", note:"Jura: clay- and humus-rich soils over karst limestone; thick unsaturated zone but fast conduit flow.",
     v:{precip:1450, infil:60, pH:6.8, oc:4, fe:6, pstat:"normal", drain:"well", rhob:1.1, theta:0.35, soilBase:50, bg:{As:12,Hg:0.15,Pb:40,Cd:0.6,Cu:20,Zn:90,Ni:40,Cr:45},
        aq:"karst", wt:30, K:5e-3, grad:0.01, thick:30, ne:0.02, gwpH:7.4, redox:"oxic", aqFe:0.2, aqOC:0.05, bgGw:{As:0.3,Hg:0.005,Pb:0.5,Cd:0.03,Cu:0.3,Zn:1,Ni:0.3,Cr:0.2},
-       Q:5, ssc:10, bgRiv:{As:0.5,Hg:0.002,Pb:0.3,Cd:0.01,Cu:0.8,Zn:2,Ni:0.4,Cr:0.2}, lakeO2:"oxic", doc:3, lpH:8, so4:"low", wet:"some", lakeZ:64, lakeTau:8.2, troph:"oligo", elev:1030, pm10:11.9, pm25:7.5}},
+       Q:5, ssc:10, bgRiv:{As:0.5,Hg:0.002,Pb:0.3,Cd:0.01,Cu:0.8,Zn:2,Ni:0.4,Cr:0.2}, lakeO2:"oxic", doc:3, lpH:8, so4:"low", wet:"some", lakeZ:64, lakeTau:8.2, troph:"oligo", elev:1030, pm10:11.9, pm25:7.5, terrain:"open"}},
   ticino:{label:"Ticino crystalline valley", note:"Ticino: acidic soils on gneiss with naturally high As, a fractured-rock aquifer and a deep lake with permanent bottom-water anoxia, as in the northern basin of Lake Lugano.",
     v:{precip:1560, infil:40, pH:5.0, oc:4, fe:6, pstat:"normal", drain:"well", rhob:1.1, theta:0.3, soilBase:80, bg:{As:25,Hg:0.1,Pb:35,Cd:0.2,Cu:25,Zn:70,Ni:20,Cr:30},
        aq:"fractured", wt:5, K:1e-6, grad:0.05, thick:20, ne:0.01, gwpH:6.8, redox:"oxic", aqFe:1, aqOC:0.05, bgGw:{As:3,Hg:0.005,Pb:0.2,Cd:0.02,Cu:0.5,Zn:3,Ni:0.5,Cr:0.2},
-       Q:15, ssc:30, bgRiv:{As:2,Hg:0.002,Pb:0.1,Cd:0.01,Cu:1,Zn:2,Ni:0.5,Cr:0.2}, lakeO2:"perm", doc:2, lpH:7.8, so4:"low", wet:"none", lakeZ:171, lakeTau:11.9, troph:"eu", elev:650, pm10:9.7, pm25:7.6}}
+       Q:15, ssc:30, bgRiv:{As:2,Hg:0.002,Pb:0.1,Cd:0.01,Cu:1,Zn:2,Ni:0.5,Cr:0.2}, lakeO2:"perm", doc:2, lpH:7.8, so4:"low", wet:"none", lakeZ:171, lakeTau:11.9, troph:"eu", elev:650, pm10:9.7, pm25:7.6, terrain:"open"}}
 };
 const BASE = {preset:"plateau", medium:"soil", form:"", pattern:"continuous", amount:10, duration:20, horizon:100, reactive:100,
   area:1000, footprint:10, fdep:"", gwWidth:50, gwThick:5, wellDist:200, depthMix:20, bgReactive:20, loss:0,
@@ -1399,7 +1399,7 @@ const BASE = {preset:"plateau", medium:"soil", form:"", pattern:"continuous", am
   srcE:"", srcN:"", gwDir:"", slope:"", mapLim:"tbdv", season:"year", hgEvas:10,
   rlOn:"off", satDays:"", o2In:8, no3In:15, so4In:30, docIn:1, orgType:"none", orgHc:0, orgCod:0, docSrc:0, aqMn:0.2,
   wcT:"", wcCa:"", wcMg:"", wcNa:"", wcK:"", wcCl:"", wcAlk:"", wcFe:"", wcMn:"", wcH2S:"", wcEh:"",
-  stackH:30, windU:2.5, windFrom:"", windShare:40, pGas0:"", pRgm:"", pFine:"", pCoarse:"", pLarge:"", forestShare:"", sealedShare:"", drainSys:"urban", resusp:"",
+  stackH:30, windU:2.5, windFrom:"", windShare:40, stabMode:"clim", metClim:null, terrain:"open", valleyAz:75, valleyW:2000, valleyH:500, valleyUp:50, exitV:"", stackD:"", gasT:"", heatQ:"", pGas0:"", pRgm:"", pFine:"", pCoarse:"", pLarge:"", forestShare:"", sealedShare:"", drainSys:"urban", resusp:"",
   snowDays:"", snowReem:50, snowRun:30, hgSoilF:10, bgDep:{As:"", Hg:"", Pb:"", Cd:"", Cu:"", Zn:"", Ni:"", Cr:""}, bgAir:{As:"", Hg:"", Pb:"", Cd:"", Cu:"", Zn:"", Ni:"", Cr:""},
   roadL:1000, aadt:15000, hgv:6, roadEra:"today", efRoad:"", roadDir:"90", glArea:5, glLoss:1.4, glConc:{As:0.1, Hg:0.01, Pb:2}, glShare:20,
   meas:[], prio:{}, q347:"", impSrc:{}, rmx:null,
@@ -1506,10 +1506,22 @@ const FIELDS = [
   {k:"elev", tab:"site", label:"Elevation", unit:"m a.s.l.", min:0, max:4800, help:"Sets how long snow covers the ground.", src:"swisstopo height service (filled from the map)"},
   {k:"pm10", tab:"site", label:"Fine dust PM10, annual mean", unit:"µg/m³", min:0, max:200, help:"Background air quality. LRV limit 20 µg/m³.", src:"FOEN annual maps 2023–2025 (filled from the map); NABEL or cantonal stations"},
   {k:"pm25", tab:"site", label:"Fine dust PM2.5, annual mean", unit:"µg/m³", min:0, max:200, help:"LRV limit 10 µg/m³.", src:"FOEN annual maps 2023–2025"},
-  {k:"stackH", tab:"air", label:"Release height", unit:"m", min:0, max:500, show:I => I.medium === "air", help:"Stack height, or about 1 m for dust from the ground. Plume rise is ignored, which is cautious near the source."},
-  {k:"windU", tab:"air", label:"Mean wind speed", unit:"m/s", min:0.3, max:20, show:I => I.medium === "air" || I.medium === "road", help:"Swiss Plateau 1.4–2.5 m/s, inner Alpine valleys 0.9–1.6 m/s (Graf et al. 2019).", src:"MeteoSwiss station climatology"},
-  {k:"windFrom", tab:"air", label:"Prevailing wind from", type:"select", structural:true, opts:[["","Not set: the same in all directions"],["0","North"],["45","Northeast (Bise)"],["90","East"],["135","Southeast"],["180","South"],["225","Southwest"],["270","West"],["315","Northwest"]], show:I => I.medium === "air", help:"Shapes the deposition footprint on the spread map. Swiss Plateau: southwest to west winds, and the Bise from the northeast; valleys follow the valley.", src:"MeteoSwiss wind roses"},
-  {k:"windShare", tab:"air", label:"Share of time from that direction", unit:"%", min:0, max:100, show:I => I.medium === "air" && I.windFrom !== "", help:"Within ±45° of it; the rest of the time the wind is spread evenly."},
+  {k:"stackH", tab:"air", label:"Release height", unit:"m", min:0, max:500, show:I => I.medium === "air", help:"Stack height, or about 1 m for dust from the ground. Warm flue gas rises further: enter the exit velocity, diameter and gas temperature below. Without them plume rise is ignored, which is cautious near the source."},
+  {k:"windU", tab:"air", label:"Mean wind speed", unit:"m/s", min:0.3, max:20, show:I => (I.medium === "air" || I.medium === "road") && !impOn(I), help:"At 10 m. Swiss Plateau 1.4–2.5 m/s, inner Alpine valleys 0.9–1.6 m/s (Graf et al. 2019). With stability classes, the wind of each class is scaled to this mean; at stack height the wind is stronger (logarithmic profile).", src:"MeteoSwiss station climatology"},
+  {k:"windFrom", tab:"air", label:"Prevailing wind from", type:"select", structural:true, opts:[["","Not set: the same in all directions"],["0","North"],["45","Northeast (Bise)"],["90","East"],["135","Southeast"],["180","South"],["225","Southwest"],["270","West"],["315","Northwest"]], show:I => I.medium === "air" && I.terrain !== "valley" && !impOn(I), help:"Shapes the deposition footprint on the spread map. Swiss Plateau: southwest to west winds, and the Bise from the northeast; in a valley choose Terrain: valley below.", src:"MeteoSwiss wind roses"},
+  {k:"windShare", tab:"air", label:"Share of time from that direction", unit:"%", min:0, max:100, show:I => I.medium === "air" && I.windFrom !== "" && I.terrain !== "valley" && !impOn(I), help:"Within ±45° of it; the rest of the time the wind is spread evenly."},
+  {k:"stabMode", tab:"air", label:"Weather for dispersion", type:"select", structural:true, opts:() => [["clim", "Classes A–F, Zürich-Affoltern year (course)"], ["imp", INP && INP.metClim && INP.metClim.cls ? `Imported year: ${INP.metClim.src || "your file"}` : "Imported year (none yet: Import data tab)"], ["D", "Neutral only (class D, before 0.25.0)"]],
+    show:I => I.medium === "air" || I.medium === "road", help:"A plume spreads fast in unstable air (sunny, light wind) and hardly at all in stable air (clear nights). An annual mean adds up all hours by stability class, as in the course Air Pollution Modeling and Chemistry (ETH/Empa). The default uses the share of each Pasquill class in one year at Zürich-Affoltern (course data: A 6%, B 15%, C 21%, D 9%, E 17%, F 32%). Import a year of hourly MeteoSwiss data for your site to replace it."},
+  {k:"terrain", tab:"air", label:"Terrain around the source", type:"select", structural:true, opts:[["open", "Open, fairly flat land"], ["valley", "Valley: the wind follows the valley axis"]], show:I => I.medium === "air",
+    help:"A Gaussian plume assumes flat, open terrain (course chapter 4). In an Alpine valley the wind blows along the axis and the valley sides stop the plume from spreading sideways, so concentrations fall more slowly with distance. Complex terrain needs a wind-field model such as GRAMM/GRAL or AUSTAL."},
+  {k:"valleyAz", tab:"air", label:"Direction up the valley", unit:"° from north", min:0, max:359, show:I => I.medium === "air" && I.terrain === "valley", help:"Compass bearing of the valley axis, looking up the valley. Visp: about 75°, the Rhone valley runs from west-southwest to east-northeast between Sion and Brig."},
+  {k:"valleyW", tab:"air", label:"Valley width", unit:"m", min:100, max:20000, show:I => I.medium === "air" && I.terrain === "valley", help:"Width of the valley at the height of the plume; measure it on the national map (map.geo.admin.ch). Default 2000 m (judgement for the Rhone valley at Visp)."},
+  {k:"valleyH", tab:"air", label:"Mixing height in the valley", unit:"m", min:50, max:3000, show:I => I.medium === "air" && I.terrain === "valley", help:"Air below this height mixes; a temperature inversion caps it, above all in winter. Default 500 m (judgement: winter cold-air pools in Alpine valleys are a few hundred metres deep; surface inversions alone are 100–200 m, course chapter 2). On open land the model uses 700 m."},
+  {k:"valleyUp", tab:"air", label:"Share of hours with up-valley wind", unit:"%", min:0, max:100, show:I => I.medium === "air" && I.terrain === "valley" && !impOn(I), help:"Valley winds blow up the valley by day and down it at night: about half each (judgement). With an imported station year the directions come from the data."},
+  {k:"exitV", tab:"air", label:"Exit velocity of the flue gas (optional)", unit:"m/s", min:0, max:60, optional:true, show:I => I.medium === "air", help:"With the inner diameter and the gas temperature this adds plume rise (VDI 3782 Part 3 and Briggs, course chapter 4). Take the values from the emission declaration or a stack measurement report. Empty: no plume rise."},
+  {k:"stackD", tab:"air", label:"Inner stack diameter at the top (optional)", unit:"m", min:0, max:20, optional:true, show:I => I.medium === "air"},
+  {k:"gasT", tab:"air", label:"Flue-gas temperature at the exit (optional)", unit:"°C", min:-30, max:1200, optional:true, show:I => I.medium === "air", help:"Empty: the same as the air, so only the exit velocity lifts the plume."},
+  {k:"heatQ", tab:"air", label:"Heat flux of the flue gas (optional)", unit:"MW", min:0, max:3000, optional:true, show:I => I.medium === "air", help:"Instead of computing it from the flow and temperature. From 1.4 MW a source counts as warm (Briggs), below as cold (Moses & Carson), as in VDI 3782 Part 3."},
   {k:"pGas0", tab:"air", label:"Hg⁰ gas", unit:"% of emission", min:0, max:100, optional:true, show:I => I.medium === "air" && S.metal === "Hg", help:"Waste incineration: about 20% Hg⁰, 60% Hg(II) gas, 20% on particles; coal plants about 50/40/10 (US EPA speciation factors)."},
   {k:"pRgm", tab:"air", label:"Hg(II) gas", unit:"% of emission", min:0, max:100, optional:true, show:I => I.medium === "air" && S.metal === "Hg"},
   {k:"pFine", tab:"air", label:"Fine particles (< 2.5 µm)", unit:"% of emission", min:0, max:100, optional:true, show:I => I.medium === "air", help:"Empty fields use the split for the chemical form. Fine particles travel tens of kilometres; filtered stacks emit mostly fine particles."},
@@ -1656,7 +1668,7 @@ const METHODS_HTML = () => `<ol>
 <li><b>Excavated rock (0.23.0).</b> AP = 2 × sulfide-S/32 and NP = 2 × CaCO₃/100 (mol H⁺/kg); NNP = NP − AP. Release = area × thickness × 1.8 t/m³ × metal content × share in sulfides × oxidation rate, held for 100/rate years or until the horizon. The fill is the source layer, at pH 7.8 if NNP ≥ 0 and pH 4 if NNP &lt; 0; its metal outside sulfides is its background.</li>
 <li><b>Rock-glacier drainage (0.23.0).</b> Release = catchment area × metal export per km² (Val Costainas 2021–2022: Ni about 85, Zn about 230 kg/km²/yr, Moradi et al. 2024), into the river.</li>
 <li><b>River releases.</b> C<sub>tot</sub> = E/Q; default log Kd<sub>ss</sub>: As 4.0, Pb 5.7, Hg 5.3 (medians, Allison &amp; Allison 2005). Snowmelt multiplies Q by 2 and SSC by 3; storm by 5 and 10. The particle-bound load settles in the lake at the trapping efficiency (default 90%).</li>
-<li><b>Air releases: deposition by size and weather.</b> The emission is split by chemical form into Hg⁰ gas, Hg(II) gas, fine (&lt; 2.5 µm), coarse (2.5–10 µm) and large (&gt; 10 µm) particles. Each class follows a long-term plume averaged over wind sectors: the ground-level share g(x) = √(2/π)·exp(−H<sub>e</sub>²/2σ<sub>z</sub>²)/σ<sub>z</sub> with σ<sub>z</sub> = 0.06x(1 + 0.0015x)<sup>−½</sup> (Briggs 1973, neutral), capped by a mixing height of ${AIR_HMIX} m; large particles sink at their settling velocity (H<sub>e</sub> = H − v<sub>s</sub>x/u). Along the way the plume loses mass by dry deposition, v<sub>d</sub>·g(x)/u per metre, and by rain, W·P/8766/u per metre (W washout coefficient, P precipitation in mm/yr), so no mass is counted twice. Dry deposition velocities over open land and forest (cm/s): Hg(II) gas 1.0 and 1.7, fine 0.1 and 0.3, coarse 0.5 and 1.5, large 3.5 and 4.0; Hg⁰ 0 and 0.06 (leaf uptake). Washout coefficients from US EPA (HHRAP). What lands within the footprint (a circle of the area you set) enters the topsoil mass balance; what lands within 50 km counts as regional deposition; the rest is carried further. The wind direction you set sends a share of the time into a 90° sector and spreads the rest evenly; it changes the map and the most exposed point (beyond 100 m), not the totals.</li>
+<li><b>Air releases: deposition by size and weather.</b> The emission is split by chemical form into Hg⁰ gas, Hg(II) gas, fine (&lt; 2.5 µm), coarse (2.5–10 µm) and large (&gt; 10 µm) particles. Each class follows a long-term plume averaged over wind sectors: the ground-level share g(x) = √(2/π)·exp(−H<sub>e</sub>²/2σ<sub>z</sub>²)/σ<sub>z</sub>, capped by a mixing height of ${AIR_HMIX} m (in a valley, your input); large particles sink at their settling velocity (H<sub>e</sub> = H + Δh − v<sub>s</sub>x/u). <b>0.25.0:</b> the annual mean is the frequency-weighted sum over the six Pasquill stability classes (course Air Pollution Modeling and Chemistry, ETH/Empa): σ<sub>z</sub> after Briggs (1973, open country), from 0.20x (A) to 0.016x/(1 + 0.0003x) (F), with σ<sub>z</sub> = 0.06x(1 + 0.0015x)<sup>−½</sup> for neutral D as before; class shares of one year at Zürich-Affoltern (A 6%, B 15%, C 21%, D 9%, E 17%, F 32%), or of an imported station year; class winds from the course's Pasquill table scaled to your mean wind and to stack height with the logarithmic profile. Plume rise Δh after VDI 3782 Part 3 (cold sources below 1.4 MW, Moses &amp; Carson) and Briggs (1975; warm sources; 2.6·(F/(u·s))<sup>⅓</sup> in stable air), growing as 1.6·F<sup>⅓</sup>x<sup>⅔</sup>/u to its final height. In a valley the wind keeps within ±22.5° of the axis and the plume width stops at the valley width. Along the way the plume loses mass by dry deposition, v<sub>d</sub>·g(x)/u per metre, and by rain, W·P/8766/u per metre (W washout coefficient, P precipitation in mm/yr), so no mass is counted twice. Dry deposition velocities over open land and forest (cm/s): Hg(II) gas 1.0 and 1.7, fine 0.1 and 0.3, coarse 0.5 and 1.5, large 3.5 and 4.0; Hg⁰ 0 and 0.06 (leaf uptake). Washout coefficients from US EPA (HHRAP). What lands within the footprint (a circle of the area you set) enters the topsoil mass balance; what lands within 50 km counts as regional deposition; the rest is carried further. The wind direction you set sends a share of the time into a 90° sector and spreads the rest evenly (an imported station year gives 16 sectors per class; a valley, the two directions of its axis); it changes the map and the most exposed point (beyond 100 m), not the totals.</li>
 <li><b>Forests, snow and sealed surfaces.</b> Dry deposition is shared between open land, forest and sealed surfaces in proportion to area × deposition velocity; rain deposits by area. Hg⁰ taken up by leaves from April to October reaches the soil with the litter in October and November. Snow cover lasts D = 0.114·h − 32 days at elevation h (Hydrological Atlas of Switzerland plate 3.6, shortened for today's climate), centred on early February at 1000 m; above about 3200 m snow lies all year and the metal is stored. What lands on snow waits in the snowpack; for Hg a share (default 50%, model value 57% at Swiss latitudes, Durnford et al. 2012) returns to air; the rest leaves at melt, with the share you set running off to streams. Rain on sealed surfaces drains as set: direct to water, road shoulders, oil separators, road-runoff treatment plants (SABA) or sewage works, which retain 15%, 100%, 30%, 90% and 70% (Steiner &amp; Hermann 2023 for FOEN).</li>
 <li><b>Back to air.</b> Topsoil emits Hg⁰ at F = f·C<sub>soil</sub> (default f = 10 ng/m²/h per mg/kg; ×10 for elemental Hg, ×0.1 for cinnabar), a loss rate k = f·8766·10⁻⁶/(ρ<sub>b</sub>·1000·d) per year. Wind lifts dust from bare ground at a rate set by land use (0.05%/yr industrial, 0.01% fields, 0.005% gardens; assumptions); 30% of it leaves the area.</li>
 <li><b>Road traffic.</b> Release = traffic × length × emission factor, with heavy vehicles counted four times. Pb today 0.076 mg per car-km from brake and tyre wear (EMEP/EEA Guidebook 2023); 10 mg per car-km in the leaded-petrol era (assumption). Today 40% lands on the road surface, 50% beside the road and 10% is carried by air; for leaded petrol 20/30/50. Of the road-surface dust, 30% is blown back to the roadside before rain washes the rest into the drains. Of all roadside deposition, 75% stays within 5 m of the road (Sieber, Kawecki &amp; Nowack 2019); that strip is the assessed soil.</li>
@@ -1680,7 +1692,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SUPS = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
 // results are screening estimates, often uncertain by a factor of 10: show two significant figures, not more
 const NF = new Intl.NumberFormat("en-US", {maximumSignificantDigits:2});
-const APP_VERSION = "0.24.0", APP_DATE = "2026-12-13";
+const APP_VERSION = "0.25.0", APP_DATE = "2026-12-13";
 function fmt(v){
   if(v == null || isNaN(v)) return "–";
   if(!isFinite(v)) return "∞";
@@ -2211,11 +2223,10 @@ function core(I, m, u){
     let share = 1;
     if(air){
       // calculated deposition, or your share in the footprint with the calculated split between land surfaces
-      const sh = airShares(I, m, u.fdep), own = I.fdep !== "" && I.fdep != null;
+      const ac = airCalc(I, m, u.fdep), sh = ac.sh, pk = ac.pk, own = I.fdep !== "" && I.fdep != null;
       o.airScale = own && sh.loc > 0 ? Math.min(1, num(I.fdep) / 100 * u.fdep) / sh.loc : 1;
       share = Math.min(1, sh.sAs * o.airScale); o.air = sh; o.airOwn = own;
-      const pk = airPeak(I, sh);
-      o.depMaxF = pk.dep.dep * o.airScale; o.depX = pk.dep.x; o.airPM = pk.air.cPM; o.airGasC = pk.air.cGas; o.airX = pk.air.x;
+      o.depMaxF = pk.dep.dep * o.airScale; o.depX = pk.dep.x; o.depAz = pk.dep.az; o.airPM = pk.air.cPM; o.airGasC = pk.air.cGas; o.airX = pk.air.x; o.airAz = pk.air.az;
     } else if(road){ o.road = roadShares(I, u.fdep); share = o.road.strip; }
     const d = I.depthMix / 100, Ms = d * I.rhob * 1000, fr = Math.min(1, I.reactive / 100 * u.react);
     const E = erosRate(I) * u.eros * 0.1;                       // kg/(m2 yr)
@@ -2279,7 +2290,7 @@ function core(I, m, u){
     const rivD = I.bgRiv[m] * u.bg + rivTot * fd;
     // child soil ingestion, µg/kg bw per day; for chromium released as Cr(VI), the Cr(VI) part of the added metal
     const dose = I.land === "garden" ? (m === "Cr" && sp === "VI" ? o.cr6 : Ctot) * I.ir * I.rba / 100 / I.bw : NaN;
-    if(air){ o.depMax = (isPulse(I) ? I.amount * 1e6 : I.amount * 1e9 / 365) * o.depMaxF; }
+    if(air){ o.depMax = (isPulse(I) ? I.amount * 1e6 : I.amount * 1e9 / 365) * o.depMaxF; o.airAdd = (o.airPM + o.airGasC) * I.amount; }
     Object.assign(o, {A, share, d, Ms, fr, E, kE, kL, kO, k, J, Speak, SH, tPeak, bg, dC, dCH, Ctot, cwAdd, cwBg, cw, cap, capped, sCap,
       leachKg, Lz, Rv, tArr, D, cgw, erosKg, rivTot, rivD, dose, half: k > 0 ? Math.LN2 / k : Infinity, dep: J * 1000 / 365});
     if(m === "Pb" && I.form === "pbm" && I.medium === "soil"){
@@ -2414,32 +2425,150 @@ function airSplit(I){
   const s = v.reduce((a, b) => a + b, 0) || 1;
   return v.map(x => x / s);
 }
-const sigZ = x => 0.06 * x / Math.sqrt(1 + 0.0015 * x);                 // Briggs (1973), open country, neutral (class D)
+/* 0.25.0: stability classes, dispersion climatology, plume rise and valleys, after the course Air Pollution Modeling and
+   Chemistry (ETH/Empa, chapter 4): an annual mean is the frequency-weighted sum over dispersion situations (stability
+   class, wind speed, wind direction); the plume rises above a warm stack (VDI 3782 Part 3, Briggs); a Gaussian model
+   assumes flat, open terrain, so valleys are treated as channels.
+   Plume widths: Briggs (1973) open country, σz = az·x/√(1+bz·x) for A–D and az·x/(1+bz·x) for E–F (x in m).
+   The course table (slide 11) lists bz = 0.00015 for D; Briggs' original 0.0015 is kept, as before 0.25.0.
+   n: hours of each class in one year at Zürich-Affoltern (course slide 19, 8770 h); v: typical 10 m wind where the
+   class occurs in the course's Pasquill table (slide 13, Blackadar 1997), in m/s. */
+const STAB = {
+  A:{label:"A, very unstable", az:0.20, bz:0, st:false, n:514, v:1.5},
+  B:{label:"B, unstable", az:0.12, bz:0, st:false, n:1345, v:2.5},
+  C:{label:"C, slightly unstable", az:0.08, bz:0.0002, st:false, n:1854, v:3.5},
+  D:{label:"D, neutral", az:0.06, bz:0.0015, st:false, n:787, v:5.5},
+  E:{label:"E, slightly stable", az:0.03, bz:0.0003, st:true, n:1487, v:3.0},
+  F:{label:"F, stable", az:0.016, bz:0.0003, st:true, n:2783, v:1.5}
+};
+const STAB_K = ["A", "B", "C", "D", "E", "F"];
+const STAB_DTH = {E:0.020, F:0.035};          // potential-temperature gradient for stable plume rise, K/m (US EPA ISC3 defaults)
+const CALM_U = 0.5;                           // imported winds below 0.5 m/s are set to it: a Gaussian model needs wind (assumption)
+const IMP_SECT = 16;                          // wind-direction sectors of an imported station year (22.5°, a 16-point wind rose)
+const VALLEY_SECT = Math.PI / 4;              // in a valley the wind keeps within ±22.5° of the axis: one sector of a 16-point rose
+const Z0_LAND = {agri:0.1, garden:0.5, ind:0.5, forest:1.0};   // roughness length (m) for the wind profile (assumption by land use)
+const sigZk = (k, x) => { const c = STAB[k] || STAB.D; return c.st ? c.az * x / (1 + c.bz * x) : c.az * x / Math.sqrt(1 + c.bz * x); };
+const sigZ = x => sigZk("D", x);                                       // Briggs (1973), open country, neutral (class D)
+// wind at stack height from the 10 m wind: logarithmic profile of the surface layer (course chapter 3), neutral, 10–200 m
+const uAtH = (I, u10, H) => { const z0 = Z0_LAND[I.land] || 0.1, z = clamp(H, 10, 200); return u10 * Math.log(z / z0) / Math.log(10 / z0); };
+// stack data for plume rise; null when the exit velocity and diameter (or the heat flux) are not given
+function stackInfo(I){
+  const v = num(I.exitV), d = num(I.stackD), tg = I.gasT === "" || I.gasT == null ? NaN : Number(I.gasT), Ta = tlT0(I) + 273.15;
+  const Qown = I.heatQ !== "" && I.heatQ != null && isFinite(Number(I.heatQ)) && Number(I.heatQ) > 0 ? Number(I.heatQ) : null;
+  const vd = v > 0 && d > 0;
+  if(!vd && Qown == null) return null;
+  const Ts = isFinite(tg) ? tg + 273.15 : Ta;
+  const Vn = vd ? Math.PI * d * d / 4 * v * 273.15 / Ts : 0;                       // flue-gas flow, m³/s at 0 °C
+  const Q = Qown != null ? Qown : 1.36e-3 * Vn * Math.max(0, Ts - 283.15);        // heat flux, MW (VDI 3782 Part 3)
+  const F = Qown != null ? 8.8 * Q : (Ts > Ta ? 9.81 * v * d * d / 4 * (Ts - Ta) / Ts : 0);   // buoyancy flux, m⁴/s³ (Briggs: 8.8 per MW)
+  const Fm = vd ? v * v * d * d / 4 * Ta / Ts : 0;                                 // momentum flux, m⁴/s²
+  return {v:vd ? v : 0, d:vd ? d : 0, Ts, Ta, Q, F, Fm, Vn, hot:Q >= 1.4};
+}
+// final plume rise (m) for stability class k and wind u at stack height: cold sources (< 1.4 MW) after Moses & Carson as in
+// VDI 3782 Part 3 (course slide 16); warm sources after Briggs (1975): neutral and unstable 21.4·F^¾/u (F < 55) or 38.7·F^⅗/u,
+// stable 2.6·(F/(u·s))^⅓ with s = g/T·dθ/dz; momentum rise 3·d·v/u
+function riseFinal(si, k, u){
+  if(!si) return 0;
+  const st = STAB[k] && STAB[k].st, s = st ? 9.81 / si.Ta * STAB_DTH[k] : 0;
+  const b = !si.hot ? (0.35 * si.d * si.v + 84 * Math.sqrt(si.Q)) / u
+    : !st ? (si.F < 55 ? 21.425 * Math.pow(si.F, 0.75) : 38.71 * Math.pow(si.F, 0.6)) / u
+    : 2.6 * Math.pow(si.F / (u * s), 1 / 3);
+  const mo = si.Fm > 0 ? (st ? Math.min(3 * si.d * si.v / u, 1.5 * Math.pow(si.Fm / (u * Math.sqrt(s)), 1 / 3)) : 3 * si.d * si.v / u) : 0;
+  return Math.max(b, mo);
+}
+// rise at distance x: momentum rise at once, buoyant rise growing as 1.6·F^⅓·x^⅔/u until the final rise (Briggs)
+const riseAt = (si, fin, u, x) => !si || !(fin > 0) ? 0 : Math.min(fin, Math.max(si.Fm > 0 ? 3 * si.d * si.v / u : 0, 1.6 * Math.cbrt(Math.max(si.F, 0)) * Math.pow(x, 2 / 3) / u));
+// dispersion situations: stability class, share of the hours, 10 m wind, wind-direction shares (16 sectors) or null
+function metSits(I){
+  const uM = Math.max(0.3, num(I.windU) || 2.5);
+  if(I.stabMode === "D") return {mode:"D", sits:[{k:"D", f:1, u:uM, dir:null}]};
+  if(I.stabMode === "imp" && I.metClim && Array.isArray(I.metClim.cls) && I.metClim.cls.some(c => c.f > 0))
+    return {mode:"imp", sits:I.metClim.cls.filter(c => c.f > 0 && STAB[c.k]).map(c => ({k:c.k, f:c.f, u:Math.max(CALM_U, num(c.u)), dir:Array.isArray(c.dir) && c.dir.length === IMP_SECT ? c.dir : null}))};
+  const nT = STAB_K.reduce((a, k) => a + STAB[k].n, 0), vbar = STAB_K.reduce((a, k) => a + STAB[k].n * STAB[k].v, 0) / nT;
+  return {mode:"clim", sits:STAB_K.map(k => ({k, f:STAB[k].n / nT, u:Math.max(0.3, uM * STAB[k].v / vbar), dir:null}))};
+}
+function valleyOf(I){
+  if(I.terrain !== "valley") return null;
+  return {az:((num(I.valleyAz) % 360) + 360) % 360, W:Math.max(100, num(I.valleyW) || 2000), h:Math.max(50, num(I.valleyH) || 500), up:clamp(num(I.valleyUp) / 100, 0, 1)};
+}
+const angDiff = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
+const secDens = (dir, az) => dir[((Math.round(az / (360 / IMP_SECT)) % IMP_SECT) + IMP_SECT) % IMP_SECT] * IMP_SECT / (2 * Math.PI);
+// share of the hours of a situation with wind blowing up the valley (imported: from the directions; else your input)
+function upShare(s, vl){
+  if(!vl) return null;
+  if(!s.dir) return vl.up;
+  let t = 0, n = 0; s.dir.forEach((f, i) => { const d = angDiff(i * 360 / IMP_SECT, vl.az); t += d < 90 ? f : d === 90 ? f / 2 : 0; n += f; });
+  return n > 0 ? t / n : vl.up;
+}
+const valleyW = (vl, r) => Math.min(vl.W, VALLEY_SECT * r);
+const impOn = I => I.stabMode === "imp" && !!(I.metClim && Array.isArray(I.metClim.cls) && I.metClim.cls.some(c => c.f > 0));
+function metClimSanitize(c){
+  if(!c || typeof c !== "object" || !Array.isArray(c.cls)) return null;
+  const cls = c.cls.filter(x => x && STAB[x.k] && isFinite(Number(x.f)) && Number(x.f) > 0).slice(0, 6).map(x => {
+    const dir = Array.isArray(x.dir) && x.dir.length === IMP_SECT && x.dir.every(v => isFinite(Number(v)) && Number(v) >= 0) ? x.dir.map(Number) : null, sd = dir ? dir.reduce((a, b) => a + b, 0) : 0;
+    return {k:x.k, f:Number(x.f), u:clamp(Number(x.u) || 2, CALM_U, 30), dir:sd > 0 ? dir.map(v => v / sd) : null};
+  });
+  const sf = cls.reduce((a, x) => a + x.f, 0); if(!(sf > 0)) return null;
+  cls.forEach(x => { x.f /= sf; });
+  return {src:String(c.src || "").slice(0, 80), n:Math.max(0, Math.round(Number(c.n) || 0)), y0:Number(c.y0) || null, y1:Number(c.y1) || null, how:c.how === "rad" ? "rad" : "stab", uMean:Number(c.uMean) || null, cls};
+}
+// the weather and plume rise behind an air result, in words
+function airMetTxt(I, sh){
+  const P = sh.prof, sits = P.sits, dS = sits.find(x => x.k === "D") || sits[0];
+  const shares = sits.map(x => `${x.k} ${fmtPct(x.f)}`).join(", ");
+  const w = P.met === "D" ? `neutral class D only, ${fmt(num(I.windU))} m/s at 10 m` : P.met === "imp" ? `station year ${I.metClim.src || ""} (${shares})` : P.met === "test" ? "test situations" : `stability classes of one year at Zürich-Affoltern (${shares}), winds scaled to ${fmt(num(I.windU))} m/s at 10 m`;
+  const rise = P.si ? `, plume rise ${fmt(dS.fin)} m in class D (${P.si.hot ? "warm" : "cold"} source, ${fmt(P.si.Q)} MW)` : ", no plume rise";
+  const terr = P.vl ? `; valley ${fmt(P.vl.W)} m wide, mixing height ${fmt(P.vl.h)} m, ${fmtPct(dS.up)} of hours up the valley` : "";
+  return `stack ${fmt(P.H)} m${rise}; ${w}${terr}`;
+}
+function airMainDir(I){
+  if(I.stabMode === "imp" && I.metClim && Array.isArray(I.metClim.cls)){
+    const t = new Array(IMP_SECT).fill(0); I.metClim.cls.forEach(c => (c.dir || []).forEach((f, i) => { t[i] += c.f * f; }));
+    const mx = Math.max(...t); if(mx > 0 && mx > 1.2 / IMP_SECT) return t.indexOf(mx) * 360 / IMP_SECT;
+    return null;
+  }
+  return I.windFrom === "" || I.windFrom == null ? null : (Number(I.windFrom) + 180) % 360;
+}
 const AIR_R = (() => { const r = [0]; for(let i = 0; i <= 160; i++) r.push(5 * Math.pow(R_FAR / 5, i / 160)); return r; })();   // ring edges: 0, 5 m … 50 km
 const landShares = I => {
   const fF = I.forestShare === "" || I.forestShare == null ? (I.land === "forest" ? 1 : 0.3) : clamp(num(I.forestShare) / 100, 0, 1);
   const fS = I.sealedShare === "" || I.sealedShare == null ? (I.land === "ind" ? 0.5 : I.land === "garden" ? 0.3 : 0.05) : clamp(num(I.sealedShare) / 100, 0, 1);
   return {fF, fS:Math.min(fS, 1 - fF), fO:Math.max(0, 1 - fF - Math.min(fS, 1 - fF))};
 };
-// deposition profile: for each class, the fraction of the release deposited dry and wet in each ring, and what is left airborne
+// deposition profile: for each class, the fraction of the release deposited dry and wet in each ring, and what is left airborne,
+// for each dispersion situation (S) and frequency-weighted over all of them (dry, wet, M: the annual mean)
 function airProfile(I, uf, opt){
-  const H = opt && opt.H != null ? opt.H : Math.max(0, num(I.stackH)), u = Math.max(0.3, num(I.windU) || 2.5), x0 = opt && opt.x0 || 0;
+  const H0 = opt && opt.H != null ? opt.H : Math.max(0, num(I.stackH)), x0 = opt && opt.x0 || 0, n = AIR_R.length;
   const rain = Math.max(0, num(I.precip)) / 8766, {fF} = landShares(I), split = opt && opt.split || airSplit(I);
-  return AIR_CLS.map((c, ci) => {
-    const w = split[ci], vdm = ((1 - fF) * c.vd + fF * c.vdF) / 100 * uf, kw = c.W * rain * uf / u, n = AIR_R.length;
-    const dry = new Float64Array(n), wet = new Float64Array(n), M = new Float64Array(n), G = new Float64Array(n);
-    let m = 1; M[0] = 1;
-    for(let j = 1; j < n; j++){
-      const a = Math.max(AIR_R[j - 1], x0), b = AIR_R[j];
-      if(b <= x0 || !(w > 0)){ M[j] = m; continue; }
-      const x = a > 0 ? Math.sqrt(a * b) : b / 2, sz = sigZ(x), He = Math.max(0, H - c.vs / 100 * x / u);
-      const g = sz >= 0.8 * AIR_HMIX ? 1 / AIR_HMIX : Math.sqrt(2 / Math.PI) * Math.exp(-He * He / (2 * sz * sz)) / sz;
-      const kd = vdm * g / u, k = kd + kw, loss = k > 0 ? m * (1 - Math.exp(-k * (b - a))) : 0;
-      if(loss > 0){ dry[j] = loss * kd / k; wet[j] = loss * kw / k; }
-      m -= loss; M[j] = m; G[j] = g;
-    }
-    return {c, w, dry, wet, M, G, vdm};
+  const met = opt && opt.sits ? {mode:"test", sits:opt.sits} : metSits(I), vl = valleyOf(I), lid = vl ? vl.h : AIR_HMIX;
+  const si = opt && opt.H != null ? null : stackInfo(I), above = H0 >= lid;
+  const sits = met.sits.map(s => { const uH = Math.max(0.3, uAtH(I, s.u, H0)); return Object.assign({}, s, {uH, fin:riseFinal(si, s.k, uH), up:upShare(s, vl)}); });
+  const prof = AIR_CLS.map((c, ci) => {
+    const w = split[ci], vdm = ((1 - fF) * c.vd + fF * c.vdF) / 100 * uf;
+    const dry = new Float64Array(n), wet = new Float64Array(n), M = new Float64Array(n), S = [];
+    sits.forEach(st => {
+      const u = st.uH, kw = c.W * rain * uf / u;
+      const d = new Float64Array(n), e = new Float64Array(n), Ms = new Float64Array(n), G = new Float64Array(n);
+      let m = 1; Ms[0] = 1;
+      for(let j = 1; j < n; j++){
+        const a = Math.max(AIR_R[j - 1], x0), b = AIR_R[j];
+        if(b <= x0 || !(w > 0)){ Ms[j] = m; continue; }
+        const x = a > 0 ? Math.sqrt(a * b) : b / 2, sz = sigZk(st.k, x), Hr = H0 + riseAt(si, st.fin, u, x);
+        // a plume rising above the lid stays at the lid (course slide 8); a stack above it leaves the ground free of gas and fine dust
+        const He = Math.max(0, (above ? Hr : Math.min(Hr, lid)) - c.vs / 100 * x / u);
+        const g = above ? (c.vs > 0 ? Math.sqrt(2 / Math.PI) * Math.exp(-He * He / (2 * sz * sz)) / sz : 0)
+          : sz >= 0.8 * lid ? 1 / lid : Math.sqrt(2 / Math.PI) * Math.exp(-He * He / (2 * sz * sz)) / sz;
+        const kd = vdm * g / u, k = kd + kw, loss = k > 0 ? m * (1 - Math.exp(-k * (b - a))) : 0;
+        if(loss > 0){ d[j] = loss * kd / k; e[j] = loss * kw / k; }
+        m -= loss; Ms[j] = m; G[j] = g;
+      }
+      for(let j = 0; j < n; j++){ dry[j] += st.f * d[j]; wet[j] += st.f * e[j]; M[j] += st.f * Ms[j]; }
+      S.push({k:st.k, f:st.f, u, fin:st.fin, dir:st.dir, up:st.up, dry:d, wet:e, M:Ms, G});
+    });
+    return {c, w, dry, wet, M, S, vdm};
   });
+  prof.sits = sits; prof.met = met.mode; prof.vl = vl; prof.si = si; prof.lid = lid; prof.H = H0;
+  return prof;
 }
 // part of ring sums out to radius R (linear within the ring that contains R)
 function ringSum(arr, R){
@@ -2562,33 +2691,69 @@ function airShares(I, m, uf){
     out.cls.push({k:p.c.k, label:p.c.label, w:p.w, loc:ld + lw, dry:ld, wet:lw, far:p.M[p.M.length - 1] * p.w});
   });
   out.sAs = dens;
+  out.sits = prof.sits; out.vl = prof.vl; out.met = prof.met; out.si = prof.si; out.lid = prof.lid;
   return out;
 }
-// deposition per m² at distance x along the most exposed direction, and the added air concentration there (per kg/yr released)
-function airPoint(I, sh, x, open){
-  const rho = windMax(I), u = Math.max(0.3, num(I.windU) || 2.5);
-  let j = 1; while(j < AIR_R.length - 1 && AIR_R[j] < x) j++;
-  const a = AIR_R[j - 1], b = AIR_R[j], rm = a > 0 ? Math.sqrt(a * b) : b / 2;
+// directions to search for the most exposed point: along the valley; the 16 sectors of an imported year; else downwind
+function airDirs(I, sh){
+  const vl = sh.prof.vl;
+  if(vl) return [vl.az, (vl.az + 180) % 360];
+  if(sh.prof.sits.some(s => s.dir)) return Array.from({length:IMP_SECT}, (_, i) => i * 360 / IMP_SECT);
+  return [I.windFrom === "" || I.windFrom == null ? 0 : (Number(I.windFrom) + 180) % 360];
+}
+// per metre across the plume, for each situation: share of the direction per radian ÷ r (open land) or share ÷ width (valley)
+function airLat(I, sh, az, r){
+  const vl = sh.prof.vl;
+  return sh.prof.sits.map(s => {
+    if(vl){ const d = angDiff(az, vl.az), sh2 = d < 1 ? s.up : d > 179 ? 1 - s.up : 0; return sh2 / valleyW(vl, r); }
+    return (s.dir ? secDens(s.dir, az) : windDens(I, az)) / r;
+  });
+}
+// deposition per m² in ring j towards az, and the added air concentration there (per kg/yr released)
+function airPointJ(I, sh, j, open, az){
+  const a = AIR_R[j - 1], b = AIR_R[j], rm = a > 0 ? Math.sqrt(a * b) : b / 2, L = airLat(I, sh, az, rm);
   let dep = 0, cPM = 0, cGas = 0;
   sh.prof.forEach(p => {
-    const vdm = p.vdm > 0 ? p.vdm : 0, vs = open ? p.c.vd : p.c.vdF, ratio = vdm > 0 ? vs / ((1 - sh.ls.fF) * p.c.vd + sh.ls.fF * p.c.vdF) : 0;
-    dep += p.w * (p.dry[j] * ratio + p.wet[j]) * rho / (rm * (b - a));
-    const conc = p.w * p.M[j] * p.G[j] * rho / (u * rm);       // per (kg/s) released, kg/m³
-    if(p.c.k === "fine" || p.c.k === "coarse") cPM += conc; else if(p.c.k !== "large") cGas += conc;
+    const vmix = (1 - sh.ls.fF) * p.c.vd + sh.ls.fF * p.c.vdF, ratio = p.vdm > 0 && vmix > 0 ? (open ? p.c.vd : p.c.vdF) / vmix : 0;
+    let c = 0;
+    p.S.forEach((s, i) => { if(!(L[i] > 0)) return; dep += s.f * p.w * (s.dry[j] * ratio + s.wet[j]) * L[i] / (b - a); c += s.f * p.w * s.M[j] * s.G[j] * L[i] / s.u; });
+    if(p.c.k === "fine" || p.c.k === "coarse") cPM += c; else if(p.c.k !== "large") cGas += c;     // per (kg/s) released, kg/m³
   });
   const perKgYr = 1 / YEAR_S;
   return {dep, cPM:cPM * perKgYr * 1e12, cGas:cGas * perKgYr * 1e12};     // dep: fraction per m² per yr; air in ng/m³ per kg/yr
 }
+function airPoint(I, sh, x, open, az){
+  let j = 1; while(j < AIR_R.length - 1 && AIR_R[j] < x) j++;
+  return airPointJ(I, sh, j, open, az == null ? (sh.pk ? sh.pk.dep.az : airDirs(I, sh)[0]) : az);
+}
 // most exposed point beyond 100 m (outside the plant site): highest deposition on open land and highest air concentration
 function airPeak(I, sh){
-  let best = {x:0, dep:0}, bestC = {x:0, cPM:0, cGas:0};
-  for(let j = 1; j < AIR_R.length; j++){
+  const dirs = airDirs(I, sh);
+  let best = {x:0, dep:0, az:dirs[0]}, bestC = {x:0, cPM:0, cGas:0, az:dirs[0]};
+  for(const az of dirs) for(let j = 1; j < AIR_R.length; j++){
     const x = Math.sqrt(Math.max(AIR_R[j - 1], 1) * AIR_R[j]); if(x < 100) continue;     // outside the plant site
-    const p = airPoint(I, sh, x, true);
-    if(p.dep > best.dep) best = {x, dep:p.dep};
-    if(p.cPM + p.cGas > bestC.cPM + bestC.cGas) bestC = {x, cPM:p.cPM, cGas:p.cGas};
+    const p = airPointJ(I, sh, j, true, az);
+    if(p.dep > best.dep) best = {x, dep:p.dep, az};
+    if(p.cPM + p.cGas > bestC.cPM + bestC.cGas) bestC = {x, cPM:p.cPM, cGas:p.cGas, az};
   }
   return {dep:best, air:bestC};
+}
+// shares and most exposed point, remembered for the same air inputs (remedial targets and stack heights rerun them often)
+const AIR_KEYS = ["medium", "form", "stackH", "windU", "windFrom", "windShare", "pGas0", "pRgm", "pFine", "pCoarse", "pLarge", "forestShare", "sealedShare", "land",
+  "precip", "footprint", "elev", "snowDays", "snowReem", "snowRun", "stabMode", "metClim", "terrain", "valleyAz", "valleyW", "valleyH", "valleyUp", "exitV", "stackD", "gasT", "heatQ"];
+const AIR_MEMO = new Map();
+function airCalc(I, m, uf){
+  const key = m + "|" + uf + "|" + JSON.stringify(AIR_KEYS.map(k => I[k]));
+  let r = AIR_MEMO.get(key);
+  if(!r){ const sh = airShares(I, m, uf); const pk = airPeak(I, sh); sh.pk = pk; r = {sh, pk}; if(AIR_MEMO.size > 400) AIR_MEMO.clear(); AIR_MEMO.set(key, r); }
+  return r;
+}
+// direction label of the most exposed point, or "" when the wind is the same in all directions
+function airDirTxt(I, sh, az){
+  const vl = sh.prof.vl;
+  if(vl) return ` ${angDiff(az, vl.az) < 1 ? "up" : "down"} the valley (${compass(az)} of the source)`;
+  if(sh.prof.sits.some(s => s.dir) || (I.windFrom !== "" && I.windFrom != null)) return ` ${compass(az)} of the source`;
+  return "";
 }
 /* NABEL background (BAFU/Empa, annual means 2024): Pb in PM10 (ng/m³) and in dust deposition (µg/m²/d); Hg⁰ (ng/m³, Osterwalder et al. 2024) */
 const NABEL = [
@@ -2925,7 +3090,7 @@ function compute(){
         how:"VVEA Annex 3 no. 1 and 2, Annex 5 no. 2 and 5 (limits as shown in the course Environmental Geotechnics, VVEA 2016; check the current text)"});
     }
     if(air){
-      const sh = o.air, lv = LIM.lrvDep[m], bgA = bgAirOf(I, m), dirTxt = I.windFrom !== "" ? ` ${compass((Number(I.windFrom) + 180) % 360)} of the source` : "";
+      const sh = o.air, lv = LIM.lrvDep[m], bgA = bgAirOf(I, m), dirTxt = airDirTxt(I, sh, o.depAz), dirTxtA = airDirTxt(I, sh, o.airAz);
       const pct = x => fmtPct(x), within = `${pct(sh.loc * o.airScale)} of the release lands within the footprint (${pct(sh.dryLoc / Math.max(1e-12, sh.loc))} of it dry, ${pct(sh.wetLoc / Math.max(1e-12, sh.loc))} with rain)`;
       if(isPulse(I)){
         add({id:"dep", comp:["air"], label:"Deposited at the most exposed point", v:o.depMax, unit:"mg/m²", mc:st(x => x.depMax), status:"info", tag:"Info", ref:`${fmt(o.depX)} m${dirTxt}; footprint average ${fmt(o.Speak)} mg/m²`, how:`Single event; the LRV limit applies to annual means. ${within}`});
@@ -2937,14 +3102,19 @@ function compute(){
           bench: m === "Pb" ? "NABEL 2024: 1.2 µg/(m²·d) at rural Payerne to 8.9 at Lausanne city centre; 92 next to the Gerlafingen steel works in 2010" : ""});
         const al = AIR_LIM[m], cAdd = (o.airPM + o.airGasC) * I.amount, bgc = bgA.air ? bgA.air.v : 0, ctot = cAdd + bgc;
         const lrv = m === "Pb" || m === "Cd";
-        add({id:"airC", comp:["air", "people"], label:m === "Hg" ? "Mercury in air at the most exposed point" : `${m} in fine dust at the most exposed point`, v:ctot, unit:"ng/m³", mc:st(x => (x.airPM + x.airGasC) * I.amount + bgc, al ? al.v : null),
+        add({id:"airC", comp:["air", "people"], label:m === "Hg" ? "Mercury in air at the most exposed point" : `${m} in fine dust at the most exposed point`, v:ctot, unit:"ng/m³", mc:st(x => x.airAdd + bgc, al ? al.v : null),
           status: !al ? "info" : ctot > al.v ? "crit" : "ok", tag: !al ? "No air limit" : ctot > al.v ? (lrv ? "Exceeds LRV" : "Above guideline") : (lrv ? "Below LRV" : "Below guideline"),
-          ref:`Added ${fmt(cAdd)} at ${fmt(o.airX)} m${dirTxt}${bgA.air ? ` + background ${fmt(bgc)} (${bgA.air.src})` : " (no Swiss background value)"}. ${al ? al.txt : `Neither Switzerland nor the EU sets an air limit for ${METALS[m].name.toLowerCase()}`}`,
-          how:`Annual mean at ground level, ${m === "Hg" ? "gas and particles" : "PM10 particles"}; stack ${fmt(I.stackH)} m, wind ${fmt(I.windU)} m/s`});
+          ref:`Added ${fmt(cAdd)} at ${fmt(o.airX)} m${dirTxtA}${bgA.air ? ` + background ${fmt(bgc)} (${bgA.air.src})` : " (no Swiss background value)"}. ${al ? al.txt : `Neither Switzerland nor the EU sets an air limit for ${METALS[m].name.toLowerCase()}`}`,
+          how:`Annual mean at ground level, ${m === "Hg" ? "gas and particles" : "PM10 particles"}; ${airMetTxt(I, sh)}`});
         const big = sh.cls.filter(c => c.w > 0).map(c => `${c.label.toLowerCase()} ${pct(c.w)}: ${pct(c.loc / c.w)} lands in the footprint`).join("; ");
         add({id:"airSplit", comp:["air"], label:"Where the emission goes", v:sh.loc * o.airScale * 100, unit:"% in the footprint", status:"info", tag:"Info",
           ref:`${pct(Math.max(0, sh.reg + sh.loc * (1 - o.airScale)))} lands within 50 km, ${pct(sh.far)} travels further${m === "Hg" && sh.gasFar > 0.01 ? " (mostly Hg⁰, which stays in air for about 6 months)" : ""}`, how:big});
       }
+    }
+    if(air){
+      const P = o.air.prof, dS = P.sits.find(x => x.k === "D") || P.sits[0];
+      add({id:"airMet", comp:["air"], label:"Weather and plume rise used", v:P.H + dS.fin, unit:"m effective height (class D)", status:"info", tag:"Info", ref:airMetTxt(I, o.air),
+        how:P.sits.map(x => `${x.k}: ${fmtPct(x.f)} of hours, ${fmt(x.uH)} m/s at stack height${P.si ? `, rise ${fmt(x.fin)} m` : ""}`).join("; ") + `. Mixing height ${fmt(P.lid)} m. After the course Air Pollution Modeling and Chemistry (ETH/Empa), chapter 4: Pasquill classes with Briggs plume widths, plume rise after VDI 3782 Part 3 and Briggs`});
     }
     if(road){
       const rs = o.road;
@@ -3511,7 +3681,7 @@ function sanitize(src){
   if(FLOODS[src.flood]) out.flood = src.flood;
   if(src.mapLim === "tbdv" || src.mapLim === "altl") out.mapLim = src.mapLim;
   if(src.slopeSrc === "terrain") out.slopeSrc = "terrain";
-  out.meas = measSanitize(src.meas); out.prio = prioSanitize(src.prio); out.rmx = rmSanitize(src.rmx);
+  out.meas = measSanitize(src.meas); out.prio = prioSanitize(src.prio); out.rmx = rmSanitize(src.rmx); out.metClim = metClimSanitize(src.metClim);
   Object.entries(TL_KEYS).forEach(([k, r]) => { const v = Number(src[k]); if(src[k] !== "" && src[k] != null && isFinite(v) && v >= r[0] && v <= r[1]) out[k] = v; });
   if(TL_FUT[src.tlFut]) out.tlFut = src.tlFut;
   out.wx = wxSanitize(src.wx, "P"); out.wxQ = wxSanitize(src.wxQ, "Q");
@@ -4132,11 +4302,14 @@ function renderSpread(){
 /* deposition field around a stack: topsoil above the soil standard, by year, shaped by the wind */
 const DEP_NA = 36;
 function depRing(sh, j, forest){
-  const a = AIR_R[j - 1], b = AIR_R[j], rm = a > 0 ? Math.sqrt(a * b) : b / 2;
-  let d = 0;
-  sh.prof.forEach(p => { const vmix = (1 - sh.ls.fF) * p.c.vd + sh.ls.fF * p.c.vdF, ratio = vmix > 0 ? (forest ? p.c.vdF : p.c.vd) / vmix : 0; d += p.w * (p.dry[j] * ratio + p.wet[j]) / (rm * (b - a)); });
-  return d;     // fraction of the release per m² (per year if continuous) per radian of wind-direction density
+  const a = AIR_R[j - 1], b = AIR_R[j], rm = a > 0 ? Math.sqrt(a * b) : b / 2, d = sh.prof.sits.map(() => 0);
+  sh.prof.forEach(p => { const vmix = (1 - sh.ls.fF) * p.c.vd + sh.ls.fF * p.c.vdF, ratio = vmix > 0 ? (forest ? p.c.vdF : p.c.vd) / vmix : 0;
+    p.S.forEach((st, i) => { d[i] += st.f * p.w * (st.dry[j] * ratio + st.wet[j]) / (rm * (b - a)); }); });
+  return d;     // per situation: fraction of the release per m² (per year if continuous) per radian of wind-direction density
 }
+// weights that turn depRing into deposition per m²: open land, sector az; valley, strip dir (0 up, 1 down) at ring j
+const depW = (I, sh, az) => sh.prof.sits.map(st => st.dir ? secDens(st.dir, az) : windDens(I, az));
+const depWV = (sh, dir, j) => { const vl = sh.prof.vl, a = AIR_R[j - 1], b = AIR_R[j], rm = a > 0 ? Math.sqrt(a * b) : b / 2; return sh.prof.sits.map(st => (dir ? 1 - st.up : st.up) * rm / valleyW(vl, rm)); };
 function depSetup(){
   const I = INP, m = S.metal, R = RES;
   if(!R || I.medium !== "air") return null;
@@ -4146,34 +4319,36 @@ function depSetup(){
   const lim = g || tr || rv || null, limName = g ? "VBBo guide value" : tr ? "VBBo trigger value" : rv ? "AltlV remediation value" : "", forest = I.land === "forest";
   const o = core(I, m, ONES), runs = R.MC.slice(0, 100);
   const re = snowReemOf(I, m), snowF = o => { const sn = o.air.sn; return sn.perennial ? 0 : 1 - sn.f * (re + (1 - re) * num(I.snowRun) / 100); };
-  const prep = x => ({x, d:AIR_R.map((_, j) => j ? depRing(x.air, j, forest) * x.airScale * snowF(x) : 0), bg:I.bg[m] * (x.u ? x.u.bg : 1)});
+  const prep = x => ({x, d:AIR_R.map((_, j) => j ? depRing(x.air, j, forest).map(v => v * x.airScale * snowF(x)) : null), bg:I.bg[m] * (x.u ? x.u.bg : 1)});
   const C = prep(o), Rr = runs.map(prep), Ms = I.depthMix / 100 * I.rhob * 1000;
-  const conc = (P, j, rho, t) => {
-    const k = P.x.k, J = I.amount * 1e6 * P.d[j] * rho, D = I.duration;
+  const conc = (P, j, wt, t) => {
+    let dj = 0; const dd = P.d[j]; for(let i = 0; i < wt.length; i++) dj += wt[i] * dd[i];
+    const k = P.x.k, J = I.amount * 1e6 * dj, D = I.duration;
     const Sm = isPulse(I) ? J * Math.exp(-k * t) : (k > 0 ? J / k * (1 - Math.exp(-k * Math.min(t, D))) * Math.exp(-k * Math.max(0, t - D)) : J * Math.min(t, D));
     return P.bg + Sm / Ms;
   };
-  SP.dep = {key:R, lim, limName, C, Rr, conc, frames:{}};
+  SP.dep = {key:R, lim, limName, C, Rr, conc, frames:{}, sh:o.air, vl:o.air.prof.vl};
   return SP.dep;
 }
 function depFrame(t){
   const D = depSetup(); if(!D) return null;
   if(!D.lim) return {t, cells:[], rB:0, rP:0, lim:null};
   if(D.frames[t]) return D.frames[t];
-  const I = INP, az = k => (k + 0.5) * 360 / DEP_NA, rhos = Array.from({length:DEP_NA}, (_, k) => windDens(I, az(k)));
+  const I = INP, vl = D.vl, NA = vl ? 2 : DEP_NA, az = k => vl ? (k ? (vl.az + 180) % 360 : vl.az) : (k + 0.5) * 360 / DEP_NA;
+  const wts = vl ? null : Array.from({length:DEP_NA}, (_, k) => depW(I, D.sh, az(k)));
   const j0 = AIR_R.findIndex(r => r >= 20), cells = [];
   let rB = 0, rP = 0, dirB = null, best = 0;
   for(let j = Math.max(1, j0); j < AIR_R.length; j++){
     let any = false;
-    for(let k = 0; k < DEP_NA; k++){
-      const cb = D.conc(D.C, j, rhos[k], t), b = cb > D.lim;
-      let e = 0; for(const P of D.Rr) if(D.conc(P, j, rhos[k], t) > D.lim) e++;
+    for(let k = 0; k < NA; k++){
+      const wt = vl ? depWV(D.sh, k, j) : wts[k], cb = D.conc(D.C, j, wt, t), b = cb > D.lim;
+      let e = 0; for(const P of D.Rr) if(D.conc(P, j, wt, t) > D.lim) e++;
       const pe = e / D.Rr.length;
       if(b || pe >= 0.1){ cells.push({j, k, b}); any = true; if(b){ rB = Math.max(rB, AIR_R[j]); if(cb > best){ best = cb; dirB = az(k); } } else rP = Math.max(rP, AIR_R[j]); }
     }
     if(!any && AIR_R[j] > 3 * Math.max(rB, rP, 200)) break;
   }
-  const f = {t, cells, rB, rP: Math.max(rP, rB), dirB, lim:D.lim, limName:D.limName};
+  const f = {t, cells, rB, rP: Math.max(rP, rB), dirB, lim:D.lim, limName:D.limName, vl};
   D.frames[t] = f; return f;
 }
 function drawSpread(){
@@ -4209,7 +4384,11 @@ function drawSpread(){
       const df = depFrame(t);
       if(df && df.cells.length){
         const q = (r, a) => toLL(s.E + r * Math.sin(a * Math.PI / 180), s.N + r * Math.cos(a * Math.PI / 180)), da = 360 / DEP_NA;
-        const quads = sel => df.cells.filter(sel).map(cl => { const r0 = AIR_R[cl.j - 1], r1 = AIR_R[cl.j], a0 = cl.k * da, a1 = a0 + da; return [[q(r0, a0), q(r1, a0), q(r1, a1), q(r0, a1)]]; });
+        const strip = (r0, r1, az) => { const vl = df.vl, a = az * Math.PI / 180, eE = Math.sin(a), eN = Math.cos(a), w = valleyW(vl, Math.sqrt(Math.max(r0, 1) * r1)) / 2;
+          const pt = (r, l) => toLL(s.E + r * eE + l * eN, s.N + r * eN - l * eE); return [[pt(r0, -w), pt(r1, -w), pt(r1, w), pt(r0, w)]]; };
+        const quads = sel => df.cells.filter(sel).map(cl => { const r0 = AIR_R[cl.j - 1], r1 = AIR_R[cl.j];
+          if(df.vl) return strip(r0, r1, cl.k ? (df.vl.az + 180) % 360 : df.vl.az);
+          const a0 = cl.k * da, a1 = a0 + da; return [[q(r0, a0), q(r1, a0), q(r1, a1), q(r0, a1)]]; });
         const qp = quads(cl => !cl.b), qb = quads(cl => cl.b);
         if(qp.length) LF.polygon(qp, {renderer:SP.canvas, stroke:false, fillColor:warn, fillOpacity:0.42, interactive:false}).addTo(SP.draw);
         if(qb.length) LF.polygon(qb, {renderer:SP.canvas, stroke:false, fillColor:crit, fillOpacity:0.6, interactive:false}).addTo(SP.draw);
@@ -4250,7 +4429,11 @@ function drawSpread(){
     draw(style); };
   const alen = Math.max(120, Math.min(1500, c && c.ok && c.fitL ? c.fitL * 0.45 : 300)), dirC = cssVar("--dir");
   if(dir && dir.src === "user") arrow(dir.az, alen, {color:dirC, opacity:1, weight:4}, true);
-  if(I.medium === "air" && I.windFrom !== "") arrow((Number(I.windFrom) + 180) % 360, Math.max(alen * 0.9, 1.3 * Math.sqrt(num(I.footprint) * 1e6 / Math.PI)), {color:cssVar("--water-deep"), opacity:0.9, dashArray:"2 6"});
+  if(I.medium === "air"){
+    const wl = Math.max(alen * 0.9, 1.3 * Math.sqrt(num(I.footprint) * 1e6 / Math.PI)), wst = {color:cssVar("--water-deep"), opacity:0.9, dashArray:"2 6"}, vl = valleyOf(I), mz = airMainDir(I);
+    if(vl){ arrow(vl.az, wl, wst); arrow((vl.az + 180) % 360, wl * 0.7, wst); }
+    else if(mz != null) arrow(mz, wl, wst);
+  }
   if(T && $("#spTerrDir").checked) arrow(T.planeAz, alen * 0.8, {color:dirC, opacity:0.85, dashArray:"6 7"}, true);
   const df0 = I.medium === "air" ? depFrame(FRAMES[FRAMES.length - 1]) : null;
   const fk = `${Math.round(s.E)},${Math.round(s.N)},${dir ? Math.round(dir.az) : "-"},${c && c.ok ? Number((c.fitL || 0).toPrecision(1)) : 0},${I.medium},${df0 ? Number(df0.rP.toPrecision(1)) : 0}`;
@@ -4262,12 +4445,12 @@ function renderSpreadAct(c, f, t, soilTxt){
   const I = INP, m = S.metal, T = SP.terrain, L = [], lim = spreadLimit(m), ser = RES.ser.find(p => p.t === t);
   const yr = `${t} year${t > 1 ? "s" : ""}`;
   if(soilTxt && soilTxt.dep){
-    const df = soilTxt.dep, towards = I.windFrom !== "" ? `, furthest towards the ${compass((Number(I.windFrom) + 180) % 360)}` : "";
+    const df = soilTxt.dep, towards = df.vl ? (df.dirB != null ? `, along the valley, furthest ${angDiff(df.dirB, df.vl.az) < 1 ? "up" : "down"} the valley (${compass(df.dirB)})` : ", along the valley") : airMainDir(I) != null ? `, furthest towards the ${compass(airMainDir(I))}` : "";
     if(!df.lim) L.push(`<b>Deposition:</b> no Swiss soil value for ${METALS[m].name.toLowerCase()} on this land use, so the map shows no soil zone.`);
     else if(df.rB > 0) L.push(`<b>Topsoil above the ${df.limName} (${fmt(df.lim)} mg/kg)</b> up to ${fmt(Math.round(df.rB))} m from the stack by year ${t}${towards}. <b>Sample these soils first, then decide on removal, cover or use restrictions.</b>`);
     else L.push(`<b>Deposition:</b> no topsoil above the ${df.limName} (${fmt(df.lim)} mg/kg) at the best estimate by year ${t}.`);
     if(df.rP > df.rB * 1.2 + 10) L.push(`<b>Possibly above</b> (at least 10% of runs): up to ${fmt(Math.round(df.rP))} m. Measure bulk deposition there (Bergerhoff samplers) to narrow it down.`);
-    if(I.windFrom === "") L.push("Set the prevailing wind (Air & surface tab) to see which side of the stack gets most.");
+    if(I.windFrom === "" && !df.vl && airMainDir(I) == null) L.push("Set the prevailing wind (Air & surface tab), or import a station year, to see which side of the stack gets most.");
   }
   if(soilTxt && soilTxt.conc != null){
     const st = soilTxt.ss, area = soilTxt.A >= 1e6 ? `${fmt(soilTxt.A / 1e6)} km²` : `${fmt(soilTxt.A)} m²`;
@@ -4763,7 +4946,9 @@ const IMP = {name:"", res:null, msg:""};
 const IMP_KIND = {
   q:{label:"Discharge", unit:"m³/s"}, ql:{label:"Discharge", unit:"l/s"}, wl:{label:"Water level (river or lake)", unit:"m a.s.l."},
   gwl:{label:"Groundwater level", unit:"m a.s.l."}, gwd:{label:"Depth to groundwater", unit:"m"}, wt:{label:"Water temperature", unit:"°C"},
-  pr:{label:"Precipitation", unit:"mm"}, at:{label:"Air temperature", unit:"°C"}, conc:{label:"Concentration (choose metal)", unit:""}, skip:{label:"Ignore", unit:""}
+  pr:{label:"Precipitation", unit:"mm"}, at:{label:"Air temperature", unit:"°C"},
+  ws:{label:"Wind speed", unit:"m/s"}, wd:{label:"Wind direction (from)", unit:"°"}, stab:{label:"Stability class (A–F or 1–6)", unit:""}, gr:{label:"Global radiation", unit:"W/m²"}, cc:{label:"Cloud cover", unit:"oktas or %"},
+  conc:{label:"Concentration (choose metal)", unit:""}, skip:{label:"Ignore", unit:""}
 };
 const IMP_METALS = [
   ["Cr", /chromat|chrom\w*\s*[(-]?\s*vi\b|\bcr\s*[(-]?\s*(vi|6)\b|cr6|hexaval/i, "VI"],
@@ -4779,6 +4964,12 @@ function impMetal(name){
 function impKindOf(name, unit){
   const s = (String(name) + " " + String(unit || "")).toLowerCase();
   if(/station_abbr/.test(s)) return null;
+  // 0.25.0: hourly weather for a dispersion climatology (MeteoSwiss codes fkl010, dkl010, gre000 and names)
+  if(/^fkl010|^fu3010|windgeschw|wind ?speed|vitesse du vent|velocit. del vento/.test(s)) return "ws";
+  if(/^dkl010|windrichtung|wind ?dir|direction du vent|direzione del vento/.test(s)) return "wd";
+  if(/^gre000|globalstrahlung|global ?radiation|rayonnement global|radiazione globale/.test(s)) return "gr";
+  if(/^nto000|bewölkung|bewoelkung|cloud|nébulosité|nebulosite|nuvolosit/.test(s)) return "cc";
+  if(/ausbreitungsklasse|stabilit|pasquill/.test(s)) return "stab";
   if(/^rre|niederschlag|précipitation|precipitation|precip|regen|pluie|rain/.test(s)) return "pr";
   if(/^tre|lufttemp|air temp|température de l.air|temperatura dell.aria/.test(s)) return "at";
   if(/abfluss|débit|debit|discharge|portata|\bq\b|m3\/s|m³\/s/.test(s)) return /l\/s/.test(s) ? "ql" : "q";
@@ -4909,15 +5100,19 @@ function impParse(text, name){
   // wide format: a date column (or none) and value columns; recognise each column by its name and unit
   const metaKind = impKindOf((meta.parameter || meta["paramètre"] || "") + " " + (meta.einheit || meta.parametereinheit || meta.unit || ""), meta.einheit || meta.parametereinheit || meta.unit);
   colInfo.forEach(c => {
-    if(c.j === iDate || c.j === iTime || c.j === iSite || c.num < 0.6 || /nummer|number|numéro|numero|^nr\.?$|^id$|^code$|stationsnr/i.test(c.name)) return;
+    const stabLike = c.n > 0 && sample.map(r => r[c.j]).filter(x => x != null && x !== "").filter(x => stabCode(x) != null && !/^\d+$/.test(String(x).trim())).length / c.n >= 0.8;
+    if(c.j === iDate || c.j === iTime || c.j === iSite || (c.num < 0.6 && !stabLike && impKindOf(c.name, c.unit) !== "stab") || /nummer|number|numéro|numero|^nr\.?$|^id$|^code$|stationsnr/i.test(c.name)) return;
     const mt = impMetal(c.name), unit = c.unit || impUnitOf(meta.einheit || meta.parametereinheit || meta.unit || "");
-    let kind = mt ? "conc" : impKindOf(c.name, unit) || (/^(wert|value|valeur|valore|messwert)$/i.test(c.name) ? metaKind : null);
+    let kind = mt ? "conc" : impKindOf(c.name, unit) || (stabLike ? "stab" : null) || (/^(wert|value|valeur|valore|messwert)$/i.test(c.name) ? metaKind : null);
     if(!kind && colInfo.filter(x => x.num >= 0.6 && x.j !== iDate).length === 1 && iDate >= 0) kind = metaKind || null;
     res.cols.push({j:c.j, name:c.name, unit, kind:kind || "skip", metal:mt ? mt.m : "", sp:mt ? mt.sp : null, frac:/gelöst|dissous|dissolved|filtr/i.test(c.name) ? "dissolved" : "total", guessed:!!kind});
   });
   // MeteoSwiss open data: known parameter codes
-  // (rre150*0: precipitation total; tre200*0: mean air temperature at 2 m; the other codes are left out)
-  if(lower.includes("reference_timestamp")) res.cols.forEach(c => { const k = c.name.toLowerCase(); if(/^rre150[hdmy]0$/.test(k)){ c.kind = "pr"; c.unit = "mm"; c.guessed = true; } else if(/^tre200[hdmy]0$/.test(k)){ c.kind = "at"; c.unit = "°C"; c.guessed = true; } else { c.kind = "skip"; c.guessed = false; } });
+  // (rre150*0: precipitation total; tre200*0: mean air temperature at 2 m; 0.25.0, hourly or 10-minute: fkl010 wind speed,
+  // dkl010 wind direction, gre000 global radiation; the other codes are left out)
+  if(lower.includes("reference_timestamp")) res.cols.forEach(c => { const k = c.name.toLowerCase(); if(/^rre150[hdmy]0$/.test(k)){ c.kind = "pr"; c.unit = "mm"; c.guessed = true; } else if(/^tre200[hdmy]0$/.test(k)){ c.kind = "at"; c.unit = "°C"; c.guessed = true; }
+    else if(/^fkl010[hz]0$/.test(k)){ c.kind = "ws"; c.unit = "m/s"; c.guessed = true; } else if(/^dkl010[hz]0$/.test(k)){ c.kind = "wd"; c.unit = "°"; c.guessed = true; }
+    else if(/^gre000[hz]0$/.test(k)){ c.kind = "gr"; c.unit = "W/m²"; c.guessed = true; } else { c.kind = "skip"; c.guessed = false; } });
   res.iDate = iDate; res.iTime = iTime; res.iSite = iSite; res.data = data; res.colInfo = colInfo; res.ctx = ctx; res.tOf = tOf;
   impBuild(res);
   return res;
@@ -4928,7 +5123,7 @@ function impBuild(res){
   res.series = []; res.conc = [];
   res.cols.forEach(c => {
     if(c.kind === "skip") return;
-    const pts = res.data.map(r => { const x = impNum(r[c.j], res.decComma); return x ? {t:res.tOf(r), v:x.v, nd:x.nd, site:res.iSite >= 0 ? r[res.iSite] : ""} : null; }).filter(Boolean);
+    const pts = res.data.map(r => { const x = c.kind === "stab" ? (k => k == null ? null : {v:k, nd:false})(stabCode(r[c.j])) : impNum(r[c.j], res.decComma); return x ? {t:res.tOf(r), v:x.v, nd:x.nd, site:res.iSite >= 0 ? r[res.iSite] : ""} : null; }).filter(Boolean);
     if(c.kind === "conc"){ if(c.metal) res.conc.push({metal:c.metal, sp:c.sp, unit:c.unit, param:c.name, frac:c.frac, pts, med:impMedGuess(c.unit, res.ctx)}); }
     else res.series.push({kind:c.kind, unit:c.unit || IMP_KIND[c.kind].unit, name:c.name, pts:pts.filter(p => p.t != null)});
   });
@@ -4944,6 +5139,59 @@ function impBySite(groups){
     sites.forEach(st => out.push(Object.assign({}, g, {pts:g.pts.filter(p => p.site === st), site:st, med:g.med, pos:/ref|referenz|référence|background|hintergrund|upstream|oberstrom|amont/i.test(st) ? "ref" : g.pos})));
   });
   return out;
+}
+/* 0.25.0: a dispersion climatology from an hourly station year: hours per Pasquill class, the harmonic-mean wind of
+   each class (concentration goes with 1/u) and the share of each of 16 downwind directions. The class comes from a
+   stability column, or from wind speed and global radiation (and cloud cover at night) with the course's Pasquill table
+   (slide 13, Blackadar 1997). Assumptions: strong irradiation from 600 W/m², moderate from 300 W/m² (clear-sky radiation
+   at about 60° and 35° sun elevation, the classic limits); below 50 W/m² the hour counts as night (the hour around
+   sunrise and sunset counts as night in Turner's scheme); a calm night (< 2 m/s), left blank in the table, counts as F;
+   without cloud cover a night hour counts half for each cloud column. */
+const PQ_DAY = 50;
+const PQ_TAB = {day:[["A", "AB", "B"], ["AB", "B", "C"], ["B", "BC", "C"], ["C", "CD", "D"], ["C", "D", "D"]], night:[["F", "F"], ["E", "F"], ["D", "E"], ["D", "D"], ["D", "D"]]};
+function stabCode(x){
+  const t = String(x == null ? "" : x).trim().replace(/^"|"$/g, "").toUpperCase();
+  if(/^[A-F]$/.test(t)) return t.charCodeAt(0) - 65;
+  if(/^[1-6]$/.test(t)) return +t - 1;
+  return ({"V":0, "IV":1, "III/2":2, "III2":2, "III/1":3, "III1":3, "II":4, "I":5})[t.replace(/\s/g, "")] ?? null;   // Klug/Manier (VDI 3782 Part 1)
+}
+function pqClass(ws, gr, cc){
+  const r = ws < 2 ? 0 : ws < 3 ? 1 : ws < 5 ? 2 : ws < 6 ? 3 : 4, out = {};
+  const add = (code, w) => { const ks = code.split(""); ks.forEach(k => { out[k] = (out[k] || 0) + w / ks.length; }); };
+  if(gr != null && gr >= PQ_DAY) add(PQ_TAB.day[r][gr >= 600 ? 0 : gr >= 300 ? 1 : 2], 1);
+  else if(cc == null){ add(PQ_TAB.night[r][0], 0.5); add(PQ_TAB.night[r][1], 0.5); }
+  else add(PQ_TAB.night[r][(cc > 8 ? cc / 12.5 : cc) >= 4 ? 0 : 1], 1);
+  return out;
+}
+function metClimFrom(res, name){
+  const ser = k => (res.series || []).find(x => x.kind === k), sWs = ser("ws"), sWd = ser("wd"), sSt = ser("stab"), sGr = ser("gr"), sCc = ser("cc");
+  if(!sWs) return {err:"needs a wind speed column"};
+  if(!sSt && !sGr) return {err:"needs a stability-class column, or global radiation to derive the class from the course's Pasquill table"};
+  const map = s => { const mm = new Map(); if(s) s.pts.forEach(p => { if(p.t != null && isFinite(p.v)) mm.set(p.t, p.v); }); return mm; };
+  const wd = map(sWd), st = map(sSt), gr = map(sGr), cc = map(sCc);
+  const acc = {}; STAB_K.forEach(k => { acc[k] = {w:0, inv:0, dir:new Array(IMP_SECT).fill(0)}; });
+  let n = 0, uSum = 0, t0 = Infinity, t1 = -Infinity;
+  const ts = sWs.pts.filter(p => p.t != null && isFinite(p.v) && p.v >= 0).sort((a, b) => a.t - b.t);
+  if(ts.length < 100) return {err:"needs at least 100 dated wind values"};
+  const dts = []; for(let i = 1; i < Math.min(ts.length, 500); i++) dts.push(ts[i].t - ts[i - 1].t); dts.sort((a, b) => a - b);
+  if(dts[Math.floor(dts.length / 2)] > 1.5 * 3600000) return {err:"needs hourly (or finer) values: daily means hide the stable nights"};
+  ts.forEach(p => {
+    const u = Math.max(CALM_U, p.v), sc = st.get(p.t);
+    let wts = null;
+    if(sSt){ if(sc != null && STAB_K[sc]) wts = {[STAB_K[sc]]:1}; }
+    else { const g = gr.get(p.t); if(g != null) wts = pqClass(p.v, g, cc.has(p.t) ? cc.get(p.t) : null); }
+    if(!wts) return;
+    const d = wd.get(p.t), calm = p.v < CALM_U || d == null || !isFinite(d);
+    Object.entries(wts).forEach(([k, w]) => {
+      const a = acc[k]; a.w += w; a.inv += w / u;
+      if(calm) a.dir.forEach((_, i) => { a.dir[i] += w / IMP_SECT; });
+      else a.dir[((Math.round(((d + 180) % 360) / (360 / IMP_SECT)) % IMP_SECT) + IMP_SECT) % IMP_SECT] += w;
+    });
+    n++; uSum += p.v; t0 = Math.min(t0, p.t); t1 = Math.max(t1, p.t);
+  });
+  if(n < 100) return {err:"too few hours with both wind and stability (or radiation)"};
+  const cls = STAB_K.filter(k => acc[k].w > 0).map(k => ({k, f:acc[k].w / n, u:Number((acc[k].w / acc[k].inv).toPrecision(3)), dir:acc[k].dir.map(v => Number((v / acc[k].w).toPrecision(4)))}));
+  return {src:String(name || "station file").slice(0, 80), n, y0:new Date(t0).getUTCFullYear(), y1:new Date(t1).getUTCFullYear(), how:sSt ? "stab" : "rad", uMean:Number((uSum / n).toPrecision(3)), cls, years:(t1 - t0) / (365.25 * DAY)};
 }
 const DAY = 86400000;
 function impStats(s){
@@ -5027,6 +5275,8 @@ function renderImport(){
         if(st.depthHigh != null){ body += ` · depth to water at the highest level about ${fmt(st.depthHigh)} m`; btns.push(`<button class="btn sm" data-imp-use="wt" data-v="${Math.max(0.5, st.depthHigh).toFixed(1)}" data-s="${i}">Use ${fmt(Math.max(0.5, st.depthHigh))} m as depth to the water table (cautious)</button>`); }
         else body += " · set the site elevation (Site & climate tab, or pick the site on the map) to turn levels into a depth";
       } else if(s.kind === "wt"){ body = `Mean ${fmt(st.mean)} °C, range ${fmt(st.min)}–${fmt(st.max)} °C`; btns.push(`<button class="btn ghost sm" data-imp-use="wcT" data-v="${st.mean.toFixed(1)}" data-s="${i}">Use the mean in the PHREEQC file</button>`); }
+      else if(s.kind === "wd"){ const t = new Array(8).fill(0); s.pts.forEach(p => { if(isFinite(p.v)) t[Math.round((((p.v % 360) + 360) % 360) / 45) % 8]++; }); const k = t.indexOf(Math.max(...t)); body = `Most often from the ${compass(k * 45)} (${fmtPct(t[k] / Math.max(1, s.pts.length))} of the values); used for the weather for dispersion below`; }
+      else if(s.kind === "stab"){ const t = new Array(6).fill(0); s.pts.forEach(p => { if(t[p.v] != null) t[p.v]++; }); body = `${STAB_K.map((k, j) => `${k} ${fmtPct(t[j] / Math.max(1, s.pts.length))}`).join(", ")}; used for the weather for dispersion below`; }
       else body = `Mean ${fmt(st.mean)} ${esc(s.unit)}, range ${fmt(st.min)}–${fmt(st.max)}`;
       return `<div class="imp-card"><b>${esc(k.label)}</b> <span class="mini">(${esc(s.name)})</span><p>${body}</p><p class="mini">${per}</p><div class="imp-btns">${btns.join("")}</div></div>`;
     }).join("");
@@ -5035,8 +5285,16 @@ function renderImport(){
         <div class="imp-btns"><label class="mini">Medium <select data-imp-g="${g.i}" data-f="med">${Object.entries(MEAS_MED).map(([k, l]) => `<option value="${k}"${g.med === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
         <label class="mini">Where <select data-imp-g="${g.i}" data-f="pos">${Object.entries(MEAS_POS).map(([k, l]) => `<option value="${k}"${(g.pos || "src") === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
         <button class="btn sm" data-imp-add="${g.i}">Add to measured values</button>${(g.pos === "ref") ? `<button class="btn ghost sm" data-imp-bg="${g.i}">Use the median as background ${g.metal}</button>` : ""}</div></div>`).join("");
+    let met = "";
+    if(r.series.some(x => x.kind === "ws")){
+      const mc = metClimFrom(r, r.name);
+      met = mc.err ? `<div class="imp-card"><b>Weather for dispersion</b><p class="mini">A station year for the air path ${esc(mc.err)}.</p></div>`
+        : `<div class="imp-card"><b>Weather for dispersion</b> <span class="mini">(${mc.how === "stab" ? "stability classes from the file" : "classes from wind and global radiation, course Pasquill table"})</span>
+          <p>${mc.n.toLocaleString("en")} hours, ${mc.y0}${mc.y1 > mc.y0 ? `–${mc.y1}` : ""}: ${mc.cls.map(c => `${c.k} ${fmtPct(c.f)} (${fmt(c.u)} m/s)`).join(", ")} · mean wind ${fmt(mc.uMean)} m/s</p>${mc.years < 0.9 ? `<p class="fx-warn">Less than a year: seasons are missing, so the shares may not hold for an annual mean.</p>` : ""}
+          <div class="imp-btns"><button class="btn sm" data-imp-met="1">Use as weather for dispersion (stability classes and wind directions)</button></div></div>`;
+    }
     parsed = `<div class="imp-res"><p><b>${esc(r.name)}</b>: ${r.nRows.toLocaleString("en")} rows, columns separated by ${r.delim === "tab" ? "tabs" : `“${esc(r.delim)}”`}${r.decComma ? ", decimal comma" : ""}.${metaTxt ? ` <span class="mini">${metaTxt}</span>` : ""}</p>
-      ${colTbl}${ser}${cg}${!ser && !cg ? `<p class="fx-warn">No time series or metal concentrations recognised. Set what each column is above.</p>` : ""}</div>`;
+      ${colTbl}${ser}${met}${cg}${!ser && !cg ? `<p class="fx-warn">No time series or metal concentrations recognised. Set what each column is above.</p>` : ""}</div>`;
   }
   box.innerHTML = `<p class="tabnote">Read data files into CHemTrace: FOEN (BAFU) hydrological stations (discharge, water and groundwater levels, water temperature), FOEN and cantonal water-quality data (NAQUA, NADUF, NAWA) or your own laboratory results, NABEL air data and MeteoSwiss station data. Save the table as CSV or text (Excel: File → Save as → CSV), or copy it from the spreadsheet and paste it below. The file is read in your browser and is not uploaded.</p>
     <div class="imp-in"><label class="btn ghost" for="impFile">Choose a file…</label><input type="file" id="impFile" accept=".csv,.txt,.tsv,.dat,.prn,text/csv,text/plain" hidden>
@@ -5044,12 +5302,14 @@ function renderImport(){
       <span class="mini" role="status" id="impMsg">${esc(IMP.msg)}</span></div>
     ${parsed}
     <h4 class="imp-h">Measured values used by the priority rating and the measurement plan</h4>${measTbl}
+    <h4 class="imp-h">Weather used for the air path</h4>${INP.metClim && INP.metClim.cls ? `<ul class="plain"><li>${esc(INP.metClim.src)}: ${fmt(INP.metClim.n)} hours, ${INP.metClim.cls.map(c => `${c.k} ${fmtPct(c.f)}`).join(", ")}${INP.stabMode === "imp" ? " (in use)" : " (not in use: choose it under Weather for dispersion on the Air & surface tab)"} <button class="btn ghost sm" data-imp-met-del="1">Remove</button></li></ul>` : `<p class="mini">None yet: the air path uses the stability classes of one year at Zürich-Affoltern from the course. Read an hourly MeteoSwiss station file with wind speed, wind direction and global radiation (or a stability class) and use the button above.</p>`}
     <h4 class="imp-h">Weather and discharge used by Over time</h4>${(INP.wx || INP.wxQ) ? `<ul class="plain">${INP.wx ? `<li>Weather: ${esc(INP.wx.src)}, ${INP.wx.P.length} months from ${INP.wx.y0}${INP.wx.T ? ", with temperature" : ""} <button class="btn ghost sm" data-imp-wx-del="P">Remove</button></li>` : ""}${INP.wxQ ? `<li>Discharge: ${esc(INP.wxQ.src)}, ${INP.wxQ.Q.length} months from ${INP.wxQ.y0} <button class="btn ghost sm" data-imp-wx-del="Q">Remove</button></li>` : ""}</ul>` : `<p class="mini">None yet: Over time uses the average climate from your inputs. Read a MeteoSwiss station file (precipitation, ideally with temperature) or a discharge series and use the buttons above.</p>`}
     <details class="imp-where"><summary>Where to get the data</summary><ul class="plain">
       <li><b>River and lake discharge, water levels, water temperature (FOEN):</b> <a href="https://www.hydrodaten.admin.ch/" target="_blank" rel="noopener">hydrodaten.admin.ch</a> for recent data; longer series from the FOEN hydrological data service (<a href="https://www.bafu.admin.ch/de/messwerte-zum-thema-wasser-beziehen" target="_blank" rel="noopener">how to order</a>).</li>
       <li><b>Groundwater quality and levels (NAQUA):</b> values for single stations on request from FOEN (same page).</li>
       <li><b>River chemistry (NADUF, NAWA):</b> <a href="https://opendata.eawag.ch/" target="_blank" rel="noopener">Eawag open data</a>.</li>
       <li><b>Air (NABEL):</b> the <a href="https://www.bafu.admin.ch/en/data-query-nabel" target="_blank" rel="noopener">NABEL data query</a>.</li>
+      <li><b>Wind and radiation for the air path (MeteoSwiss):</b> an hourly station file from <a href="https://opendatadocs.meteoswiss.ch" target="_blank" rel="noopener">MeteoSwiss open data</a> (for example …_h_historical…csv) with wind speed (fkl010h0), wind direction (dkl010h0) and global radiation (gre000h0); stability classes for teaching and research from IDAWEB. One full year is enough.</li>
       <li><b>Precipitation and temperature (MeteoSwiss):</b> station files from <a href="https://opendatadocs.meteoswiss.ch" target="_blank" rel="noopener">MeteoSwiss open data</a>, for example ogd-smn_ber_m.csv (monthly) or …_d_historical.csv (daily).</li>
       <li><b>Your own samples:</b> one row per sample with columns such as Date, Site, Parameter, Value, Unit, or one column per metal (for example “Pb [µg/L]”).</li></ul>
       <p class="mini">FOEN files come in several layouts. If a column is not recognised, set what it is in the table that appears after reading.</p></details>`;
@@ -5102,6 +5362,13 @@ document.addEventListener("click", e => {
     IMP.msg = `Monthly discharge set: ${Q.v.length} months from ${Q.y0}. See Over time under the results.`;
     refreshAll(); saveAdv(); renderImport(); return;
   }
+  if(b.dataset.impMet && IMP.res){
+    const mc = metClimFrom(IMP.res, IMP.name); if(mc.err){ IMP.msg = "Not used: " + mc.err + "."; renderImport(); return; }
+    INP.metClim = metClimSanitize(mc); INP.stabMode = "imp"; INP.windU = Number(Math.max(0.3, mc.uMean).toFixed(1));
+    IMP.msg = `Weather for dispersion set from ${mc.n.toLocaleString("en")} hours (${mc.y0}${mc.y1 > mc.y0 ? `–${mc.y1}` : ""}); mean wind ${fmt(mc.uMean)} m/s. See the Air & surface tab.`;
+    renderForm(); refreshAll(); saveAdv(); renderImport(); return;
+  }
+  if(b.dataset.impMetDel){ INP.metClim = null; if(INP.stabMode === "imp") INP.stabMode = "clim"; renderForm(); refreshAll(); saveAdv(); renderImport(); return; }
   if(b.dataset.impWxDel){ if(b.dataset.impWxDel === "P") INP.wx = null; else INP.wxQ = null; refreshAll(); saveAdv(); renderImport(); return; }
   if(b.dataset.impAdd != null && IMP.res){
     const g = impConcGroups(IMP.res)[+b.dataset.impAdd], med = g.med || "gw", pos = g.pos || "src", out = [];
@@ -5584,7 +5851,11 @@ function cmpCsvText(){
 const REM_REC = [
   {row:["pore"], rec:"Seepage water leaving the topsoil", lim:m => LIM.altl1[m] ? {v:LIM.altl1[m], name:"AltlV concentration value"} : null},
   {row:["gwPot", "gwC"], rec:I => I.drink === "yes" ? "Drinking water from groundwater" : "Groundwater resource", lim:(m, I) => I.drink === "yes" ? {v:LIM.tbdv[m], name:"drinking-water limit (TBDV)"} : (LIM.altl1[m] ? {v:LIM.altl1[m], name:"AltlV concentration value"} : null)},
-  {row:["rivE", "rivD"], rec:"Stream life", lim:m => LIM.gschv[m] ? {v:LIM.gschv[m], name:"GSchV value (dissolved)"} : null}
+  {row:["rivE", "rivD"], rec:"Stream life", lim:m => LIM.gschv[m] ? {v:LIM.gschv[m], name:"GSchV value (dissolved)"} : null},
+  // 0.25.0: releases to air (the deposition and air values apply to annual means of a continuing release)
+  {row:["dep"], air:"cont", rec:"Soil and crops around the stack (dust deposition)", lim:m => LIM.lrvDep[m] ? {v:LIM.lrvDep[m], name:"LRV deposition limit, annual mean"} : null},
+  {row:["airC"], air:"cont", rec:"People breathing nearby", lim:m => AIR_LIM[m] ? {v:AIR_LIM[m].v, name:AIR_LIM[m].txt.split(":")[0]} : null},
+  {row:["soilC"], air:"any", rec:"Topsoil in the deposition footprint (average)", lim:(m, I) => { const v = soilLimFor(m, I.land); return v ? {v, name:"Swiss soil value for this land use (VBBo, AltlV)"} : null; }}
 ];
 const remOK = I => soilLike(I) || I.medium === "gw" || I.medium === "river";
 // largest release at which f(core output) equals L, for one set of uncertain inputs u
@@ -5606,6 +5877,7 @@ function remTargets(R){
   const I = INP, m = S.metal; if(!remOK(I)) return null;
   const runs = R.MC.filter((x, i) => i % 2 === 0), out = [];
   REM_REC.forEach(d => {
+    if(d.air && (I.medium !== "air" || (d.air === "cont" && isPulse(I)))) return;
     const row = d.row.map(id => R.rows.find(r => r.id === id)).find(Boolean), lim = d.lim(m, I);
     if(!row || !row.mc || !row.mc.f || !lim || !(lim.v > 0)) return;
     const best = remAllow(I, m, ONES, row.mc.f, lim.v);
@@ -5620,7 +5892,35 @@ function remTargets(R){
   });
   return out;
 }
-function remReset(){ const b = $("#remBody"); if(b) b.innerHTML = remOK(INP) ? "" : `<p class="sp-note">Remedial targets are calculated for releases to soil, groundwater and rivers.</p>`; const btn = $("#remBtn"); if(btn) btn.disabled = !remOK(INP); }
+/* 0.25.0: the lowest stack height (1–300 m) at which a value at the most exposed point meets its limit for this emission,
+   with the same weather, plume rise and terrain; best estimate and met in 90% of 40 uncertainty runs. As in the course
+   (exercise 3), the height needed grows with the emission and falls with wind speed and with the room left under the limit. */
+function airAddedAt(I, m, u){
+  const ac = airCalc(I, m, u.fdep), own = I.fdep !== "" && I.fdep != null, sc = own && ac.sh.loc > 0 ? Math.min(1, num(I.fdep) / 100 * u.fdep) / ac.sh.loc : 1;
+  return {dep:num(I.amount) * 1e9 / 365 * ac.pk.dep.dep * sc, airC:(ac.pk.air.cPM + ac.pk.air.cGas) * num(I.amount)};
+}
+const AIR_HMAX = 300, AIR_HMIN = 10;      // below about 10 m buildings disturb the plume (downwash, not modelled)
+function airMinH(I, m, u, key, L){
+  if(!(L > 0)) return {kind:"bg"};
+  const f = H => airAddedAt(Object.assign({}, I, {stackH:H}), m, u)[key];
+  if(f(AIR_HMIN) <= L) return {kind:"any", H:AIR_HMIN};
+  if(f(AIR_HMAX) > L) return {kind:"none"};
+  let lo = AIR_HMIN, hi = AIR_HMAX;
+  for(let i = 0; i < 16; i++){ const mid = Math.sqrt(lo * hi); if(f(mid) > L) lo = mid; else hi = mid; }
+  return {kind:"ok", H:hi};
+}
+function airHeights(R){
+  const I = INP, m = S.metal; if(I.medium !== "air" || isPulse(I)) return null;
+  const bgA = bgAirOf(I, m), runs = R.MC.filter((x, i) => i % 10 === 0), out = [];
+  [["dep", LIM.lrvDep[m], "LRV deposition limit", "µg/(m²·d)", bgA.dep ? bgA.dep.v : 0], ["airC", AIR_LIM[m] ? AIR_LIM[m].v : null, AIR_LIM[m] ? AIR_LIM[m].txt.split(":")[0] : "", "ng/m³", bgA.air ? bgA.air.v : 0]].forEach(([key, lim, name, unit, bg]) => {
+    if(!(lim > 0)) return;
+    const best = airMinH(I, m, ONES, key, lim - bg);
+    const hs = runs.map(x => { const r = airMinH(I, m, x.u, key, lim - bg); return r.kind === "ok" || r.kind === "any" ? r.H : r.kind === "bg" ? NaN : Infinity; }).filter(h => !isNaN(h)).sort((a, b) => a - b);
+    out.push({key, lim, name, unit, bg, best, h90:hs.length ? hs[Math.min(hs.length - 1, Math.ceil(0.9 * hs.length) - 1)] : null, now:num(I.stackH)});
+  });
+  return out;
+}
+function remReset(){ const b = $("#remBody"); if(b) b.innerHTML = remOK(INP) ? "" : `<p class="sp-note">Remedial targets are calculated for releases to soil, air, groundwater and rivers.</p>`; const btn = $("#remBtn"); if(btn) btn.disabled = !remOK(INP); }
 function renderRem(){
   const box = $("#remBody"); if(!box || !RES) return;
   const t = remTargets(RES), u = isPulse(INP) ? "kg once" : "kg/yr";
@@ -5632,7 +5932,15 @@ function renderRem(){
     <td><b>${esc(x.rec)}</b></td><td>${fmt(x.lim.v)} ${esc(x.unit)}<br><small>${esc(x.lim.name)}</small></td><td>${fmt(x.today)} ${esc(x.unit)}</td>
     <td>${esc(aTxt(x.best, x.best.a))}${x.soilBest ? `<br><small>topsoil ${fmt(x.soilBest)} mg/kg</small>` : ""}</td><td>${esc(aTxt({kind:x.a90 === 0 ? "bg" : isFinite(x.a90) ? "ok" : "none"}, x.a90))}</td>
     ${soilLike(INP) ? `<td>${x.soil90 ? `${fmt(x.soil90)} mg/kg` : "–"}</td>` : ""}<td><b>${esc(chg(x))}</b></td></tr>`).join("")}</tbody></table></div>
-    <p class="sp-note">The release (and for soil the peak topsoil concentration it gives) at which each receptor just meets its Swiss value, found by running the model backwards for the best estimate and for ${Math.ceil(RES.MC.length / 2)} uncertainty runs. Use the 90% column for planning. Targets inherit every model assumption: confirm them with site Kd or eluate tests before they go into a remediation concept; under the AltlV the canton sets remediation goals.</p>`;
+    <p class="sp-note">The release (and for soil the peak topsoil concentration it gives) at which each receptor just meets its Swiss value, found by running the model backwards for the best estimate and for ${Math.ceil(RES.MC.length / 2)} uncertainty runs. Use the 90% column for planning. Targets inherit every model assumption: confirm them with site Kd or eluate tests before they go into a remediation concept; under the AltlV the canton sets remediation goals.</p>${airHeightsHtml(airHeights(RES))}`;
+}
+function airHeightsHtml(h){
+  if(!h || !h.length) return "";
+  const hT = r => r.kind === "bg" ? "none: background alone is above" : r.kind === "none" ? `above ${AIR_HMAX} m: cut the emission` : r.kind === "any" ? `${AIR_HMIN} m is enough` : `${fmt(r.H)} m`;
+  const h9 = x => x == null ? "–" : !isFinite(x) ? `above ${AIR_HMAX} m` : x <= AIR_HMIN ? `${AIR_HMIN} m is enough` : `${fmt(x)} m`;
+  return `<h4 class="rem-h">Stack height for this emission (0.25.0)</h4><div class="tbl-wrap"><table class="rem-tbl" id="remH"><thead><tr><th>Value at the most exposed point</th><th>Limit (minus background)</th><th>Stack now</th><th>Lowest stack height, best estimate</th><th>Met in 90% of runs</th></tr></thead><tbody>${h.map(x => `<tr>
+    <td><b>${x.key === "dep" ? "Dust deposition" : "Metal in air"}</b></td><td>${fmt(x.lim)} ${esc(x.unit)} <small>(${esc(x.name)})</small>${x.bg ? `<br><small>minus background ${fmt(x.bg)}</small>` : ""}</td><td>${fmt(x.now)} m</td><td>${esc(hT(x.best))}</td><td>${esc(h9(x.h90))}</td></tr>`).join("")}</tbody></table></div>
+    <p class="sp-note">The lowest stack height (${AIR_HMIN}–${AIR_HMAX} m) at which the value at the most exposed point beyond 100 m meets its limit, with the same weather, plume rise and terrain, for the best estimate and for 40 uncertainty runs. A taller stack spreads the metal thinner over a larger area: it lowers the peak, not the total deposited, and the topsoil targets above still apply. Rain washes the plume out directly below it at any height, so where wet deposition alone exceeds the limit only a lower emission (better filters) helps. Below about ${AIR_HMIN} m nearby buildings disturb the plume, which the model does not include. As in exercise 3 of the course Air Pollution Modeling and Chemistry, the height needed grows with the square root of the emission divided by wind speed and by the room left under the limit. A permit follows the cantonal rules for stack heights and a full dispersion calculation.</p>`;
 }
 /* ---- priority list for many sites (0.20.0): read a table with one site per row ---- */
 const BATCH_MAX = 25;
@@ -5803,6 +6111,54 @@ window.SMP = window.CHemTrace = Object.freeze({
       const w1 = wsum(INP), w2 = wsum(Object.assign({}, INP, {windFrom:"225", windShare:60}));
       ok("Air deposition accounts for the whole emission", sumErr < 1e-9 && Math.abs(w1 - 1) < 1e-9 && Math.abs(w2 - 1) < 1e-9, `largest error ${sumErr.toExponential(1)}; wind directions sum to ${fmt(w2)}`);
       ok("Coarse dust lands closer than fine particles", mC < mF, `half of the large dust within ${fmt(mC)} m, half of the fine particles only beyond ${fmt(mF)} m`);
+      // 0.25.0: stability classes, plume rise, valleys, imported station years, air targets
+      setup("Pb", {preset:"plateau", medium:"air", form:"pbo", stackH:10, stabMode:"D"});
+      const pD = airProfile(INP, 1), uL = Math.max(0.3, num(INP.windU)), rainL = num(INP.precip) / 8766, fFL = landShares(INP).fF, splL = airSplit(INP);
+      let legErr = 0;
+      AIR_CLS.forEach((c, ci) => { const vdm = ((1 - fFL) * c.vd + fFL * c.vdF) / 100, kw = c.W * rainL / uL; let mm = 1;
+        for(let j = 1; j < AIR_R.length; j++){ const a = AIR_R[j - 1], b = AIR_R[j], x = a > 0 ? Math.sqrt(a * b) : b / 2, sz = 0.06 * x / Math.sqrt(1 + 0.0015 * x), He = Math.max(0, 10 - c.vs / 100 * x / uL);
+          const g = sz >= 0.8 * AIR_HMIX ? 1 / AIR_HMIX : Math.sqrt(2 / Math.PI) * Math.exp(-He * He / (2 * sz * sz)) / sz, kd = vdm * g / uL, k = kd + kw, loss = k > 0 ? mm * (1 - Math.exp(-k * (b - a))) : 0;
+          if(splL[ci] > 0){ legErr = Math.max(legErr, Math.abs(pD[ci].dry[j] - (k > 0 ? loss * kd / k : 0)), Math.abs(pD[ci].wet[j] - (k > 0 ? loss * kw / k : 0))); mm -= loss; } } });
+      ok("Neutral-only weather at 10 m without plume rise gives the 0.24.0 profile", legErr < 1e-12, `largest difference ${legErr.toExponential(1)}`);
+      setup("Pb", {preset:"plateau", medium:"air", form:"pbo", stackH:30, windU:2.5});
+      const msC = metSits(INP), fS = msC.sits.reduce((a, x) => a + x.f, 0), uS = msC.sits.reduce((a, x) => a + x.f * x.u, 0), sz1 = STAB_K.map(k => sigZk(k, 1000));
+      ok("Stability climatology: class shares add up, winds average to the mean, plumes widen from F to A", msC.mode === "clim" && Math.abs(fS - 1) < 1e-12 && Math.abs(uS - 2.5) < 1e-9 && sz1.every((v, i) => i === 0 || v < sz1[i - 1]),
+        `Affoltern shares ${msC.sits.map(x => x.k + " " + fmtPct(x.f)).join(", ")}; mean wind ${fmt(uS)} m/s; σz at 1 km ${sz1.map(v => fmt(v)).join(" > ")} m`);
+      // course exercise 3, sector-averaged: peak where σz = H/√2, peak value ∝ 1/(u·H²); the stack-height solver finds it back
+      const unif = new Array(IMP_SECT).fill(1 / IMP_SECT), clA = {cls:[{k:"A", f:1, u:2, dir:unif}]};
+      setup("Hg", {preset:"plateau", medium:"air", form:"hg0", stackH:50, land:"agri", forestShare:0, amount:1000, stabMode:"imp", metClim:clA});
+      const shA = airCalc(INP, "Hg", 1).sh, uA = shA.prof.sits[0].uH, aA = 0.20, Cth = H => 1000 * Math.sqrt(2 / Math.PI) * aA / (Math.PI * Math.E * uAtH(INP, 2, H) * H * H) * 1e12 / YEAR_S;
+      let pkA = {c:0, x:0}; for(let j = 1; j < AIR_R.length; j++){ const p = airPointJ(INP, shA, j, true, 0), x = Math.sqrt(Math.max(AIR_R[j - 1], 1) * AIR_R[j]); if(p.cGas * 1000 > pkA.c) pkA = {c:p.cGas * 1000, x}; }
+      const xA = 50 / (aA * Math.SQRT2), Lh = Cth(60), hA = airMinH(INP, "Hg", ONES, "airC", Lh);
+      ok("Plume peak matches the analytic solution; the stack-height solver finds it back (course exercise 3)", Math.abs(pkA.c / Cth(50) - 1) < 0.02 && Math.abs(pkA.x / xA - 1) < 0.06 && hA.kind === "ok" && Math.abs(hA.H / 60 - 1) < 0.03,
+        `peak ${fmt(pkA.c)} ng/m³ at ${fmt(pkA.x)} m, analytic ${fmt(Cth(50))} at ${fmt(xA)} m (class A, H 50 m, ${fmt(uA)} m/s); stack height for the 60 m peak: ${fmt(hA.H)} m`);
+      // plume rise: cold source after the course formula (Moses & Carson), heat flux after VDI 3782 Part 3, a warm plume lowers the peak
+      const cold = riseFinal({hot:false, d:1, v:10, Q:1, F:0, Fm:0, Ta:283}, "D", 3), siW = stackInfo(Object.assign({}, INP, {exitV:15, stackD:2, gasT:120}));
+      const QW = 1.36e-3 * Math.PI * 15 * 273.15 / 393.15 * 110;
+      setup("Hg", {preset:"plateau", medium:"air", form:"hg0", stackH:50, land:"agri", forestShare:0, amount:1000, stabMode:"imp", metClim:clA, exitV:15, stackD:2, gasT:120});
+      const pR = airCalc(INP, "Hg", 1).pk.air;
+      ok("Plume rise follows VDI 3782 Part 3 and Briggs; a warm plume lowers and moves the peak", Math.abs(cold - (3.5 + 84) / 3) < 1e-9 && Math.abs(siW.Q / QW - 1) < 1e-9 && siW.hot && pR.cGas * 1000 < 0.5 * pkA.c && pR.x > pkA.x,
+        `cold source 1 MW, 3 m/s: ${fmt(cold)} m; 2 m stack, 15 m/s, 120 °C: ${fmt(siW.Q)} MW; peak ${fmt(pR.cGas * 1000)} ng/m³ at ${fmt(pR.x)} m instead of ${fmt(pkA.c)} at ${fmt(pkA.x)} m`);
+      // valley: the same plume confined to the valley width keeps a higher concentration far away; mass is unchanged
+      setup("Pb", {preset:"plateau", medium:"air", form:"pbo", stackH:30, stabMode:"D", windFrom:"225", windShare:100});
+      const shF = airCalc(INP, "Pb", 1).sh, IF = INP;
+      setup("Pb", {preset:"plateau", medium:"air", form:"pbo", stackH:30, stabMode:"D", terrain:"valley", valleyAz:45, valleyW:2000, valleyH:700, valleyUp:100});
+      const shV = airCalc(INP, "Pb", 1).sh, jV = AIR_R.findIndex(r => r >= 20000), rV = Math.sqrt(AIR_R[jV - 1] * AIR_R[jV]);
+      const cF = airPointJ(IF, shF, jV, true, 45), cV = airPointJ(INP, shV, jV, true, 45), ratV = (cV.cPM + cV.cGas) / (cF.cPM + cF.cGas), expV = Math.PI * rV / (2 * 2000);
+      ok("Valley: the plume stays within the valley width, mass unchanged", Math.abs(ratV / expV - 1) < 1e-6 && Math.abs(shV.loc - shF.loc) < 1e-12 && Math.abs(shV.far - shF.far) < 1e-12,
+        `at ${fmt(rV / 1000)} km the valley keeps ${fmt(ratV)}× the open-land concentration (π·r/(2·W) = ${fmt(expV)})`);
+      // imported station year: the course's Pasquill table, and classes read from a column
+      const q1 = pqClass(1.5, 700, null), q2 = pqClass(4, 400, null), q3 = pqClass(2.5, 0, null), q4 = pqClass(2.5, 0, 6);
+      const tbl = ["Station;Datum;Ausbreitungsklasse;Windgeschwindigkeit;Windrichtung"].concat(Array.from({length:600}, (_, i) => `X;2024-01-${String(1 + Math.floor(i / 24)).padStart(2, "0")} ${String(i % 24).padStart(2, "0")}:00;${"ABCDEF"[i % 6]};${i % 6 === 5 ? 1 : 3};${i % 2 ? 225 : 45}`));
+      const mcT = metClimFrom(impParse(tbl.join("\n"), "t.csv"), "t.csv"), cF6 = mcT.cls ? mcT.cls.find(c => c.k === "F") : null;
+      ok("Imported station year: Pasquill table of the course, classes and winds from a column", q1.A === 1 && q2.B === 0.5 && q2.C === 0.5 && q3.E === 0.5 && q3.F === 0.5 && q4.E === 1 && mcT.cls && mcT.cls.length === 6 && mcT.cls.every(c => Math.abs(c.f - 1 / 6) < 1e-9) && cF6 && cF6.u === 1 && Math.abs(cF6.dir[2] - 1) < 1e-9 && cF6.dir[10] === 0,
+        `1.5 m/s at 700 W/m²: A; 4 m/s at 400 W/m²: B/C; night 2.5 m/s: E/F (E with clouds); ${mcT.n} hours read from a stability column`);
+      // remedial targets for air: linear in the release; the stack height found meets the limit
+      setup("Pb", {preset:"plateau", medium:"air", form:"pbo", stackH:15, amount:3000});
+      const Ra = compute(), rowD = Ra.rows.find(r => r.id === "dep"), bgD = bgAirOf(INP, "Pb").dep.v, aD = remAllow(INP, "Pb", ONES, rowD.mc.f, 100), expD = 3000 * (100 - bgD) / (rowD.v - bgD);
+      const hD = airMinH(INP, "Pb", ONES, "dep", 100 - bgD), atH = hD.kind === "ok" ? airAddedAt(Object.assign({}, INP, {stackH:hD.H}), "Pb", ONES).dep : NaN, belowH = hD.kind === "ok" ? airAddedAt(Object.assign({}, INP, {stackH:hD.H * 0.9}), "Pb", ONES).dep : NaN;
+      ok("Air targets: the acceptable release scales with the room under the limit; the stack height found just meets it", Math.abs(aD.a / expD - 1) < 0.005 && (hD.kind !== "ok" || (atH <= 100 - bgD + 1e-9 && belowH > 100 - bgD)),
+        `acceptable ${fmt(aD.a)} kg/yr (${fmt(expD)} expected); lowest stack ${hD.kind === "ok" ? fmt(hD.H) + " m" : hD.kind}`);
       // the budget stays closed with snow, forests, sealed surfaces, roads and glacier melt
       let wN = 0, nN = 0;
       const cases = [["Zn", {medium:"sewer", swRoofM:500}], ["Cu", {medium:"sewer", swSys:"sep"}], ["Pb", {medium:"sewer", swSys:"inf"}], ["Hg", {medium:"air", form:"hg2", elev:1600, land:"forest", sealedShare:20}], ["Pb", {medium:"air", form:"pbo", elev:2000, sealedShare:40, windFrom:"225"}], ["Pb", {medium:"air", form:"pbo", fdep:30}],
@@ -5967,9 +6323,14 @@ window.SMP = window.CHemTrace = Object.freeze({
     try{
       S.metal = metal; INP = Object.assign(freshInputs(PRESETS[inputs && inputs.preset] ? inputs.preset : "plateau"), clone(inputs || {}), {medium:"air"});
       if(!FORMS[metal].some(f => f.id === INP.form)) INP.form = FORMS[metal][0].id;
-      const sh = airShares(INP, metal, 1);
+      const sh = airCalc(INP, metal, 1).sh;
       return (xs || [100, 200, 500, 1000, 2000, 5000]).map(x => { const p = airPoint(INP, sh, x, true); return {x, dep:p.dep * INP.amount * 1e9 / 365, air:(p.cPM + p.cGas) * INP.amount}; });
     } finally { S.metal = keepM; INP = keepI; }
+  },
+  // 0.25.0: dispersion climatology from an hourly station table (as the Import data tab builds it), for inputs.metClim
+  climatology(text, name){
+    const r = impParse(String(text), name || "table"); if(r.err) return {error:r.err};
+    const mc = metClimFrom(r, name); return mc.err ? {error:mc.err} : metClimSanitize(mc);
   },
   // read a data table (CSV or text) as the Import data tab does: returns the recognised series with summaries and metal values
   readData(text, name){
@@ -6020,10 +6381,23 @@ window.SMP = window.CHemTrace = Object.freeze({
       S.metal = metal; S.water = "base"; INP = Object.assign(freshInputs(PRESETS[(inputs || {}).preset] ? inputs.preset : "plateau"), clone(inputs || {}));
       if(!FORMS[metal].some(f => f.id === INP.form)) INP.form = FORMS[metal][0].id;
       applyLadder(INP); applyDerived(INP);
-      const t = remTargets(compute()); if(!t) throw new Error("remedial targets need a release to soil, groundwater or a river");
+      const t = remTargets(compute()); if(!t) throw new Error("remedial targets need a release to soil, air, groundwater or a river");
       const A = r => r.kind === "ok" || r.kind === "approx" ? r.a : r.kind === "bg" ? 0 : null;
       return t.map(x => ({receptor:x.rec, result:x.rowId, unit:x.unit, limit:x.lim.v, limitName:x.lim.name, today:x.today, release:x.amount,
         acceptableBest:A(x.best), acceptable90:isFinite(x.a90) ? x.a90 : null, topsoilBest:x.soilBest, topsoil90:x.soil90, note:x.best.kind}));
+    } finally { S.metal = keepM; INP = keepI; S.water = keepW; }
+  },
+  // 0.25.0: lowest stack height at which deposition and air at the most exposed point meet their limits (release to air)
+  stackHeight(metal, inputs){
+    if(!METALS[metal]) throw new Error("metal must be one of " + MLIST.join(", "));
+    const keepM = S.metal, keepI = INP, keepW = S.water;
+    try{
+      S.metal = metal; S.water = "base"; INP = Object.assign(freshInputs(PRESETS[(inputs || {}).preset] ? inputs.preset : "plateau"), clone(inputs || {}), {medium:"air"});
+      if(!FORMS[metal].some(f => f.id === INP.form)) INP.form = FORMS[metal][0].id;
+      applyLadder(INP); applyDerived(INP);
+      const h = airHeights(compute()); if(!h) throw new Error("stack heights need a continuing release to air");
+      const H = r => r.kind === "ok" || r.kind === "any" ? r.H : null;
+      return h.map(x => ({value:x.key, limit:x.lim, limitName:x.name, background:x.bg, unit:x.unit, stackNow:x.now, heightBest:H(x.best), height90:x.h90 != null && isFinite(x.h90) ? x.h90 : null, note:x.best.kind}));
     } finally { S.metal = keepM; INP = keepI; S.water = keepW; }
   },
   // Morris screening of one result (row id from run().results), over the Monte Carlo input ranges
