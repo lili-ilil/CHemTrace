@@ -24,7 +24,7 @@ Contact: Li-Ling T., ETH Zürich, litail@ethz.ch
 - **Scripting:** in the browser console, `SMP.run("Pb", {...inputs})` (also available as `CHemTrace.run`) reruns any scenario and returns results, ranges, the budget and the drivers; `SMP.exportFile("phreeqc", "Pb", {...inputs})` returns an export file as text; `SMP.depositionProfile("Pb", {...inputs})` returns deposition and air concentration with distance for a release to air.
 - **Code checks:** `SMP.selfTest()` in the browser console runs 37 automated checks (mass conservation for all eight metals including snow, forests, roads, glaciers and urban runoff; Kd relations including the Sauvé regressions and chromium; plume and deposition behaviour; lake Hg⁰ escape; redox ladder; release pattern; completeness of every metal's data; data import; priority rules; site comparison; Morris screening; remedial targets; wetland Kd uncertainty; the unsaturated zone against a finite-difference solution; soil microbes; sulfide budget; colloids; lake scavenging; new sources; reproducibility). `SMP.readData(text)` reads a data table as the Import data tab does. Run it after every change.
 
-Current version: 0.25.0 (13 December 2026). The version history is in `CHANGELOG.md` (not shown on the website); update `APP_VERSION` in `assets/js/app.js`, the footers and `CHANGELOG.md` together.
+Current version: 0.26.0 (14 December 2026). The version history is in `CHANGELOG.md` (not shown on the website); update `APP_VERSION` in `assets/js/app.js`, the footers and `CHANGELOG.md` together.
 
 The site is fully static: HTML, CSS, JavaScript and two data files. It needs no build step and no server code.
 

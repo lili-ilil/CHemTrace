@@ -1402,7 +1402,7 @@ const BASE = {preset:"plateau", medium:"soil", form:"", pattern:"continuous", am
   stackH:30, windU:2.5, windFrom:"", windShare:40, stabMode:"clim", metClim:null, terrain:"open", valleyAz:75, valleyW:2000, valleyH:500, valleyUp:50, exitV:"", stackD:"", gasT:"", heatQ:"", pGas0:"", pRgm:"", pFine:"", pCoarse:"", pLarge:"", forestShare:"", sealedShare:"", drainSys:"urban", resusp:"",
   snowDays:"", snowReem:50, snowRun:30, hgSoilF:10, bgDep:{As:"", Hg:"", Pb:"", Cd:"", Cu:"", Zn:"", Ni:"", Cr:""}, bgAir:{As:"", Hg:"", Pb:"", Cd:"", Cu:"", Zn:"", Ni:"", Cr:""},
   roadL:1000, aadt:15000, hgv:6, roadEra:"today", efRoad:"", roadDir:"90", glArea:5, glLoss:1.4, glConc:{As:0.1, Hg:0.01, Pb:2}, glShare:20,
-  meas:[], prio:{}, q347:"", impSrc:{}, rmx:null,
+  meas:[], prio:{}, q347:"", impSrc:{}, rmx:null, samples:[], sampT:"", sampMed:"soil", sampN1:6, sampN2:4,
   swRoofM:0, swRateM:{As:"", Hg:"", Pb:"", Cd:"", Cu:"", Zn:"", Ni:"", Cr:""}, swRoof:20000, swRoad:10000, swCRoad:{As:"", Hg:"", Pb:"", Cd:"", Cu:"", Zn:"", Ni:"", Cr:""}, swCRoof:{As:"", Hg:"", Pb:"", Cd:"", Cu:"", Zn:"", Ni:"", Cr:""}, swRem:{As:"", Hg:"", Pb:"", Cd:"", Cu:"", Zn:"", Ni:"", Cr:""}, swSys:"comb", swCso:20, swInfRet:90,
   tlStart:"", tlDur:20, tlAhead:30, tlFut:"avg", tlDT:4.9, tlDW:10, tlDS:-15, tlDH:10, wx:null, wxQ:null};
 const EXAMPLES = {
@@ -1692,7 +1692,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SUPS = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
 // results are screening estimates, often uncertain by a factor of 10: show two significant figures, not more
 const NF = new Intl.NumberFormat("en-US", {maximumSignificantDigits:2});
-const APP_VERSION = "0.25.0", APP_DATE = "2026-12-13";
+const APP_VERSION = "0.26.0", APP_DATE = "2026-12-14";
 function fmt(v){
   if(v == null || isNaN(v)) return "–";
   if(!isFinite(v)) return "∞";
@@ -3682,6 +3682,9 @@ function sanitize(src){
   if(src.mapLim === "tbdv" || src.mapLim === "altl") out.mapLim = src.mapLim;
   if(src.slopeSrc === "terrain") out.slopeSrc = "terrain";
   out.meas = measSanitize(src.meas); out.prio = prioSanitize(src.prio); out.rmx = rmSanitize(src.rmx); out.metClim = metClimSanitize(src.metClim);
+  out.samples = samSanitize(src.samples); if(src.sampMed === "dep") out.sampMed = "dep";
+  { const t = Number(src.sampT); if(src.sampT !== "" && src.sampT != null && isFinite(t) && t > 0 && t <= 1000) out.sampT = t; }
+  [["sampN1", 3, 12], ["sampN2", 1, 10]].forEach(([k, a, b]) => { const v = Number(src[k]); if(Number.isInteger(v) && v >= a && v <= b) out[k] = v; });
   Object.entries(TL_KEYS).forEach(([k, r]) => { const v = Number(src[k]); if(src[k] !== "" && src[k] != null && isFinite(v) && v >= r[0] && v <= r[1]) out[k] = v; });
   if(TL_FUT[src.tlFut]) out.tlFut = src.tlFut;
   out.wx = wxSanitize(src.wx, "P"); out.wxQ = wxSanitize(src.wxQ, "Q");
@@ -3813,7 +3816,7 @@ async function loadGrid(){
     const n = m.ncols * m.nrows;
     m.layers.forEach(L0 => { GRID.layers[L0.name] = {spec:L0, arr: L0.type === "u8" ? new Uint8Array(b, L0.byteOffset, n) : L0.type === "u16" ? new Uint16Array(b, L0.byteOffset, n) : new Int16Array(b, L0.byteOffset, n)}; });
     GRID.meta = m; GRID.ok = true;
-  }catch(e){ GRID.ok = false; }
+  }catch(e){ GRID.ok = null; return false; }      // 0.25.1: a failed download is tried again at the next click
   return GRID.ok;
 }
 function sampleGrid(name, E, N, search){
@@ -3885,7 +3888,8 @@ function showSite(s){
   if(s.hydro === 4) notes.push("Karst: water can travel from the surface to springs within days.");
   if(s.atl.Ni >= 8 || s.atl.Cr >= 8) notes.push("Nickel or chromium in the top 5% of Swiss topsoils: possibly serpentinite or other ultramafic rock. Natural Cr(VI) can occur in springs here.");
   if(s.atl.Cd >= 8) notes.push("Cadmium in the top 5% of Swiss topsoils: often natural on Jura limestone; crops take it up more in acidic soil.");
-  info.innerHTML = `<table class="sp-table"><tbody>${siteRows(s)}</tbody></table>${notes.length ? `<ul class="sp-notes">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}<p class="mini">1 km grid; values are regional estimates, not measurements at this spot.</p>`;
+  const zoomed = map && map.getZoom() >= 12;
+  info.innerHTML = `<p class="sp-pickhint">${zoomed ? "Click again to move the point. " : "Zoomed in: click again to place the release point exactly. "}It becomes the release point when you press <b>Use as release point and fill inputs</b>.</p><table class="sp-table"><tbody>${siteRows(s)}</tbody></table>${notes.length ? `<ul class="sp-notes">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}<p class="mini">1 km grid; values are regional estimates, not measurements at this spot.</p>`;
   btn.disabled = false;
   $("#spE").value = s.E; $("#spN").value = s.N;
   fetch(`https://api3.geo.admin.ch/rest/services/height?easting=${s.E}&northing=${s.N}&sr=2056`).then(r => r.json()).then(j => {
@@ -3919,8 +3923,8 @@ function applySite(){
   INP.preset = "custom"; INP.siteName = `E ${s.E}, N ${s.N}`; INP.srcE = s.E; INP.srcN = s.N;
   $("#presetSel").value = "custom";
   renderForm(); refreshAll(); saveAdv();
-  $("#spApply").textContent = "Inputs filled ✓";
-  setTimeout(() => { $("#spApply").textContent = "Fill inputs from this site"; }, 1800);
+  $("#spApply").textContent = "Release point set, inputs filled ✓";
+  setTimeout(() => { $("#spApply").textContent = "Use as release point and fill inputs"; }, 1800);
 }
 // base maps: swisstopo grey map or SWISSIMAGE aerial photographs; the choice is shared by both maps and remembered
 const BASEMAPS = {map:{label:"Map", url:"https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg"},
@@ -3949,7 +3953,14 @@ function initMap(){
   const LF = window.L;
   map = LF.map("spMap", {minZoom:7, maxZoom:17, maxBounds:[[45.4, 5.4], [48.2, 11.0]], maxBoundsViscosity:0.8}).setView([46.82, 8.23], 7);
   addBaseLayers(LF, map, 18);
-  map.on("click", e => { const p = wgsToLv95(e.latlng.lat, e.latlng.lng); pickLv95(p.E, p.N); });
+  // 0.25.1: a click on the overview zooms in there, so the release point can be placed to within metres with a second click
+  map.on("click", e => {
+    const p = wgsToLv95(e.latlng.lat, e.latlng.lng), z = map.getZoom();
+    pickLv95(p.E, p.N);
+    if(z < 12) map.setView(e.latlng, 13);
+  });
+  // the map keeps its own size, but tell Leaflet whenever its box changes (window, sidebar, step animation)
+  if(window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById("spMap"));
   if(SITE && SITE.inside){ const ll = lv95ToWgs(SITE.E, SITE.N); mapMarker = LF.circleMarker([ll.lat, ll.lng], {radius:8, className:"sp-marker"}).addTo(map); }
 }
 function initSite(){
@@ -4012,7 +4023,8 @@ function renderSeries(){
 /* ================= SPREAD MAP: where to act over time ================= */
 const SRC_DEF = {visp:[2634000, 1127500, "Visp"], plateau:[2612900, 1214950, "Kirchberg (BE)"], jura:[2553000, 1217000, "La Chaux-de-Fonds"], ticino:[2706350, 1096670, "Astano (TI)"]};
 const FRAMES = BUD_T;
-const SP = {map:null, ov:{}, terrain:null, tKey:"", tState:"idle", tMsg:"", frame:null, playing:false, timer:0, mode:"", cache:null, fitKey:"", act:[]};
+const SP = {map:null, ov:{}, terrain:null, tKey:"", tState:"idle", tMsg:"", frame:null, playing:false, timer:0, mode:"", cache:null, fitKey:"", act:[],
+  samView:"upd", samK:null, srcS:null, srcShow:true, samMsg:"", samNote:"", samRK:"", samOn:false};
 const COMPASS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
 const compass = a => COMPASS[Math.round(((a % 360) + 360) % 360 / 22.5) % 16];
 function srcOf(){
@@ -4234,6 +4246,7 @@ function initSpreadMap(){
   SP.map.on("click", e => {
     if(!SP.mode) return;
     const p = wgsToLv95(e.latlng.lat, e.latlng.lng), s = srcOf();
+    if(SP.mode === "sam"){ samAddAt(p.E, p.N); return; }      // 0.26.0: stays on, so several points can be placed
     if(SP.mode === "dir"){ const az = (Math.atan2(p.E - s.E, p.N - s.N) * 180 / Math.PI + 360) % 360; INP.gwDir = Math.round(az); }
     else if(SP.mode === "src"){ INP.srcE = Math.round(p.E); INP.srcN = Math.round(p.N); SP.fitKey = ""; }
     SP.mode = ""; $("#spMap2").classList.remove("picking"); renderForm(); refreshAll(); saveAdv();
@@ -4251,7 +4264,11 @@ function initSpreadMap(){
   $("#spDir").addEventListener("click", e => {
     const b = e.target.closest("button[data-act]"); if(!b) return;
     const a = b.dataset.act;
-    if(a === "dir" || a === "src"){ SP.mode = SP.mode === a ? "" : a; $("#spMap2").classList.toggle("picking", !!SP.mode); renderSpreadStatus(); return; }
+    if(a === "dir" || a === "src"){ SP.mode = SP.mode === a ? "" : a; $("#spMap2").classList.toggle("picking", !!SP.mode); renderSpreadStatus();
+      if(SP.mode){ const r = $("#spMap2").getBoundingClientRect(); if(r.top < 0 || r.bottom > window.innerHeight) $("#spMap2").scrollIntoView({block:"nearest", behavior:reduceMotion ? "auto" : "smooth"}); }
+      return; }
+    // 0.25.1: after moving the source, read the site data there as well, so soil, climate and background match the new place
+    if(a === "fill"){ const s = srcOf(); b.disabled = true; pickLv95(s.E, s.N).then(() => { if(SITE && SITE.inside){ applySite(); SP.fitKey = ""; } else { b.disabled = false; renderSpreadStatus(); } }); return; }
     if(a === "clear"){ INP.gwDir = ""; renderForm(); refreshAll(); saveAdv(); }
     if(a === "home"){ INP.srcE = ""; INP.srcN = ""; SP.fitKey = ""; renderForm(); refreshAll(); saveAdv(); }
   });
@@ -4283,10 +4300,14 @@ function renderSpreadStatus(){
   else if(d) dirTxt = `<span class="pill check">Not set</span> Using the terrain direction <b>${Math.round(d.az)}° (${compass(d.az)})</b> as a stand-in${d.flat ? ", but the terrain is nearly flat here, so it says little" : ""}. Set the real direction from the cantonal groundwater map or your wells.`;
   else dirTxt = `<span class="pill check">Not set</span> Set the groundwater direction to draw the spread: click <b>Set direction</b>, then click a point downstream of the source.`;
   const terr = T ? `<b>Terrain:</b> slope ${fmt(T.slope)}% at the source (${s.def ? "not applied to erosion at the preset's illustrative place; move the source to your site" : INP.slopeSrc === "terrain" ? "used to scale erosion" : `your slope of ${fmt(INP.slope)}% is used instead`}). ${T.stop === "stream" ? `Runoff reaches ${T.stream && T.stream.name ? esc(T.stream.name) : "a stream"} after about ${fmt(Math.round(T.pathLen / 10) * 10)} m.` : T.stop === "edge" ? `Runoff runs more than ${fmt(Math.round(T.pathLen / 10) * 10)} m downhill, beyond the 2.4 km terrain window.` : `Runoff collects in a hollow after about ${fmt(Math.round(T.pathLen / 10) * 10)} m${T.riversOk ? "" : " (stream data unavailable)"}.`}` : (SP.tMsg ? esc(SP.tMsg) : "");
-  el.innerHTML = `<p>${srcTxt}. <button class="btn ghost sm" data-act="src" aria-pressed="${picking === "src"}">${picking === "src" ? "Click the map…" : "Move source"}</button>${num(INP.srcE) ? ` <button class="btn ghost sm" data-act="home">Use preset place</button>` : ""}</p>
+  // do the inputs describe the place of the source? (a site filled from the map within 500 m)
+  const fm = String(INP.siteName || "").match(/^E (\d+), N (\d+)$/), far = num(INP.srcE) && (INP.preset !== "custom" ? true : fm ? Math.hypot(Number(fm[1]) - s.E, Number(fm[2]) - s.N) > 500 : false);
+  const fillTxt = far ? `<p class="mini"><span class="pill check">Check</span> The soil, climate and background inputs still come from ${INP.preset === "custom" ? `the site at E ${Number(fm[1]).toLocaleString("de-CH")}, N ${Number(fm[2]).toLocaleString("de-CH")}` : `the ${esc(PRESETS[INP.preset] ? PRESETS[INP.preset].label : "preset")} preset`}. <button class="btn ghost sm" data-act="fill">Fill inputs from the source's place</button></p>` : "";
+  el.innerHTML = `<p>${srcTxt}. <button class="btn ghost sm" data-act="src" aria-pressed="${picking === "src"}">${picking === "src" ? "Click the map…" : "Move source"}</button>${num(INP.srcE) ? ` <button class="btn ghost sm" data-act="home">Use preset place</button>` : ""}</p>${fillTxt}
     <p>${dirTxt} <button class="btn sm" data-act="dir" aria-pressed="${picking === "dir"}">${picking === "dir" ? "Click a point downstream…" : (d && d.src === "user" ? "Change direction" : "Set direction")}</button>${d && d.src === "user" ? ` <button class="btn ghost sm" data-act="clear">Clear</button>` : ""}</p>
     ${terr ? `<p class="mini">${terr}</p>` : ""}`;
   const a = $("#spGeoLink"); if(a) a.href = `https://map.geo.admin.ch/?lang=en&E=${Math.round(s.E)}&N=${Math.round(s.N)}&zoom=9&layers=ch.bafu.hydrogeologische-karte_100,ch.swisstopo.geologie-hydrogeologische_karte-grundwasservorkommen,ch.bafu.hydrogeologie-markierversuche,ch.bafu.gewaesserschutz-klaeranlagen_anteilq347`;
+  const pk = $("#samPick"); if(pk && (pk.getAttribute("aria-pressed") === "true") !== (SP.mode === "sam")){ pk.setAttribute("aria-pressed", String(SP.mode === "sam")); pk.textContent = SP.mode === "sam" ? "Done adding points" : "Add points on the map"; }
 }
 function renderSpread(){
   if(!S.adv || !RES || !$("#spread")) return;
@@ -4310,46 +4331,388 @@ function depRing(sh, j, forest){
 // weights that turn depRing into deposition per m²: open land, sector az; valley, strip dir (0 up, 1 down) at ring j
 const depW = (I, sh, az) => sh.prof.sits.map(st => st.dir ? secDens(st.dir, az) : windDens(I, az));
 const depWV = (sh, dir, j) => { const vl = sh.prof.vl, a = AIR_R[j - 1], b = AIR_R[j], rm = a > 0 ? Math.sqrt(a * b) : b / 2; return sh.prof.sits.map(st => (dir ? 1 - st.up : st.up) * rm / valleyW(vl, rm)); };
-function depSetup(){
-  const I = INP, m = S.metal, R = RES;
-  if(!R || I.medium !== "air") return null;
-  if(SP.dep && SP.dep.key === R) return SP.dep;
+// 0.26.0: the deposition field for given inputs and uncertainty runs, so the sampling plan and the source search can use it outside the page
+function depBuild(I, m, MC){
   // the lowest Swiss soil value for this land use: VBBo guide value, else trigger value, else AltlV remediation value
   const g = LIM.guide[m], tr = trigOf(m, I.land), rv = m === "Cr" ? null : I.land === "garden" ? LIM.remGarden[m] : I.land === "agri" ? LIM.remAgri[m] : null;
   const lim = g || tr || rv || null, limName = g ? "VBBo guide value" : tr ? "VBBo trigger value" : rv ? "AltlV remediation value" : "", forest = I.land === "forest";
-  const o = core(I, m, ONES), runs = R.MC.slice(0, 100);
+  const o = core(I, m, ONES), runs = MC.slice(0, 100);
   const re = snowReemOf(I, m), snowF = o => { const sn = o.air.sn; return sn.perennial ? 0 : 1 - sn.f * (re + (1 - re) * num(I.snowRun) / 100); };
-  const prep = x => ({x, d:AIR_R.map((_, j) => j ? depRing(x.air, j, forest).map(v => v * x.airScale * snowF(x)) : null), bg:I.bg[m] * (x.u ? x.u.bg : 1)});
+  // per ring and situation: d, what stays in the topsoil; dO, what a deposition gauge in the open collects (no snow loss, open-land deposition)
+  const prep = x => { const sf = snowF(x), sc = x.airScale, d = [null], dO = [null];
+    for(let j = 1; j < AIR_R.length; j++){ const raw = depRing(x.air, j, forest); d.push(raw.map(v => v * sc * sf)); dO.push((forest ? depRing(x.air, j, false) : raw).map(v => v * sc)); }
+    return {x, d, dO, bg:I.bg[m] * (x.u ? x.u.bg : 1)}; };
   const C = prep(o), Rr = runs.map(prep), Ms = I.depthMix / 100 * I.rhob * 1000;
-  const conc = (P, j, wt, t) => {
+  // topsoil added by the release (mg/kg) in ring j with direction weights wt, t years after the release started
+  const add = (P, j, wt, t) => {
     let dj = 0; const dd = P.d[j]; for(let i = 0; i < wt.length; i++) dj += wt[i] * dd[i];
     const k = P.x.k, J = I.amount * 1e6 * dj, D = I.duration;
     const Sm = isPulse(I) ? J * Math.exp(-k * t) : (k > 0 ? J / k * (1 - Math.exp(-k * Math.min(t, D))) * Math.exp(-k * Math.max(0, t - D)) : J * Math.min(t, D));
-    return P.bg + Sm / Ms;
+    return Sm / Ms;
   };
-  SP.dep = {key:R, lim, limName, C, Rr, conc, frames:{}, sh:o.air, vl:o.air.prof.vl};
+  const conc = (P, j, wt, t) => P.bg + add(P, j, wt, t);
+  return {I, m, lim, limName, C, Rr, add, conc, frames:{}, sh:o.air, vl:o.air.prof.vl};
+}
+function depSetup(){
+  const R = RES;
+  if(!R || INP.medium !== "air") return null;
+  if(SP.dep && SP.dep.key === R) return SP.dep;
+  SP.dep = Object.assign(depBuild(INP, S.metal, R.MC), {key:R});
   return SP.dep;
 }
-function depFrame(t){
+// K: the runs updated with measured samples (0.26.0); without it, the model alone
+function depFrame(t, K){
   const D = depSetup(); if(!D) return null;
   if(!D.lim) return {t, cells:[], rB:0, rP:0, lim:null};
-  if(D.frames[t]) return D.frames[t];
+  const store = K ? K.frames : D.frames;
+  if(store[t]) return store[t];
   const I = INP, vl = D.vl, NA = vl ? 2 : DEP_NA, az = k => vl ? (k ? (vl.az + 180) % 360 : vl.az) : (k + 0.5) * 360 / DEP_NA;
   const wts = vl ? null : Array.from({length:DEP_NA}, (_, k) => depW(I, D.sh, az(k)));
-  const j0 = AIR_R.findIndex(r => r >= 20), cells = [];
+  const j0 = AIR_R.findIndex(r => r >= 20), cells = [], s = K ? K.src : null, nR = D.Rr.length;
   let rB = 0, rP = 0, dirB = null, best = 0;
   for(let j = Math.max(1, j0); j < AIR_R.length; j++){
-    let any = false;
+    let any = false; const rm = Math.sqrt(Math.max(AIR_R[j - 1], 1) * AIR_R[j]);
     for(let k = 0; k < NA; k++){
-      const wt = vl ? depWV(D.sh, k, j) : wts[k], cb = D.conc(D.C, j, wt, t), b = cb > D.lim;
-      let e = 0; for(const P of D.Rr) if(D.conc(P, j, wt, t) > D.lim) e++;
-      const pe = e / D.Rr.length;
+      const wt = vl ? depWV(D.sh, k, j) : wts[k];
+      let cb, pe = 0;
+      if(K){
+        const a = az(k) * Math.PI / 180, ef = K.ef(s.E + rm * Math.sin(a), s.N + rm * Math.cos(a));
+        cb = K.bC + K.cC * ef * D.add(D.C, j, wt, t);
+        for(let i = 0; i < nR; i++) if(K.b[i] + K.c[i] * ef * D.add(D.Rr[i], j, wt, t) > D.lim) pe += K.w[i];
+      } else {
+        cb = D.conc(D.C, j, wt, t);
+        let e = 0; for(const P of D.Rr) if(D.conc(P, j, wt, t) > D.lim) e++;
+        pe = e / nR;
+      }
+      const b = cb > D.lim;
       if(b || pe >= 0.1){ cells.push({j, k, b}); any = true; if(b){ rB = Math.max(rB, AIR_R[j]); if(cb > best){ best = cb; dirB = az(k); } } else rP = Math.max(rP, AIR_R[j]); }
     }
     if(!any && AIR_R[j] > 3 * Math.max(rB, rP, 200)) break;
   }
   const f = {t, cells, rB, rP: Math.max(rP, rB), dirB, lim:D.lim, limName:D.limName, vl};
-  D.frames[t] = f; return f;
+  store[t] = f; return f;
+}
+
+/* ================= SAMPLING PLAN AND SOURCE SEARCH (0.26.0, releases to air) =================
+   Points carry coordinates; results enter per metal (topsoil mg/kg or deposition gauge µg/(m²·d)).
+   Update: each uncertainty run gets the release scale that fits the results best (log10 misfit), and a weight
+   exp(−SSE/2σ²); what the runs still miss near the samples is spread around them (residual field).
+   Next points: where the updated runs disagree most whether the Swiss value is exceeded.
+   Source search: every place on a grid around the samples is tried as the source; each gets its best release
+   and a probability from its misfit. */
+// SAM_RMIN: no planned point closer than 50 m to the stack (usually the plant's own grounds; the near field is the least certain part of the model)
+// SAM_RREF: the reference point stays within 5 km, where the soil is still comparable
+const SAM_SIG = 0.3, SAM_LAM = 200, SAM_K0 = 0.5, SAM_ESS = 10, SAM_C = [-3, 3], SAM_CS = [-4, 4], SAM_NG = 41, SAM_RMIN = 50, SAM_RREF = 5000, SAM_RMAX = 20000;
+const SAM_KIND = {ref:"Reference", peak:"Peak", edge:"Zone edge", grad:"Fall-off", side:"Side", more:"More", next:"Next", src:"Source check", user:"Yours"};
+const SAM_UNIT = {soil:"mg/kg", dep:"µg/(m²·d)"};
+const samMed = a => { if(!a.length) return null; const s = a.slice().sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+const samWq = (v, w, q) => { const o = Array.from(v, (x, i) => [x, w[i]]).sort((a, b) => a[0] - b[0]); let c = 0; for(const [x, wi] of o){ c += wi; if(c >= q - 1e-12) return x; } return o.length ? o[o.length - 1][0] : NaN; };
+// ring of a distance: AIR_R is log-spaced from 5 m to R_FAR
+function ringOf(r){
+  const n = AIR_R.length; if(!(r >= AIR_R[1])) return 1;
+  let j = Math.min(n - 1, Math.floor((n - 2) * Math.log(r / AIR_R[1]) / Math.log(R_FAR / AIR_R[1])) + 2);
+  while(j > 1 && r < AIR_R[j - 1]) j--; while(j < n - 1 && r >= AIR_R[j]) j++;
+  return j;
+}
+// years of release before sampling: your value, else the duration (continuous) or 1 year (single event)
+const samYear = I => { const t = num(I.sampT); return t > 0 ? t : isPulse(I) ? 1 : Math.max(1, num(I.duration) || 1); };
+const samBgDep = (I, m) => { const d = bgAirOf(I, m).dep; return d ? d.v : 0; };
+const samLim = (D, m, med) => med === "dep" ? (LIM.lrvDep[m] ? {v:LIM.lrvDep[m], name:"LRV deposition limit"} : null) : D.lim ? {v:D.lim, name:D.limName} : null;
+// minimum distance between two sampling points: 30 m, or 30% of the distance of the nearer one from the source
+const samGap = (a, b, src) => Math.max(30, 0.3 * Math.min(Math.hypot(a.E - src.E, a.N - src.N), Math.hypot(b.E - src.E, b.N - src.N)));
+const samFree = (c, list, src) => list.every(q => Math.hypot(c.E - q.E, c.N - q.N) >= samGap(c, q, src));
+// where a point lies from the source: ring, bearing and the direction weights (valley: inside the band only)
+function samGeo(D, I, pt, src){
+  const dx = pt.E - src.E, dy = pt.N - src.N, r = Math.hypot(dx, dy);
+  if(!(r < R_FAR)) return null;
+  const j = ringOf(r), vl = D.vl, az = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+  if(!vl) return {j, r, az, wt:depW(I, D.sh, az)};
+  const a = (az - vl.az) * Math.PI / 180;
+  if(Math.abs(r * Math.sin(a)) > valleyW(vl, Math.max(r, 1)) / 2) return {j, r, az, wt:null};
+  return {j, r, az, wt:depWV(D.sh, Math.cos(a) >= 0 ? 0 : 1, j)};
+}
+// added by the input release at a point, for one run: topsoil (mg/kg) at year t, or what a gauge collects (µg/(m²·d))
+function samAdd(D, P, g, med, t){
+  if(!g || !g.wt) return 0;
+  if(med === "dep"){ let s = 0; const dd = P.dO[g.j], wt = g.wt; for(let i = 0; i < wt.length; i++) s += wt[i] * dd[i]; return D.I.amount * 1e9 / 365 * s; }
+  return D.add(P, g.j, g.wt, t);
+}
+// release scale c that fits y ≈ b + c·a best in log10 (coarse scan, then golden section)
+function samFit(y, b, a, rng){
+  const n = y.length, ly = y.map(v => Math.log10(v)), [lo, hi] = rng || SAM_C;
+  const f = u => { const c = Math.pow(10, u); let s = 0; for(let i = 0; i < n; i++){ const p = b[i] + c * a[i], e = ly[i] - Math.log10(p > 1e-12 ? p : 1e-12); s += e * e; } return s; };
+  if(!a.some(v => v > 0)) return {c:1, sse:f(0), flat:true};
+  const N = 24, h = (hi - lo) / N; let bu = lo, bs = Infinity;
+  for(let k = 0; k <= N; k++){ const u = lo + k * h, s = f(u); if(s < bs){ bs = s; bu = u; } }
+  let A = Math.max(lo, bu - h), B = Math.min(hi, bu + h); const g = (Math.sqrt(5) - 1) / 2;
+  let x1 = B - g * (B - A), x2 = A + g * (B - A), f1 = f(x1), f2 = f(x2);
+  for(let k = 0; k < 40; k++){ if(f1 < f2){ B = x2; x2 = x1; f2 = f1; x1 = B - g * (B - A); f1 = f(x1); } else { A = x1; x1 = x2; f1 = f2; x2 = A + g * (B - A); f2 = f(x2); } }
+  const u = (A + B) / 2, s = f(u);
+  return s <= bs ? {c:Math.pow(10, u), sse:s, edge:u <= lo + 0.01 || u >= hi - 0.01} : {c:Math.pow(10, bu), sse:bs, edge:bu <= lo || bu >= hi};
+}
+// a result for the metal: the value, below detection (then half the detection limit is used), or null
+function samVal(s, m){
+  const v = s.vals && s.vals[m]; if(!(typeof v === "number" && isFinite(v) && v > 0)) return null;
+  const nd = !!(s.nd && s.nd[m]); return {v, nd, y:nd ? v / 2 : v};
+}
+function samPts(D, I, m, samples, src){
+  const pulse = isPulse(I), out = [];
+  (samples || []).forEach((s, idx) => { const v = samVal(s, m); if(!v || (s.med === "dep" && pulse)) return; out.push(Object.assign({s, idx, med:s.med === "dep" ? "dep" : "soil", g:src ? samGeo(D, I, s, src) : null}, v)); });
+  return out;
+}
+// backgrounds: the median of measured reference points, else your inputs (topsoil) and the background deposition
+function samBg(I, m, pts){
+  const ref = md => samMed(pts.filter(p => p.med === md && p.s.kind === "ref").map(p => p.y));
+  return {soil:ref("soil"), dep:ref("dep"), depIn:samBgDep(I, m)};
+}
+// update the runs with the measured results (null if there are none for this metal)
+function samCond(D, I, m, samples, src){
+  const T = samYear(I), pts = samPts(D, I, m, samples, src);
+  if(!pts.length) return null;
+  const bg = samBg(I, m, pts), bD = bg.dep != null ? bg.dep : bg.depIn;
+  const bOf = (P, md) => md === "dep" ? bD : bg.soil != null ? bg.soil : P.bg;
+  const y = pts.map(p => p.y);
+  const fitRun = P => { const a = pts.map(p => samAdd(D, P, p.g, p.med, T)), b = pts.map(p => bOf(P, p.med)), f = samFit(y, b, a); return {a, b, c:f.c, sse:f.sse, edge:f.edge}; };
+  const fC = fitRun(D.C), fR = D.Rr.map(fitRun), s0 = Math.min(...fR.map(f => f.sse));
+  const wOf = tau => { const w = fR.map(f => Math.exp(-(f.sse - s0) / (2 * SAM_SIG * SAM_SIG * tau))), sw = w.reduce((a, v) => a + v, 0); return w.map(v => v / sw); };
+  const essOf = w => 1 / w.reduce((a, v) => a + v * v, 0);
+  // too few runs left carrying the weight: widen the misfit allowance until at least SAM_ESS runs count
+  let tau = 1, w = wOf(1);
+  if(essOf(w) < Math.min(SAM_ESS, fR.length)){ let lo = 0, hi = 6; for(let k = 0; k < 30; k++){ const mid = (lo + hi) / 2; if(essOf(wOf(Math.pow(10, mid))) < Math.min(SAM_ESS, fR.length)) lo = mid; else hi = mid; } tau = Math.pow(10, hi); w = wOf(tau); }
+  // what the best estimate still misses, as a factor on the added part, spread around each sample
+  const res = pts.map((p, i) => { const b = fC.b[i], eps = 0.1 * (b > 0 ? b : p.y), pa = fC.c * fC.a[i]; return clamp(Math.log10((Math.max(p.y - b, 0) + eps) / (pa + eps)), -1, 1); });
+  const ef = (E, N) => { let s = 0, k = 0; for(let i = 0; i < pts.length; i++){ const q = Math.exp(-Math.hypot(E - pts[i].s.E, N - pts[i].s.N) / SAM_LAM); s += q * res[i]; k += q; } return Math.pow(10, s / (SAM_K0 + k)); };
+  const fit = pts.map((p, i) => {
+    const raw = fC.b[i] + fC.c * fC.a[i], upd = fC.b[i] + fC.c * fC.a[i] * ef(p.s.E, p.s.N);
+    const lr = p.nd ? (raw > p.v ? Math.log10(p.v / raw) : 0) : Math.log10(p.y / Math.max(raw, 1e-12));
+    return {idx:p.idx, id:p.s.id, med:p.med, v:p.v, nd:p.nd, model:raw, upd, lr, flag:Math.abs(lr) >= 1};
+  });
+  const cs = fR.map(f => f.c);
+  return {T, src, pts, fit, res, ef, cC:fC.c, edgeC:fC.edge, c:cs, w, ess:essOf(w), tau, rmse:Math.sqrt(fC.sse / pts.length),
+    bC:bg.soil != null ? bg.soil : D.C.bg, b:D.Rr.map(P => bg.soil != null ? bg.soil : P.bg), bD, bg, cLo:samWq(cs, w, 0.1), cHi:samWq(cs, w, 0.9),
+    nClear:pts.filter((p, i) => !p.nd && p.y >= 1.5 * fC.b[i]).length, frames:{}};
+}
+// candidate places: every second ring from 50 m out to 20 km, 36 directions (valley: along the axis, both ways)
+function samCands(D, I, src){
+  const out = [], vl = D.vl, j0 = AIR_R.findIndex(r => r >= SAM_RMIN);
+  const azs = vl ? [vl.az, (vl.az + 180) % 360] : Array.from({length:DEP_NA}, (_, k) => (k + 0.5) * 360 / DEP_NA);
+  for(let j = Math.max(2, j0); j < AIR_R.length; j += 2){
+    const rm = Math.sqrt(AIR_R[j - 1] * AIR_R[j]); if(rm > SAM_RMAX) break;
+    azs.forEach(az => { const a = az * Math.PI / 180, p = {E:src.E + rm * Math.sin(a), N:src.N + rm * Math.cos(a)}; p.r = rm; p.az = az; p.g = samGeo(D, I, p, src); if(p.g && p.g.wt) out.push(p); });
+  }
+  return out;
+}
+// best estimate, run values and the share of (weighted) runs above the limit at each candidate
+function samEval(D, K, cands, t, med, m){
+  const lim = samLim(D, m, med), n = D.Rr.length, bD = K ? K.bD : samBgDep(D.I, m);
+  const bOf = (P, i) => med === "dep" ? bD : K ? (i < 0 ? K.bC : K.b[i]) : P.bg, cOf = i => K ? (i < 0 ? K.cC : K.c[i]) : 1;
+  cands.forEach(c => {
+    const ef = K ? K.ef(c.E, c.N) : 1;
+    c.aC = cOf(-1) * ef * samAdd(D, D.C, c.g, med, t); c.bC = bOf(D.C, -1); c.tC = c.bC + c.aC;
+    const add = new Float64Array(n), tot = new Float64Array(n); let pe = 0;
+    for(let i = 0; i < n; i++){ add[i] = cOf(i) * ef * samAdd(D, D.Rr[i], c.g, med, t); tot[i] = bOf(D.Rr[i], i) + add[i]; if(lim && tot[i] > lim.v) pe += K ? K.w[i] : 1 / n; }
+    c.add = add; c.tot = tot; c.p = pe;
+  });
+  return lim;
+}
+const samPt = (c, kind, why, med) => ({E:Math.round(c.E), N:Math.round(c.N), med, kind, why});
+// first points, before any result: a reference place, the peak, the edges of the zone, and the sides
+function samFirst(D, I, m, src, n, med, taken){
+  if(med === "dep" && isPulse(I)) return {pts:[], err:"Deposition gauges measure a release that is still running; for a single event, sample the topsoil."};
+  const t = samYear(I), cands = samCands(D, I, src), lim = samEval(D, null, cands, t, med, m);
+  const unit = SAM_UNIT[med], q90 = c => Array.from(c.add).sort((a, b) => a - b)[Math.floor(c.add.length * 0.9)];
+  const near = cands.filter(c => c.r >= SAM_RMIN);
+  if(!near.length) return {pts:[], err:"No place to sample was found around the release point."};
+  // highest deposit; directions that tie (the prevailing-wind sector is flat) go to the one nearest the main wind direction
+  const aMax = Math.max(...near.map(c => c.aC)), mz = D.vl ? null : airMainDir(I);
+  const peak = near.filter(c => c.aC >= aMax * (1 - 1e-6)).reduce((a, c) => mz != null && angDiff(c.az, mz) < angDiff(a.az, mz) ? c : a);
+  if(!(peak.aC > 0)) return {pts:[], err:"The model puts no deposit on the ground around this source, so samples cannot show it."};
+  const bg = peak.bC > 0 ? peak.bC : peak.aC, picks = [], all = (taken || []).slice(), notes = [];
+  if(!D.vl && mz == null && near.filter(c => Math.abs(c.r - peak.r) < 1e-6).every(c => c.aC >= peak.aC * (1 - 1e-6))) notes.push("No prevailing wind is set (Air & surface tab, or import a station year), so every direction gets the same and the plan starts towards the north.");
+  const add = (c, kind, why) => { if(!c) return; const p = samPt(c, kind, why, med); picks.push(p); all.push(p); };
+  const free = c => samFree(c, all, src);
+  const az0 = peak.az, same = c => angDiff(c.az, az0) < 1e-6, opp = c => D.vl ? angDiff(c.az, az0) > 90 : angDiff(c.az, az0) >= 135;
+  // reference: against the wind, where 90% of the runs add less than 2% of the background (nearest first, then most opposite)
+  const oppC = cands.filter(c => opp(c) && c.r >= Math.max(100, peak.r) && c.r <= SAM_RREF).sort((a, b) => a.r - b.r || angDiff(b.az, az0) - angDiff(a.az, az0));
+  let ref = oppC.find(c => q90(c) < 0.02 * bg);
+  if(!ref && oppC.length){ ref = oppC.reduce((a, c) => q90(c) < q90(a) * (1 - 1e-9) ? c : a, oppC[0]);
+    notes.push(`No place within ${fmt(SAM_RREF / 1000)} km is free of the release in all runs; the reference point is where it adds least (up to ${fmt(Math.ceil(q90(ref) / bg * 100))}% of the background).${D.vl ? " In a valley the plume stays on the valley floor: a side valley, or the valley side above the plume, makes a better reference." : ""}`); }
+  add(ref, "ref", ref ? `${fmt(Math.round(ref.r / 10) * 10)} m ${compass(ref.az)} of the source, where the release adds less than ${q90(ref) < 0.02 * bg ? "2" : fmt(Math.ceil(q90(ref) / bg * 100))}% to the background in 90% of the runs. It gives the natural background of this soil: choose a spot with the same soil and use.` : "");
+  const pkFree = free(peak);
+  add(pkFree ? peak : null, "peak", `Highest deposit: about ${fmt(peak.tC)} ${unit} expected, ${fmt(Math.round(peak.r))} m ${compass(peak.az)} of the source. It shows whether the release is there at all, and how big it is.`);
+  if(!pkFree) notes.push("The peak lies on a point you already have.");
+  const line = cands.filter(c => same(c) && c.r > peak.r && free(c));
+  const argmin = (arr, f) => arr.reduce((a, c) => !a || f(c) < f(a) ? c : a, null);
+  let e1 = null, e2 = null;
+  if(lim && Math.max(peak.p, ...line.map(c => c.p)) >= 0.1){
+    if(peak.p >= 0.5){
+      e1 = argmin(line, c => Math.abs(c.p - 0.5));
+      add(e1, "edge", e1 ? `Edge of the zone above the ${lim.name} (${fmt(lim.v)} ${unit}): half of the runs are above here. It decides how far removal or cover must reach.` : "");
+      const l2 = line.filter(c => !e1 || c.r > e1.r); e2 = argmin(l2.filter(free), c => Math.abs(c.p - 0.1));
+      add(e2, "edge", e2 ? `Outer edge: 1 run in 10 is above the ${lim.name} here. Below it here means the zone ends before this point.` : "");
+    } else {
+      e1 = argmin(line, c => Math.abs(c.p - 0.1));
+      add(e1, "edge", e1 ? `Outer edge: 1 run in 10 is above the ${lim.name} (${fmt(lim.v)} ${unit}) here.` : "");
+    }
+  }
+  if(!e1){
+    e1 = argmin(line, c => Math.abs(Math.log((c.aC + 1e-30) / (0.3 * peak.aC))));
+    add(e1, "grad", e1 ? `The deposit has dropped to about a third of the peak here. It shows how fast it falls with distance.` : "");
+  }
+  if(!e2){
+    const target = peak.aC >= bg ? 0.1 * bg : 0.1 * peak.aC, l2 = line.filter(c => (!e1 || c.r > e1.r) && free(c));
+    e2 = argmin(l2, c => Math.abs(Math.log((c.aC + 1e-30) / target)));
+    add(e2, "grad", e2 ? (peak.aC >= bg ? "The release adds about 10% to the background here: about as far as samples can show it." : "About a tenth of the peak: the far end of the deposit.") : "");
+  }
+  if(peak.aC < 0.1 * bg) notes.push(med === "soil" ? "Even at the peak the model expects less than 10% above the background, so topsoil samples will hardly show this release. Deposition gauges are more sensitive." : "Even at the peak the model expects less than 10% above the background deposition.");
+  // sides: across the main direction (valley: the other way along the valley)
+  const rs = e1 ? Math.sqrt(peak.r * e1.r) : peak.r * 1.5;
+  const sideAt = (az, r) => argmin(cands.filter(c => angDiff(c.az, az) < 1e-6 + 360 / DEP_NA / 2 && free(c)), c => Math.abs(Math.log(c.r / r)));
+  if(D.vl){
+    const o = (az0 + 180) % 360, s1 = sideAt(o, e1 ? e1.r : rs);
+    add(s1, "side", s1 ? `The other way along the valley (${compass(o)}): checks the share of hours with wind ${angDiff(o, D.vl.az) < 1 ? "up" : "down"} the valley.` : "");
+    const s2 = sideAt(o, peak.r); add(s2, "side", s2 ? "Near the source on the other side: shows whether it gets less, as the wind shares say." : "");
+  } else {
+    [90, -90].forEach(d => { const az = (az0 + d + 360) % 360, s = sideAt(az, rs); add(s, "side", s ? `Beside the main direction (${compass(az)}): shows how wide the deposit spreads.` : ""); });
+  }
+  // order of importance (reference, peak, first edge, first side, then the rest); then fill with the places where the runs disagree most
+  const by = k => picks.filter(p => k.includes(p.kind)), r1 = by(["edge", "grad"]), r2 = by(["side"]);
+  const out = [...by(["ref"]), ...by(["peak"]), ...r1.slice(0, 1), ...r2.slice(0, 1), ...r1.slice(1), ...r2.slice(1)];
+  let pts = out.slice(0, n);
+  if(pts.length < n){
+    const nx = samPick(D, null, cands, lim, n - pts.length, (taken || []).concat(pts), src, med, true);
+    pts = pts.concat(nx.map(p => Object.assign(p, {kind:"more"})));
+  }
+  return {pts, notes, peak:{E:peak.E, N:peak.N, r:peak.r, az:peak.az, v:peak.tC}, lim, t};
+}
+// greedy choice of the places that decide most: chance near 50% of being above the limit (no limit: widest spread of the runs)
+// fill: also take places where the runs disagree on the amount, to make up the number asked for (first plan)
+function samPick(D, K, cands, lim, n, taken, src, med, fill){
+  const w = K ? K.w : null, nR = D.Rr.length, out = [], all = taken.slice();
+  cands.forEach(c => {
+    let mu = 0, sw = 0; for(let i = 0; i < nR; i++){ const wi = w ? w[i] : 1 / nR, l = Math.log10(Math.max(c.tot[i], 1e-12)); mu += wi * l; sw += wi; } mu /= sw;
+    let v = 0; for(let i = 0; i < nR; i++){ const wi = w ? w[i] : 1 / nR, l = Math.log10(Math.max(c.tot[i], 1e-12)); v += wi * (l - mu) * (l - mu); }
+    c.sc2 = Math.min(1, Math.sqrt(v / sw) / SAM_SIG) * Math.min(1, c.aC / (0.1 * (c.bC > 0 ? c.bC : c.aC || 1)));
+    c.sc = lim ? 4 * c.p * (1 - c.p) : c.sc2;
+  });
+  const take = (list, why) => { for(const c of list){ if(out.length >= n) break; if(!samFree(c, all, src)) continue; const p = samPt(c, "next", why(c), med); out.push(p); all.push(p); } };
+  take(cands.filter(c => c.sc >= (lim ? 0.36 : 0.5)).sort((a, b) => b.sc - a.sc), c => lim ? `${fmtPct(c.p)} of the ${K ? "updated " : ""}runs put this place above the ${lim.name}: a result here decides whether it belongs to the zone.` : `The ${K ? "updated " : ""}runs disagree most here (best estimate ${fmt(c.tC)} ${SAM_UNIT[med]}).`);
+  if(fill && out.length < n) take(cands.filter(c => c.sc2 >= 0.05).sort((a, b) => b.sc2 - a.sc2), c => `The runs disagree most on how much arrives here (best estimate ${fmt(c.tC)} ${SAM_UNIT[med]}): it narrows down the release.`);
+  return out;
+}
+// next points after results: candidates evaluated with the updated runs
+function samNext(D, K, I, m, src, n, med, taken){
+  if(med === "dep" && isPulse(I)) return {pts:[], settled:false, err:"Deposition gauges measure a release that is still running."};
+  const t = samYear(I), cands = samCands(D, I, src), lim = samEval(D, K, cands, t, med, m);
+  const pts = samPick(D, K, cands, lim, n, taken || [], src, med);
+  const maxSc = cands.reduce((a, c) => Math.max(a, c.sc || 0), 0);
+  return {pts, settled:!pts.length, lim, maxSc};
+}
+// source search: every grid place around the samples as the source, each with its best release; probability from the misfit
+function samSource(D, I, m, samples){
+  const T = samYear(I), pts = samPts(D, I, m, samples, null);
+  if(pts.length < 4) return {err:"need", n:pts.length, clear:0};
+  const bg = samBg(I, m, pts), b = pts.map(p => p.med === "dep" ? (bg.dep != null ? bg.dep : bg.depIn) : (bg.soil != null ? bg.soil : D.C.bg));
+  const y = pts.map(p => p.y), clear = pts.filter((p, i) => !p.nd && p.y >= 1.5 * b[i]).length;
+  if(clear < 2) return {err:"clear", n:pts.length, clear};
+  const Es = pts.map(p => p.s.E), Ns = pts.map(p => p.s.N), E0 = Math.min(...Es), E1 = Math.max(...Es), N0 = Math.min(...Ns), N1 = Math.max(...Ns);
+  const span = Math.max(E1 - E0, N1 - N0, 500), half = span / 2 + Math.max(1000, 0.5 * span), cx = (E0 + E1) / 2, cy = (N0 + N1) / 2, NG = SAM_NG, step = 2 * half / (NG - 1);
+  const cells = [];
+  for(let jy = 0; jy < NG; jy++) for(let ix = 0; ix < NG; ix++){
+    const s = {E:cx - half + ix * step, N:cy - half + jy * step};
+    const a = pts.map(p => samAdd(D, D.C, samGeo(D, I, p.s, s), p.med, T)), f = samFit(y, b, a, SAM_CS);
+    cells.push({E:s.E, N:s.N, ix, jy, c:f.c, sse:f.sse, flat:!!f.flat});
+  }
+  const s0 = Math.min(...cells.map(c => c.sse));
+  let sw = 0; cells.forEach(c => { c.w = c.flat ? 0 : Math.exp(-(c.sse - s0) / (2 * SAM_SIG * SAM_SIG)); sw += c.w; });
+  if(!(sw > 0)) return {err:"flat", n:pts.length, clear};
+  cells.forEach(c => { c.w /= sw; });
+  const ord = cells.slice().sort((a, b) => b.w - a.w); let cum = 0;
+  ord.forEach(c => { c.z = cum < 0.5 ? 50 : cum < 0.9 ? 90 : 0; cum += c.w; });
+  const best = ord[0], top = ord.filter(c => c.z);
+  const rel = best.c * I.amount, cTop = top.map(c => c.c), wTop = top.map(c => c.w), wS = wTop.reduce((a, v) => a + v, 0);
+  return {E:Math.round(best.E), N:Math.round(best.N), c:best.c, release:rel, cLo:samWq(cTop, wTop.map(v => v / wS), 0.05), cHi:samWq(cTop, wTop.map(v => v / wS), 0.95),
+    rmse:Math.sqrt(best.sse / pts.length), n:pts.length, clear, step, NG, cx, cy, half, cells, top,
+    A50:top.filter(c => c.z === 50).length * step * step, A90:top.length * step * step,
+    edge:best.ix === 0 || best.jy === 0 || best.ix === NG - 1 || best.jy === NG - 1, T, med:pts.map(p => p.med)};
+}
+// three places that tell the likely source places apart best: where their predictions disagree most
+function samSrcNext(D, I, m, S0, samples, med, n){
+  const T = samYear(I), top = S0.top.slice(0, 120), sw = top.reduce((a, c) => a + c.w, 0), bgs = samBg(I, m, samPts(D, I, m, samples, null));
+  const b = med === "dep" ? (bgs.dep != null ? bgs.dep : bgs.depIn) : (bgs.soil != null ? bgs.soil : D.C.bg);
+  const NT = 15, h = 2 * S0.half / (NT - 1), cand = [];
+  for(let jy = 0; jy < NT; jy++) for(let ix = 0; ix < NT; ix++){
+    const p = {E:S0.cx - S0.half + ix * h, N:S0.cy - S0.half + jy * h};
+    if((samples || []).some(s => Math.hypot(s.E - p.E, s.N - p.N) < h)) continue;
+    let mu = 0; const L = top.map(c => { const l = Math.log10(Math.max(b + c.c * samAdd(D, D.C, samGeo(D, I, p, c), med, T), 1e-12)); mu += c.w * l; return l; }); mu /= sw;
+    let v = 0; top.forEach((c, i) => { v += c.w * (L[i] - mu) * (L[i] - mu); }); p.sc = v / sw; cand.push(p);
+  }
+  cand.sort((a, c) => c.sc - a.sc);
+  const out = [];
+  for(const p of cand){ if(out.length >= n || p.sc < 0.01) break; if(out.every(q => Math.hypot(q.E - p.E, q.N - p.N) >= 2 * h)) out.push({E:Math.round(p.E), N:Math.round(p.N), med, kind:"src", why:`The likely source places disagree most about this spot (spread ${fmt(Math.pow(10, Math.sqrt(p.sc)))}×): a result here tells them apart.`}); }
+  return out;
+}
+// coordinates from a table: LV95, LV03 or WGS 84 (latitude/longitude columns named so); metals in wide or long form
+function samImport(text, defMed){
+  const lines = String(text || "").replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim());
+  if(lines.length < 2) return {err:"The table needs a header row and at least one row of results."};
+  const d = [";", "\t", ","].map(c => [c, (lines[0].match(new RegExp(c === "\t" ? "\\t" : c, "g")) || []).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = lines.map(l => impSplit(l, d)), head = rows[0], body = rows.slice(1), nc = head.length;
+  const decComma = d !== "," && body.some(r => r.some(x => /^-?\d+,\d+$/.test(String(x).trim())));
+  const numAt = (r, k) => { const v = impNum(r[k], decComma); return v ? v.v : null; };
+  const share = (k, lo, hi) => { let a = 0, t = 0; body.forEach(r => { const v = numAt(r, k); if(v != null){ t++; if(v >= lo && v <= hi) a++; } }); return t ? a / body.length : 0; };
+  const find = (lo, hi, not) => { for(let k = 0; k < nc; k++) if(k !== not && share(k, lo, hi) >= 0.9) return k; return -1; };
+  let kE = find(2.48e6, 2.84e6), kN = find(1.07e6, 1.30e6, kE), sys = "LV95";
+  if(kE < 0 || kN < 0){ kE = find(480000, 840000); kN = find(70000, 300000, kE); sys = "LV03"; }
+  if(kE < 0 || kN < 0){
+    kN = head.findIndex(h => /^(lat|latitude|breite|wgs.?84.?n|y_wgs)/i.test(h)); kE = head.findIndex(h => /^(lon|lng|long|longitude|länge|laenge|wgs.?84.?e|x_wgs)/i.test(h)); sys = "WGS 84";
+    if(kE < 0 || kN < 0 || share(kN, 45.7, 47.9) < 0.9 || share(kE, 5.8, 10.6) < 0.9) return {err:"No coordinate columns found. Use Swiss coordinates (LV95 E 2,480,000–2,840,000 and N 1,070,000–1,300,000, or LV03), or columns named lat and lon."};
+  }
+  const kId = head.findIndex(h => /^(id|name|nr\.?|no\.?|#|probe|sample|messstelle|punkt|point|site|station|ort|lieu)/i.test(h.trim()));
+  const kMed = head.findIndex(h => /^(medium|matrix|typ|type|art|sample type|probenart)/i.test(h.trim()));
+  const medOf = (s, unit) => { const x = String(s || "").toLowerCase(); if(/dep|bergerhoff|staub|niederschlag|gauge|retomb/.test(x)) return "dep"; if(/soil|boden|sol|top|erde/.test(x)) return "soil"; if(/m²|m2/.test(unit || "")) return "dep"; if(/kg/.test(unit || "")) return "soil"; return defMed === "dep" ? "dep" : "soil"; };
+  const xy = r => { let E = numAt(r, kE), N = numAt(r, kN); if(E == null || N == null) return null; if(sys === "LV03"){ E += 2e6; N += 1e6; } else if(sys === "WGS 84"){ const p = wgsToLv95(N, E); E = p.E; N = p.N; } return {E:Math.round(E), N:Math.round(N)}; };
+  const used = new Set([kE, kN, kId, kMed]);
+  // long form: a column of metal names and one of values
+  const kPar = head.findIndex((h, k) => !used.has(k) && body.filter(r => impMetal(r[k])).length >= 0.5 * body.length);
+  const out = new Map(); let nRows = 0, nVal = 0;
+  const put = (r, m, raw, unit) => {
+    const p = xy(r); if(!p) return; const v = impNum(raw, decComma); if(!v || !(v.v > 0)) return;
+    const id = kId >= 0 && String(r[kId]).trim() ? String(r[kId]).trim().slice(0, 20) : `${p.E},${p.N}`, med = medOf(kMed >= 0 ? r[kMed] : "", unit);
+    const key = id + "|" + med; if(!out.has(key)) out.set(key, {id:kId >= 0 && String(r[kId]).trim() ? id : "", E:p.E, N:p.N, med, vals:{}, nd:{}});
+    const s = out.get(key), cv = unit ? impConv(v.v, unit, med) : v.v; if(cv == null) return;
+    s.vals[m] = cv; if(v.nd) s.nd[m] = true; else delete s.nd[m]; nVal++;
+  };
+  if(kPar >= 0){
+    const kVal = head.findIndex((h, k) => !used.has(k) && k !== kPar && /wert|value|result|valeur|messwert|konz|conc/i.test(h)), kU = head.findIndex((h, k) => !used.has(k) && /einheit|unit|unité|unite/i.test(h));
+    if(kVal < 0) return {err:"The table lists metals in a column, but no column of values (named Wert, value or result) was found."};
+    body.forEach(r => { const mm = impMetal(r[kPar]); if(!mm || mm.sp) return; nRows++; put(r, mm.m, r[kVal], kU >= 0 ? impUnitOf(r[kU]) : impUnitOf(head[kVal])); });
+  } else {
+    const mc = head.map((h, k) => used.has(k) ? null : impMetal(h)).map((x, k) => x && !x.sp ? {k, m:x.m, unit:impUnitOf(head[k])} : null).filter(Boolean);
+    if(!mc.length) return {err:"No metal columns found. Name them by symbol or name (Pb, Blei, lead; optionally with the unit, e.g. Pb (mg/kg))."};
+    body.forEach(r => { nRows++; mc.forEach(c => put(r, c.m, r[c.k], c.unit)); });
+  }
+  const pts = [...out.values()].filter(s => Object.keys(s.vals).length);
+  if(!pts.length) return {err:"No results with coordinates were found in the table."};
+  return {pts, sys, nRows, nVal};
+}
+// inputs for the scripting API: a release to air with its runs (sets S and INP; the caller restores them)
+function samApiSetup(metal, inputs){
+  S.metal = metal; S.water = "base";
+  INP = Object.assign(freshInputs(PRESETS[(inputs || {}).preset] ? inputs.preset : "plateau"), clone(inputs || {}), {medium:"air"});
+  if(!FORMS[metal].some(f => f.id === INP.form)) INP.form = FORMS[metal][0].id;
+  applyLadder(INP); applyDerived(INP);
+  INP.samples = samSanitize(INP.samples);
+  return depBuild(INP, metal, compute().MC);
+}
+function samSanitize(a){
+  if(!Array.isArray(a)) return [];
+  return a.filter(x => x && isFinite(Number(x.E)) && isFinite(Number(x.N)) && Number(x.E) > 2.4e6 && Number(x.E) < 2.9e6 && Number(x.N) > 1.0e6 && Number(x.N) < 1.35e6).slice(0, 200).map((x, i) => {
+    const vals = {}, nd = {};
+    MLIST.forEach(mm => { const v = x.vals ? Number(x.vals[mm]) : NaN; if(x.vals && x.vals[mm] !== "" && x.vals[mm] != null && isFinite(v) && v > 0){ vals[mm] = v; if(x.nd && x.nd[mm]) nd[mm] = true; } });
+    return {id:String(x.id == null ? "" : x.id).slice(0, 20) || String(i + 1), E:Math.round(Number(x.E)), N:Math.round(Number(x.N)), med:x.med === "dep" ? "dep" : "soil", kind:SAM_KIND[x.kind] ? x.kind : "user",
+      why:String(x.why || "").slice(0, 300), round:clamp(Math.round(Number(x.round) || 0), 0, 99), vals, nd};
+  });
 }
 function drawSpread(){
   if(!SP.map || !RES) return;
@@ -4360,6 +4723,7 @@ function drawSpread(){
   const crit = cssVar("--crit"), warn = cssVar("--warn"), ink = cssVar("--ink"), water = cssVar("--water-deep"), soilC = cssVar("--soil");
   const fit = [toLL(s.E, s.N)];
   let f = null;
+  const K = I.medium === "air" && SP.samView !== "model" ? samCondCur() : null;     // 0.26.0: zones updated with measured samples
   // source area, drawn aligned with the flow so it lines up with the plume
   const dir = gwDirection(), th = (dir ? dir.az : 0) * Math.PI / 180, fE = Math.sin(th), fN = Math.cos(th);
   const ser = RES.ser.find(p => p.t === t), Ms = I.depthMix / 100 * I.rhob * 1000;
@@ -4381,7 +4745,7 @@ function drawSpread(){
     else shape = LF.polygon([corner(-h, -h), corner(h, -h), corner(h, h), corner(-h, h)], {renderer:SP.canvas, color:col, weight:2, fillColor:col, fillOpacity:0.35});
     shape.bindTooltip(`${air ? "Deposition footprint (average)" : I.medium === "road" ? `Roadside strip, ${ROAD_STRIP} m on each side` : "Source area"} · topsoil ${fmt(conc)} mg/kg`).addTo(SP.draw);
     if(air){
-      const df = depFrame(t);
+      const df = depFrame(t, K);
       if(df && df.cells.length){
         const q = (r, a) => toLL(s.E + r * Math.sin(a * Math.PI / 180), s.N + r * Math.cos(a * Math.PI / 180)), da = 360 / DEP_NA;
         const strip = (r0, r1, az) => { const vl = df.vl, a = az * Math.PI / 180, eE = Math.sin(a), eN = Math.cos(a), w = valleyW(vl, Math.sqrt(Math.max(r0, 1) * r1)) / 2;
@@ -4394,7 +4758,7 @@ function drawSpread(){
         if(qb.length) LF.polygon(qb, {renderer:SP.canvas, stroke:false, fillColor:crit, fillOpacity:0.6, interactive:false}).addTo(SP.draw);
         const rr = Math.max(df.rP, 100); fit.push(toLL(s.E + rr, s.N + rr), toLL(s.E - rr, s.N - rr));
       }
-      soilTxt.dep = df;
+      soilTxt.dep = df; soilTxt.K = K;
     }
     if(air){ const r = Math.sqrt(A / Math.PI); fit.push(toLL(s.E + r, s.N + r), toLL(s.E - r, s.N - r)); }
     soilTxt = Object.assign(soilTxt || {}, {conc, ss, A});
@@ -4435,11 +4799,293 @@ function drawSpread(){
     else if(mz != null) arrow(mz, wl, wst);
   }
   if(T && $("#spTerrDir").checked) arrow(T.planeAz, alen * 0.8, {color:dirC, opacity:0.85, dashArray:"6 7"}, true);
-  const df0 = I.medium === "air" ? depFrame(FRAMES[FRAMES.length - 1]) : null;
+  const df0 = I.medium === "air" ? depFrame(FRAMES[FRAMES.length - 1], K) : null;
   const fk = `${Math.round(s.E)},${Math.round(s.N)},${dir ? Math.round(dir.az) : "-"},${c && c.ok ? Number((c.fitL || 0).toPrecision(1)) : 0},${I.medium},${df0 ? Number(df0.rP.toPrecision(1)) : 0}`;
   if(df0 && df0.rP > 0){ const rr = df0.rP * 1.1; fit.push(toLL(s.E + rr, s.N + rr), toLL(s.E - rr, s.N - rr)); }
+  if(I.medium === "air") samDraw(LF, fit);
   if(SP.fitKey !== fk){ SP.fitKey = fk; const b = LF.latLngBounds(fit); SP.map.fitBounds(b.pad(0.25), {maxZoom:16}); }
   renderSpreadAct(c, f, t, soilTxt);
+  renderSam();
+}
+// 0.26.0: the runs updated with the measured samples of the current metal, kept while nothing changes
+function samCondCur(){
+  const D = depSetup(); if(!D || !(INP.samples || []).length) return null;
+  const s = srcOf(), key = `${S.metal}|${samYear(INP)}|${Math.round(s.E)},${Math.round(s.N)}|${JSON.stringify(INP.samples)}`;
+  if(SP.samK && SP.samK.D === D && SP.samK.key === key) return SP.samK.K;
+  const K = samCond(D, INP, S.metal, INP.samples, s);
+  SP.samK = {D, key, K}; return K;
+}
+const samSrcKey = () => `${S.metal}|${samYear(INP)}|${JSON.stringify((INP.samples || []).filter(x => samVal(x, S.metal)).map(x => [x.E, x.N, x.med, x.kind === "ref", x.vals[S.metal], !!x.nd[S.metal]]))}`;
+// the search does not depend on the release point: it stays valid when only the point (or the sampling plan) changes
+const SAM_SIG_SKIP = new Set(["srcE", "srcN", "samples", "sampMed", "sampN1", "sampN2", "siteName", "slope", "slopeSrc"]);
+const samSig = () => JSON.stringify(INP, (k, v) => SAM_SIG_SKIP.has(k) ? undefined : v) + S.metal;
+const samSrcCur = () => {
+  const D = depSetup(), s = SP.srcS; if(!s || s.busy || !D || s.key !== samSrcKey()) return null;
+  if(s.D !== D){ if(s.sig !== samSig()) return null; s.D = D; }
+  return s.res;
+};
+// status of a sample for the current metal: planned, reference, above or below the Swiss value for its medium
+function samStatus(x, D, m, K){
+  // classes carry an s- prefix: plain names such as .ref are taken elsewhere on the page
+  const v = samVal(x, m); if(!v) return {cls:"s-plan", txt:"planned"};
+  const fl = K && K.fit.find(f => f.idx === INP.samples.indexOf(x));
+  if(x.kind === "ref") return {cls:"s-ref" + (fl && fl.flag ? " s-flag" : ""), v, txt:"reference"};
+  const lim = D ? samLim(D, m, x.med) : null;
+  const cls = !lim ? "meas" : v.nd ? (v.v <= lim.v ? "ok" : "meas") : v.v > lim.v ? "crit" : "ok";
+  return {cls:"s-" + cls + (fl && fl.flag ? " s-flag" : ""), v, lim, txt:!lim ? "measured" : cls === "crit" ? `above the ${lim.name}` : cls === "ok" ? `below the ${lim.name}` : "below detection"};
+}
+function samDraw(LF, fit){
+  const D = depSetup(), m = S.metal, K = samCondCur(), list = INP.samples || [], src = samSrcCur();
+  const lgS = document.getElementById("lgSam"), lgR = document.getElementById("lgSrc");
+  if(lgS) lgS.hidden = !list.length; if(lgR) lgR.hidden = !(src && SP.srcShow);
+  // likely source places: the 90% area light, the 50% area darker, the best place marked
+  if(src && SP.srcShow){
+    const col = cssVar("--srch"), h = src.step / 2, sq = c => [[toLL(c.E - h, c.N - h), toLL(c.E + h, c.N - h), toLL(c.E + h, c.N + h), toLL(c.E - h, c.N + h)]];
+    const z9 = src.top.filter(c => c.z === 90).map(sq), z5 = src.top.filter(c => c.z === 50).map(sq);
+    if(z9.length) LF.polygon(z9, {renderer:SP.canvas, stroke:false, fillColor:col, fillOpacity:0.16, interactive:false}).addTo(SP.draw);
+    if(z5.length) LF.polygon(z5, {renderer:SP.canvas, stroke:false, fillColor:col, fillOpacity:0.38, interactive:false}).addTo(SP.draw);
+    LF.marker(toLL(src.E, src.N), {icon:LF.divIcon({className:"sam-srcpin", html:"<span>✕</span>", iconSize:[22, 22], iconAnchor:[11, 11]}), keyboard:false})
+      .bindTooltip(`Most likely source: E ${src.E.toLocaleString("de-CH")}, N ${src.N.toLocaleString("de-CH")}`).addTo(SP.draw);
+    if(SP.samFit === "src"){ src.top.forEach(c => fit.push(toLL(c.E, c.N))); }
+  }
+  list.forEach((x, i) => {
+    const st = samStatus(x, D, m, K), u = SAM_UNIT[x.med];
+    const tip = `${esc(x.id)} · ${SAM_KIND[x.kind] || "Point"}${st.v ? ` · ${m} ${st.v.nd ? "below " + fmt(st.v.v) : fmt(st.v.v)} ${u}, ${st.txt}` : " · planned"}${x.med === "dep" ? " · deposition gauge" : ""}`;
+    LF.marker(toLL(x.E, x.N), {icon:LF.divIcon({className:`sam-pin ${st.cls}${x.kind === "next" || x.kind === "src" ? " s-nxt" : ""}`, html:`<span>${esc(String(x.id).slice(0, 4))}</span>`, iconSize:[24, 24], iconAnchor:[12, 12]}), keyboard:false, riseOnHover:true})
+      .bindTooltip(tip).on("click", () => { const el = document.getElementById("samv-" + i); if(el){ el.scrollIntoView({block:"nearest", behavior:reduceMotion ? "auto" : "smooth"}); el.focus({preventScroll:true}); } }).addTo(SP.draw);
+    if(SP.samFit === "pts") fit.push(toLL(x.E, x.N));
+  });
+  // a new plan or import resets the view once so all points are in sight
+  if(SP.samFit){ SP.samFit = ""; SP.fitKey = ""; }
+}
+// expected value at a point: best estimate, updated with the results if there are any
+function samPred(D, K, x, m){
+  const I = D.I; if(x.med === "dep" && isPulse(I)) return null;
+  const a = samAdd(D, D.C, samGeo(D, I, x, srcOf()), x.med, samYear(I)), f = K ? K.cC * K.ef(x.E, x.N) : 1;
+  return (x.med === "dep" ? (K ? K.bD : samBgDep(I, m)) : (K ? K.bC : D.C.bg)) + f * a;
+}
+const samNextId = () => (INP.samples || []).reduce((a, x) => Math.max(a, /^\d+$/.test(x.id) ? Number(x.id) : 0), 0) + 1;
+const samNew = (p, round) => ({id:String(samNextId()), E:p.E, N:p.N, med:p.med, kind:p.kind, why:p.why, round, vals:{}, nd:{}});
+const samHasVal = x => Object.keys(x.vals || {}).length > 0;
+const samArea = A => A >= 1e6 ? `${fmt(A / 1e6)} km²` : `${fmt(A / 1e4)} ha`;
+const samMisfitTxt = r => { const f = Math.pow(10, r); return f < 1.1 ? "Results and model agree within 10%." : `Results and model typically differ by a factor ${fmt(f)}.`; };
+function samHTML(D){
+  const I = INP, m = S.metal, list = I.samples || [], K = samCondCur(), pulse = isPulse(I), mName = METALS[m].name.toLowerCase(), u0 = pulse ? "kg" : "kg/yr";
+  const nM = list.filter(x => samVal(x, m)).length, def = fmt(samYear(Object.assign({}, I, {sampT:""})));
+  let h = `<div class="sam-hd"><h4 id="samTitle">Where to sample, and where the source is</h4>
+    <p>CHemTrace places the first sampling points on the map. Enter the results: the zones update and the next points are proposed. With four results or more it can also search for the source.</p></div>
+    <div class="sam-ctl">
+      <div class="ctl"><label class="ctl-label" for="samMed">Samples</label><select id="samMed"><option value="soil"${I.sampMed !== "dep" ? " selected" : ""}>Topsoil, 0–${fmt(I.depthMix)} cm (mg/kg)</option><option value="dep"${I.sampMed === "dep" ? " selected" : ""}${pulse ? " disabled" : ""}>Deposition gauges, Bergerhoff (µg/(m²·d))</option></select></div>
+      <div class="ctl"><label class="ctl-label" for="samT">Years of release before sampling</label><input type="number" id="samT" min="0.1" max="1000" step="any" inputmode="decimal" value="${I.sampT === "" || I.sampT == null ? "" : I.sampT}" placeholder="${def}"></div>
+      <div class="ctl"><label class="ctl-label" for="samN1">First points</label><input type="number" id="samN1" min="3" max="12" step="1" value="${I.sampN1}"></div>
+      <div class="ctl"><label class="ctl-label" for="samN2">Next points per round</label><input type="number" id="samN2" min="1" max="10" step="1" value="${I.sampN2}"></div>
+    </div>
+    <div class="sam-btns">
+      <button type="button" class="btn sm" data-sa="plan">${list.some(x => x.kind !== "user") ? "Plan first points again" : "Plan first points"}</button>
+      <button type="button" class="btn sm" data-sa="next"${nM ? "" : " disabled"}>Suggest next points</button>
+      <button type="button" class="btn ghost sm" id="samPick" data-sa="pick" aria-pressed="${SP.mode === "sam"}">${SP.mode === "sam" ? "Done adding points" : "Add points on the map"}</button>
+      <button type="button" class="btn ghost sm" data-sa="imp">Import results…</button><input type="file" id="samFile" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden>
+      <button type="button" class="btn ghost sm" data-sa="exp"${list.length ? "" : " disabled"}>Export CSV</button>
+      <button type="button" class="btn ghost sm" data-sa="clear"${list.length ? "" : " disabled"}>Remove all points</button>
+    </div>
+    <details class="sam-paste"><summary>Paste results from a spreadsheet</summary><textarea id="samPaste" rows="4" spellcheck="false" placeholder="Point;E;N;Pb (mg/kg)&#10;A1;2612950;1214990;48&#10;A2;2613400;1215300;&lt;5"></textarea><button type="button" class="btn ghost sm" data-sa="paste">Read the table</button></details>
+    <p class="sam-msg" id="samMsg" role="status">${esc(SP.samMsg || "")}</p>`;
+  if(!list.length) h += `<p class="sam-empty">No points yet. <b>Plan first points</b> puts them where they tell most; you can also add your own on the map or import earlier results with coordinates.</p>`;
+  else {
+    const rows = list.map((x, i) => {
+      const st = samStatus(x, D, m, K), v = samVal(x, m), fl = K && K.fit.find(f => f.idx === i), u = SAM_UNIT[x.med];
+      let ex = "–";
+      if(fl) ex = `${fmt(fl.upd)}${fl.flag ? ` <span class="pill check" title="Result and model differ by a factor 10 or more">${fl.lr > 0 ? fmt(Math.pow(10, fl.lr)) + "× above" : fmt(Math.pow(10, -fl.lr)) + "× below"}</span>` : ""}`;
+      else { const p = samPred(D, K, x, m); if(p != null) ex = fmt(p); }
+      const val = v ? (v.nd ? "<" : "") + v.v : "";
+      // the result comes first after the number, so it stays in view on a phone
+      return `<tr><td><span class="sam-no ${st.cls}${x.kind === "next" || x.kind === "src" ? " s-nxt" : ""}">${esc(x.id)}</span></td>
+        <td class="sam-v"><input type="text" inputmode="decimal" id="samv-${i}" data-sv="${i}" value="${esc(val)}" aria-label="${esc(METALS[m].name)} at point ${esc(x.id)}, ${u}"><span class="u">${u}</span></td>
+        <td class="num">${ex}</td>
+        <td class="sam-why"><b>${SAM_KIND[x.kind] || "Point"}</b>${x.round > 1 ? ` <span class="mini">round ${x.round}</span>` : ""}<small>${esc(x.why)}</small></td>
+        <td><input type="text" inputmode="numeric" id="same-${i}" data-se="${i}" value="${x.E}" aria-label="E coordinate of point ${esc(x.id)}"></td>
+        <td><input type="text" inputmode="numeric" id="samn-${i}" data-sn="${i}" value="${x.N}" aria-label="N coordinate of point ${esc(x.id)}"></td>
+        <td><select id="samm-${i}" data-sm="${i}" aria-label="Sample type at point ${esc(x.id)}"><option value="soil"${x.med !== "dep" ? " selected" : ""}>Topsoil</option><option value="dep"${x.med === "dep" ? " selected" : ""}${pulse ? " disabled" : ""}>Gauge</option></select></td>
+        <td><button type="button" class="sam-x" id="samx-${i}" data-sdel="${i}" aria-label="Remove point ${esc(x.id)}">×</button></td></tr>`;
+    }).join("");
+    h += `<div class="tbl-wrap"><table class="sam-tbl"><thead><tr><th>Point</th><th>${esc(m)} result</th><th>Expected</th><th>What and why</th><th>E (LV95)</th><th>N (LV95)</th><th>Sample</th><th><span class="sr-only">Remove</span></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="mini sam-hint">Results: a number, or &lt;5 for below a detection limit of 5; Enter moves to the next point. Expected: best estimate at the point${K ? ", updated with your results" : ""}. Coordinates also accept LV03.</p>`;
+  }
+  // what the results say
+  if(K){
+    const pl = K.pts.length > 1 ? "s" : "", flags = K.fit.filter(f => f.flag);
+    h += `<div class="sam-out"><p><b>Updated with ${K.pts.length} ${mName} result${pl}.</b> `;
+    if(K.bg.soil != null) h += `Topsoil background from your reference point${K.pts.filter(p => p.med === "soil" && p.s.kind === "ref").length > 1 ? "s" : ""}: ${fmt(K.bg.soil)} mg/kg (your input ${fmt(I.bg[m])}). `;
+    if(K.bg.dep != null) h += `Background deposition from your reference gauge${K.pts.filter(p => p.med === "dep" && p.s.kind === "ref").length > 1 ? "s" : ""}: ${fmt(K.bg.dep)} µg/(m²·d). `;
+    h += K.nClear ? `The release that fits best is about <b>${fmt(K.cC * I.amount)} ${u0}</b> (${fmt(K.cC)}× your input; 80% of the updated runs between ${fmt(K.cLo * I.amount)} and ${fmt(K.cHi * I.amount)}). ${samMisfitTxt(K.rmse)}</p>`
+      : `No result is clearly above the background yet (1.5× or more), so the release can only be bounded from above: about ${fmt(K.cHi * I.amount)} ${u0} or less in 90% of the updated runs.</p>`;
+    if(K.edgeC) h += `<p><span class="pill check">Check</span> The results are more than 1,000 times away from the model. Check the units, the release point and the inputs.</p>`;
+    if(flags.length) h += `<p><span class="pill check">Check</span> Point${flags.length > 1 ? "s" : ""} ${flags.map(f => esc(f.id)).join(", ")} differ${flags.length > 1 ? "" : "s"} from the model by a factor 10 or more. A second source, a local spot (ash, a path, a building) or a sampling or unit error is more likely than the model being that far off.</p>`;
+    h += `<div class="sam-view" role="radiogroup" aria-label="Zones on the map"><label><input type="radio" name="samView" value="upd"${SP.samView !== "model" ? " checked" : ""}> Zones updated with your results</label><label><input type="radio" name="samView" value="model"${SP.samView === "model" ? " checked" : ""}> Model only</label></div>`;
+    if(SP.samNote) h += `<p>${SP.samNote}</p>`;
+    h += `</div>`;
+  } else if(list.length) h += `<p class="mini">Enter ${mName} results in the table to update the map and get the next points.</p>`;
+  // source search
+  const S0 = samSrcCur(), busy = SP.srcS && SP.srcS.busy, nP = K ? K.pts.length : 0, nC = K ? K.nClear : 0;
+  h += `<div class="sam-src"><h5>Where is the source?</h5>`;
+  if(nP < 4 || nC < 2) h += `<p class="mini">Needs at least four ${mName} results, two of them clearly above the background (1.5× or more). Now: ${nP} result${nP === 1 ? "" : "s"}, ${nC} clearly above.</p>`;
+  else if(busy) h += `<p>Searching…</p>`;
+  else if(!S0 || S0.err) h += `<p>Every place on a ${SAM_NG} × ${SAM_NG} grid around your samples is tried as the source, each with the release that fits best; the misfit gives each place its probability.</p>${S0 && S0.err ? `<p><span class="pill check">Check</span> No place fits better than another: the results do not point to a source.</p>` : ""}<div class="sam-btns"><button type="button" class="btn sm" data-sa="srch">Search for the source</button></div>`;
+  else {
+    const s = srcOf(), d = Math.hypot(S0.E - s.E, S0.N - s.N), az = (Math.atan2(S0.E - s.E, S0.N - s.N) * 180 / Math.PI + 360) % 360;
+    h += `<p><b>Most likely at E ${S0.E.toLocaleString("de-CH")}, N ${S0.N.toLocaleString("de-CH")}</b>, ${d < S0.step ? "at the release point you entered" : `${fmt(Math.round(d / 10) * 10)} m ${compass(az)} of the release point you entered`}. Half of the probability lies in the dark area (${samArea(S0.A50)}), 90% in the light area (${samArea(S0.A90)}).</p>
+      <p>Release that fits there: about <b>${fmt(S0.release)} ${u0}</b> (${fmt(S0.cLo * I.amount)}–${fmt(S0.cHi * I.amount)} within the 90% area). ${samMisfitTxt(S0.rmse)}</p>
+      ${S0.edge ? `<p><span class="pill check">Check</span> The best place is on the edge of the searched area, so the source may lie further out. Add samples in that direction.</p>` : ""}
+      <p class="mini">It assumes the stack height, weather and particle sizes you entered: a source at another height puts its peak at another distance.</p>
+      <div class="sam-btns"><button type="button" class="btn sm" data-sa="srcuse">Use as release point</button><button type="button" class="btn ghost sm" data-sa="srcrel">Use the place and this release</button><button type="button" class="btn ghost sm" data-sa="srcpts">Add 3 points that narrow it down</button><button type="button" class="btn ghost sm" data-sa="srcshow" aria-pressed="${SP.srcShow}">${SP.srcShow ? "Hide on the map" : "Show on the map"}</button></div>`;
+  }
+  return h + `</div>`;
+}
+function renderSam(force){
+  const box = $("#sam"); if(!box || !INP) return;
+  samBind();
+  const I = INP, air = I.medium === "air", D = air ? depSetup() : null, s = srcOf();
+  const key = [air, S.metal, samYear(I), I.sampMed, I.sampN1, I.sampN2, I.depthMix, SP.mode, SP.samView, SP.samMsg, SP.samNote, SP.srcShow, Math.round(s.E), Math.round(s.N), SP.srcS ? (SP.srcS.busy ? "busy" : SP.srcS.key) : "", JSON.stringify(I.samples)].join("|");
+  if(!force && SP.samRK === key && SP.samRD === D) return;
+  SP.samRK = key; SP.samRD = D;
+  const ae = document.activeElement, fid = ae && box.contains(ae) && ae.id ? ae.id : null;
+  box.innerHTML = air && D ? samHTML(D) : `<div class="sam-hd"><h4 id="samTitle">Where to sample, and where the source is</h4><p class="mini">Sampling plans and the source search work for releases to air for now (topsoil and deposition gauges). Groundwater follows.</p></div>`;
+  if(fid){ const el = document.getElementById(fid); if(el) el.focus({preventScroll:true}); }
+}
+// put the map at the year nearest to the sampling time
+function samSyncFrame(){
+  const T = samYear(INP); let k = 0;
+  FRAMES.forEach((t, i) => { if(Math.abs(Math.log(t / T)) < Math.abs(Math.log(FRAMES[k] / T))) k = i; });
+  if(SP.playing) setSpreadPlay(false);
+  SP.frame = k; const sl = $("#spT"); if(sl) sl.value = k;
+  return FRAMES[k];
+}
+// samples do not change the model run: save, then redraw the map (zones, markers) and this panel
+function samChanged(){
+  saveAdv();
+  clearTimeout(SP.samTimer);
+  SP.samTimer = setTimeout(() => { if(SP.map && RES) drawSpread(); else renderSam(true); }, 0);
+}
+function samAddAt(E, N){
+  const id = String(samNextId());
+  INP.samples.push({id, E:Math.round(E), N:Math.round(N), med:INP.sampMed === "dep" && !isPulse(INP) ? "dep" : "soil", kind:"user", why:"Added by you on the map.", round:0, vals:{}, nd:{}});
+  SP.samMsg = `Point ${id} added. Enter its result in the table, or click the map again for more.`;
+  samChanged();
+}
+function samImportText(text, name){
+  const r = samImport(text, INP.sampMed);
+  if(r.err){ SP.samMsg = r.err; renderSam(true); return; }
+  let nNew = 0, nFill = 0;
+  r.pts.forEach(p => {
+    const near = x => Math.hypot(x.E - p.E, x.N - p.N);
+    // a result fills the point with the same name nearby, or a planned point without results within 30 m
+    let tgt = p.id ? INP.samples.find(x => x.id === p.id && near(x) <= 100) : null;
+    if(!tgt) tgt = INP.samples.filter(x => !samHasVal(x) && near(x) <= 30).sort((a, b) => near(a) - near(b))[0];
+    if(tgt){ Object.keys(p.vals).forEach(k => { tgt.vals[k] = p.vals[k]; if(p.nd[k]) tgt.nd[k] = true; else delete tgt.nd[k]; }); tgt.med = p.med; nFill++; return; }
+    const id = p.id && !INP.samples.some(x => x.id === p.id) ? p.id : String(samNextId());
+    INP.samples.push({id, E:p.E, N:p.N, med:p.med, kind:"user", why:`Imported from ${String(name || "the table").slice(0, 60)}.`, round:0, vals:p.vals, nd:p.nd}); nNew++;
+  });
+  INP.samples = samSanitize(INP.samples);
+  SP.samMsg = `Read ${r.nVal} result${r.nVal === 1 ? "" : "s"} (${r.sys} coordinates): ${nFill} filled existing point${nFill === 1 ? "" : "s"}, ${nNew} new.`;
+  SP.samFit = "pts"; samChanged();
+}
+function samCSV(){
+  const q = v => { const s = String(v == null ? "" : v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const head = ["point", "what", "E_LV95", "N_LV95", "lat", "lon", "medium", "unit", ...MLIST, "why"];
+  const rows = (INP.samples || []).map(x => { const w = lv95ToWgs(x.E, x.N);
+    return [x.id, SAM_KIND[x.kind] || "", x.E, x.N, w.lat.toFixed(6), w.lng.toFixed(6), x.med === "dep" ? "deposition gauge" : "topsoil", SAM_UNIT[x.med], ...MLIST.map(mm => x.vals[mm] != null ? (x.nd[mm] ? "<" : "") + x.vals[mm] : ""), x.why]; });
+  return [head, ...rows].map(r => r.map(q).join(";")).join("\r\n");
+}
+function samAction(a, b){
+  const I = INP, m = S.metal, D = depSetup(), src = srcOf();
+  if(a === "pick"){
+    SP.mode = SP.mode === "sam" ? "" : "sam"; const mp = $("#spMap2"); if(mp){ mp.classList.toggle("picking", SP.mode === "sam");
+      if(SP.mode){ const r = mp.getBoundingClientRect(); if(r.top < 0 || r.bottom > window.innerHeight) mp.scrollIntoView({block:"nearest", behavior:reduceMotion ? "auto" : "smooth"}); } }
+    SP.samMsg = SP.mode === "sam" ? "Click the map to add points; click Done adding points when finished." : SP.samMsg;
+    renderSpreadStatus(); renderSam(true); return;
+  }
+  if(a === "imp"){ const f = $("#samFile"); if(f) f.click(); return; }
+  if(a === "paste"){ const t = $("#samPaste"); if(t && t.value.trim()) samImportText(t.value, "the pasted table"); return; }
+  if(a === "exp"){ downloadText(`chemtrace_sampling_points.csv`, "﻿" + samCSV(), "text/csv"); return; }
+  if(a === "clear"){
+    if(b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "Click again to remove all"; setTimeout(() => { if(b.isConnected){ b.dataset.armed = ""; b.textContent = "Remove all points"; } }, 4000); return; }
+    INP.samples = []; SP.samMsg = "All points removed."; SP.samNote = ""; SP.srcS = null; samChanged(); return;
+  }
+  if(a === "srcshow"){ SP.srcShow = !SP.srcShow; samChanged(); return; }
+  if(!D) return;
+  if(a === "plan"){
+    const keep = I.samples.filter(x => x.kind === "user" || samHasVal(x)), r = samFirst(D, I, m, src, I.sampN1, I.sampMed === "dep" && !isPulse(I) ? "dep" : "soil", keep);
+    if(r.err){ SP.samMsg = r.err; renderSam(true); return; }
+    I.samples = keep; r.pts.forEach(p => I.samples.push(samNew(p, 1)));
+    const fy = samSyncFrame();
+    SP.samMsg = `${r.pts.length} points planned for sampling after ${fmt(samYear(I))} year${samYear(I) === 1 ? "" : "s"} of release; the map shows year ${fy}.${r.notes.length ? " " + r.notes.join(" ") : ""}`; SP.samNote = "";
+    SP.samFit = "pts"; samChanged(); return;
+  }
+  if(a === "next"){
+    const K = samCondCur(); if(!K){ SP.samMsg = `Enter ${METALS[m].name.toLowerCase()} results first.`; renderSam(true); return; }
+    I.samples = I.samples.filter(x => !((x.kind === "next" || x.kind === "src") && !samHasVal(x)));     // proposals not yet sampled are replaced
+    const round = I.samples.reduce((acc, x) => Math.max(acc, x.round || 1), 1) + 1;
+    const r = samNext(D, K, I, m, src, I.sampN2, I.sampMed === "dep" && !isPulse(I) ? "dep" : "soil", I.samples);
+    if(r.err){ SP.samMsg = r.err; samChanged(); return; }
+    r.pts.forEach(p => I.samples.push(samNew(p, round)));
+    SP.samNote = r.settled ? (r.lim ? `<span class="pill ok">Settled</span> Every place is now either below 10% or above 90% chance of being above the ${esc(r.lim.name)}: more points would hardly change the zones.` : `<span class="pill ok">Settled</span> The updated runs agree everywhere the release is measurable: more points would hardly change the picture.`) : "";
+    SP.samMsg = r.settled ? "No further points needed." : `${r.pts.length} next point${r.pts.length > 1 ? "s" : ""} added (round ${round}).`;
+    SP.samFit = r.pts.length ? "pts" : ""; samChanged(); return;
+  }
+  if(a === "srch"){
+    SP.srcS = {busy:true}; renderSam(true);
+    setTimeout(() => { const res = samSource(D, INP, S.metal, INP.samples); SP.srcS = {D, key:samSrcKey(), sig:samSig(), res}; SP.srcShow = true; if(!res.err) SP.samFit = "src"; samChanged(); }, 30);
+    return;
+  }
+  const S0 = samSrcCur(); if(!S0 || S0.err) return;
+  if(a === "srcuse" || a === "srcrel"){
+    I.srcE = S0.E; I.srcN = S0.N; if(a === "srcrel") I.amount = Number(S0.release.toPrecision(2));
+    SP.fitKey = ""; SP.samMsg = `Release point moved to the most likely place${a === "srcrel" ? ` and the release set to ${fmt(I.amount)} ${isPulse(I) ? "kg" : "kg/yr"}` : ""}. Read the site data there with “Fill inputs from the source's place” above the map.`;
+    renderForm(); refreshAll(); saveAdv(); return;
+  }
+  if(a === "srcpts"){
+    const pts = samSrcNext(D, I, m, S0, I.samples, I.sampMed === "dep" && !isPulse(I) ? "dep" : "soil", 3), round = I.samples.reduce((acc, x) => Math.max(acc, x.round || 1), 1) + 1;
+    pts.forEach(p => I.samples.push(samNew(p, round)));
+    SP.samMsg = pts.length ? `${pts.length} points added where the likely source places disagree most.` : "The likely source places agree everywhere around the samples: more points would hardly narrow it down.";
+    SP.samFit = "pts"; samChanged(); return;
+  }
+}
+function samBind(){
+  const box = $("#sam"); if(!box || box.dataset.bound) return; box.dataset.bound = "1";
+  box.addEventListener("click", e => {
+    const d = e.target.closest("button[data-sdel]");
+    if(d){ const i = Number(d.dataset.sdel), x = INP.samples[i]; if(x){ INP.samples.splice(i, 1); SP.samMsg = `Point ${x.id} removed.`; samChanged(); } return; }
+    const b = e.target.closest("button[data-sa]"); if(b && !b.disabled) samAction(b.dataset.sa, b);
+  });
+  // Enter in a result field moves to the next point's result
+  box.addEventListener("keydown", e => {
+    const el = e.target; if(e.key !== "Enter" || !el.dataset || el.dataset.sv == null) return;
+    e.preventDefault(); const nx = document.getElementById("samv-" + (Number(el.dataset.sv) + 1));
+    if(nx) nx.focus(); else el.blur();
+  });
+  box.addEventListener("change", e => {
+    const el = e.target, I = INP, m = S.metal;
+    if(el.id === "samFile"){ const f = el.files && el.files[0]; if(!f) return; f.text().then(t => samImportText(t, f.name)); el.value = ""; return; }
+    if(el.id === "samMed"){ I.sampMed = el.value === "dep" ? "dep" : "soil"; samChanged(); return; }
+    if(el.id === "samT"){ const v = Number(el.value); I.sampT = el.value !== "" && isFinite(v) && v > 0 && v <= 1000 ? v : ""; samSyncFrame(); samChanged(); return; }
+    if(el.id === "samN1" || el.id === "samN2"){ const k = el.id === "samN1" ? "sampN1" : "sampN2", [a, b] = k === "sampN1" ? [3, 12] : [1, 10], v = Math.round(Number(el.value)); I[k] = isFinite(v) ? clamp(v, a, b) : I[k]; samChanged(); return; }
+    if(el.name === "samView"){ SP.samView = el.value === "model" ? "model" : "upd"; samChanged(); return; }
+    const x = (k => k != null ? I.samples[Number(k)] : null)(el.dataset.sv ?? el.dataset.se ?? el.dataset.sn ?? el.dataset.sm);
+    if(!x) return;
+    if(el.dataset.sv != null){
+      const raw = el.value.trim();
+      if(!raw){ delete x.vals[m]; delete x.nd[m]; SP.samMsg = ""; samChanged(); return; }
+      const v = impNum(raw, false);
+      if(!v || !(v.v > 0)){ SP.samMsg = `Point ${x.id}: enter a number above 0, or <5 for below a detection limit of 5.`; renderSam(true); return; }
+      x.vals[m] = v.v; if(v.nd) x.nd[m] = true; else delete x.nd[m]; SP.samMsg = ""; samChanged(); return;
+    }
+    if(el.dataset.sm != null){ x.med = el.value === "dep" ? "dep" : "soil"; samChanged(); return; }
+    const k = el.dataset.se != null ? "E" : "N", v0 = impNum(el.value, false); let v = v0 ? v0.v : NaN;
+    if(k === "E" && v >= 480000 && v <= 840000) v += 2e6; if(k === "N" && v >= 70000 && v <= 300000) v += 1e6;     // LV03
+    const ok = k === "E" ? v > 2.4e6 && v < 2.9e6 : v > 1.0e6 && v < 1.35e6;
+    if(!ok){ SP.samMsg = `Point ${x.id}: ${k} must be a Swiss coordinate (LV95 ${k === "E" ? "2,480,000–2,840,000" : "1,070,000–1,300,000"}, or LV03).`; renderSam(true); return; }
+    x[k] = Math.round(v); SP.samMsg = ""; samChanged();
+  });
 }
 function renderSpreadAct(c, f, t, soilTxt){
   const I = INP, m = S.metal, T = SP.terrain, L = [], lim = spreadLimit(m), ser = RES.ser.find(p => p.t === t);
@@ -4451,6 +5097,8 @@ function renderSpreadAct(c, f, t, soilTxt){
     else L.push(`<b>Deposition:</b> no topsoil above the ${df.limName} (${fmt(df.lim)} mg/kg) at the best estimate by year ${t}.`);
     if(df.rP > df.rB * 1.2 + 10) L.push(`<b>Possibly above</b> (at least 10% of runs): up to ${fmt(Math.round(df.rP))} m. Measure bulk deposition there (Bergerhoff samplers) to narrow it down.`);
     if(I.windFrom === "" && !df.vl && airMainDir(I) == null) L.push("Set the prevailing wind (Air & surface tab), or import a station year, to see which side of the stack gets most.");
+    const K = soilTxt.K;
+    if(K) L.push(`<b>Updated with your ${K.pts.length} ${METALS[m].name.toLowerCase()} result${K.pts.length > 1 ? "s" : ""}:</b> the zones use the release that fits them best (about ${fmt(K.cC)}× your input) and what the model still misses near the samples. Choose <b>Model only</b> under “Where to sample” to compare.`);
   }
   if(soilTxt && soilTxt.conc != null){
     const st = soilTxt.ss, area = soilTxt.A >= 1e6 ? `${fmt(soilTxt.A / 1e6)} km²` : `${fmt(soilTxt.A)} m²`;
@@ -6159,6 +6807,31 @@ window.SMP = window.CHemTrace = Object.freeze({
       const hD = airMinH(INP, "Pb", ONES, "dep", 100 - bgD), atH = hD.kind === "ok" ? airAddedAt(Object.assign({}, INP, {stackH:hD.H}), "Pb", ONES).dep : NaN, belowH = hD.kind === "ok" ? airAddedAt(Object.assign({}, INP, {stackH:hD.H * 0.9}), "Pb", ONES).dep : NaN;
       ok("Air targets: the acceptable release scales with the room under the limit; the stack height found just meets it", Math.abs(aD.a / expD - 1) < 0.005 && (hD.kind !== "ok" || (atH <= 100 - bgD + 1e-9 && belowH > 100 - bgD)),
         `acceptable ${fmt(aD.a)} kg/yr (${fmt(expD)} expected); lowest stack ${hD.kind === "ok" ? fmt(hD.H) + " m" : hD.kind}`);
+      // 0.26.0: sampling plan, update with results, source search, coordinate import
+      setup("Pb", {preset:"plateau", medium:"air", form:"pbo", stackH:20, amount:10000, duration:20, windFrom:"225", windShare:50, srcE:2612900, srcN:1214950});
+      const Dz = depBuild(INP, "Pb", compute().MC), Tz = samYear(INP), sz = srcOf(), bgz = Dz.C.bg;
+      const fpz = samFirst(Dz, INP, "Pb", sz, 6, "soil", []), czz = samCands(Dz, INP, sz); samEval(Dz, null, czz, Tz, "soil", "Pb");
+      const pkz = czz.filter(c => c.r >= SAM_RMIN).reduce((a, c) => c.aC > a.aC ? c : a), fRef = fpz.pts.find(p => p.kind === "ref"), fPk = fpz.pts.find(p => p.kind === "peak");
+      const q90z = p => { const g = samGeo(Dz, INP, p, sz), v = Dz.Rr.map(P => samAdd(Dz, P, g, "soil", Tz)).sort((a, b) => a - b); return v[Math.floor(v.length * 0.9)]; };
+      const gapOk = fpz.pts.every((p, i) => fpz.pts.every((q, k) => k <= i || Math.hypot(p.E - q.E, p.N - q.N) >= samGap(p, q, sz) - 1));
+      ok("Sampling plan: a reference point free of the release, the peak, and spaced points", fpz.pts.length === 6 && fRef && q90z(fRef) < 0.02 * bgz && fPk && czz.some(c => Math.abs(fPk.E - c.E) <= 1 && Math.abs(fPk.N - c.N) <= 1 && c.aC >= pkz.aC * (1 - 1e-6)) && gapOk,
+        `${fpz.pts.map(p => p.kind).join(", ")}; reference ${fRef ? fmt(Math.round(Math.hypot(fRef.E - sz.E, fRef.N - sz.N))) + " m " + compass(Math.atan2(fRef.E - sz.E, fRef.N - sz.N) * 180 / Math.PI) : "–"} (adds ${fRef ? fmt(q90z(fRef) / bgz * 100) : "–"}% of the background in 90% of runs); peak ${fmt(pkz.tC)} mg/kg at ${fmt(Math.round(pkz.r))} m`);
+      const p8 = [[300, 300], [600, 500], [150, 0], [0, 400], [-300, -200], [900, 900], [400, -100], [-100, 700]].map(([dx, dy], i) => { const p = {id:String(i + 1), E:sz.E + dx, N:sz.N + dy, med:"soil", kind:"user", nd:{}};
+        p.vals = {Pb:bgz + 3 * samAdd(Dz, Dz.C, samGeo(Dz, INP, p, sz), "soil", Tz)}; return p; });
+      const Kz = samCond(Dz, INP, "Pb", p8, sz), nz = samNext(Dz, Kz, INP, "Pb", sz, 4, "soil", p8);
+      ok("Sampling update: results three times the model give three times the release; next points keep their distance", Math.abs(Kz.cC / 3 - 1) < 0.01 && Kz.rmse < 0.01 && nz.pts.every(p => samFree(p, p8, sz)),
+        `release factor ${fmt(Kz.cC)} (80% of runs ${fmt(Kz.cLo)}–${fmt(Kz.cHi)}), misfit ${Kz.rmse.toExponential(1)} log units; ${nz.pts.length} next points${nz.settled ? " (settled)" : ""}`);
+      const hid = {E:sz.E + 180, N:sz.N + 110}, truth = 2.5, grid = [];
+      for(let a = -2; a <= 2; a++) for(let b = -2; b <= 2; b++){ const p = {id:"g" + grid.length, E:sz.E + a * 250, N:sz.N + b * 250, med:"soil", kind:"user", nd:{}};
+        p.vals = {Pb:(bgz + truth * samAdd(Dz, Dz.C, samGeo(Dz, INP, p, hid), "soil", Tz)) * Math.pow(10, 0.08 * Math.sin(grid.length * 12.9898))}; grid.push(p); }
+      const Sz = samSource(Dz, INP, "Pb", grid), dz = Sz.err ? NaN : Math.hypot(Sz.E - hid.E, Sz.N - hid.N);
+      ok("Source search finds a hidden source from 25 synthetic samples with ±20% noise", !Sz.err && dz <= 150 && Sz.c / truth < 1.5 && truth / Sz.c < 1.5,
+        Sz.err ? Sz.err : `found ${fmt(Math.round(dz))} m from the hidden source (grid ${fmt(Math.round(Sz.step))} m); release ${fmt(Sz.c)}× (true ${truth}×); 90% area ${samArea(Sz.A90)}; ${Sz.clear} of 25 samples clearly above background`);
+      const iz95 = samImport("Punkt;E;N;Blei (mg/kg);Zink (µg/kg)\nA1;2612950;1214990;48;120000\nA2;2613400;1215300;<5;80000", "soil"), iz03 = samImport("id,x,y,Pb\nA1,612950,214990,48\nA2,613400,215300,<5", "soil");
+      const wz = lv95ToWgs(2612950, 1214990), izw = samImport(`name\tlat\tlon\tPb [mg/kg]\nA1\t${wz.lat}\t${wz.lng}\t48`, "soil");
+      const a95 = iz95.pts ? iz95.pts.find(p => p.id === "A2") : null, a03 = iz03.pts ? iz03.pts.find(p => p.id === "A2") : null, aw = izw.pts ? izw.pts[0] : null;
+      ok("Sample import reads LV95, LV03 and lat/lon coordinates, units and detection limits", a95 && a03 && aw && a95.E === a03.E && a95.N === a03.N && a95.vals.Pb === 5 && a95.nd.Pb && Math.abs(a95.vals.Zn - 80) < 1e-9 && Math.abs(aw.E - 2612950) <= 1 && Math.abs(aw.N - 1214990) <= 1,
+        `${iz95.sys}, ${iz03.sys}, ${izw.sys}; A2 at E ${a95 ? a95.E : "–"}, N ${a95 ? a95.N : "–"}, Pb ${a95 ? (a95.nd.Pb ? "<" : "") + a95.vals.Pb : "–"}, Zn ${a95 ? fmt(a95.vals.Zn) : "–"} mg/kg`);
       // the budget stays closed with snow, forests, sealed surfaces, roads and glacier melt
       let wN = 0, nN = 0;
       const cases = [["Zn", {medium:"sewer", swRoofM:500}], ["Cu", {medium:"sewer", swSys:"sep"}], ["Pb", {medium:"sewer", swSys:"inf"}], ["Hg", {medium:"air", form:"hg2", elev:1600, land:"forest", sealedShare:20}], ["Pb", {medium:"air", form:"pbo", elev:2000, sealedShare:40, windFrom:"225"}], ["Pb", {medium:"air", form:"pbo", fdep:30}],
@@ -6400,6 +7073,45 @@ window.SMP = window.CHemTrace = Object.freeze({
       return h.map(x => ({value:x.key, limit:x.lim, limitName:x.name, background:x.bg, unit:x.unit, stackNow:x.now, heightBest:H(x.best), height90:x.h90 != null && isFinite(x.h90) ? x.h90 : null, note:x.best.kind}));
     } finally { S.metal = keepM; INP = keepI; S.water = keepW; }
   },
+  // 0.26.0: sampling plan for a release to air. inputs.samples = [{id, E, N, med:"soil"|"dep", kind:"ref"|"user"|…, vals:{Pb:120}, nd:{Pb:true}}],
+  // inputs.srcE/srcN the release point, sampMed, sampT. Without results for the metal: the first points; with results: the update and the next points
+  samplingPlan(metal, inputs, n){
+    if(!METALS[metal]) throw new Error("metal must be one of " + MLIST.join(", "));
+    const keepM = S.metal, keepI = INP, keepW = S.water;
+    try{
+      const D = samApiSetup(metal, inputs), src = srcOf(), med = INP.sampMed === "dep" && !isPulse(INP) ? "dep" : "soil", pt = p => ({E:p.E, N:p.N, medium:p.med, kind:p.kind, why:p.why});
+      const K = samCond(D, INP, metal, INP.samples, src);
+      if(!K){
+        const r = samFirst(D, INP, metal, src, n || INP.sampN1, med, INP.samples); if(r.err) return {error:r.err};
+        return {stage:"first", years:r.t, source:{E:src.E, N:src.N}, limit:r.lim ? {value:r.lim.v, name:r.lim.name} : null, peak:r.peak, points:r.pts.map(pt), notes:r.notes};
+      }
+      const r = samNext(D, K, INP, metal, src, n || INP.sampN2, med, INP.samples);
+      return {stage:"next", years:K.T, results:K.pts.length, background:{soil:K.bg.soil, dep:K.bg.dep}, releaseFactor:K.cC, release:K.cC * INP.amount, release80:[K.cLo * INP.amount, K.cHi * INP.amount],
+        misfitFactor:Math.pow(10, K.rmse), fit:K.fit.map(f => ({id:f.id, medium:f.med, measured:f.v, belowDetection:f.nd, model:f.model, updated:f.upd, flag:f.flag})), points:r.pts.map(pt), settled:r.settled, error:r.err};
+    } finally { S.metal = keepM; INP = keepI; S.water = keepW; }
+  },
+  // 0.26.0: where the source most likely is, from at least four results (two clearly above the background)
+  findSource(metal, inputs){
+    if(!METALS[metal]) throw new Error("metal must be one of " + MLIST.join(", "));
+    const keepM = S.metal, keepI = INP, keepW = S.water;
+    try{
+      const D = samApiSetup(metal, inputs), r = samSource(D, INP, metal, INP.samples);
+      if(r.err) return {error:r.err === "need" ? "needs at least four results for this metal" : r.err === "clear" ? "needs at least two results clearly above the background (1.5× or more)" : "the results do not point to a source", results:r.n, clearlyAbove:r.clear};
+      return {E:r.E, N:r.N, releaseFactor:r.c, release:r.release, release90:[r.cLo * INP.amount, r.cHi * INP.amount], area50:r.A50, area90:r.A90, misfitFactor:Math.pow(10, r.rmse), onEdge:r.edge, gridStep:r.step, results:r.n, clearlyAbove:r.clear};
+    } finally { S.metal = keepM; INP = keepI; S.water = keepW; }
+  },
+  // 0.26.0: best-estimate topsoil (mg/kg) or deposition (µg/(m²·d)) at given points [{E, N, med}] for a release to air at inputs.srcE/srcN
+  predictAt(metal, inputs, points){
+    if(!METALS[metal]) throw new Error("metal must be one of " + MLIST.join(", "));
+    const keepM = S.metal, keepI = INP, keepW = S.water;
+    try{
+      const D = samApiSetup(metal, inputs), src = srcOf(), t = samYear(INP);
+      return (points || []).map(p => { const med = p.med === "dep" ? "dep" : "soil", a = samAdd(D, D.C, samGeo(D, INP, p, src), med, t), b = med === "dep" ? samBgDep(INP, metal) : D.C.bg;
+        return {E:p.E, N:p.N, medium:med, added:a, value:b + a, background:b}; });
+    } finally { S.metal = keepM; INP = keepI; S.water = keepW; }
+  },
+  // 0.26.0: sampling points with results from a table (coordinates LV95, LV03 or lat/lon; metals in wide or long form)
+  readSamples(text, medium){ const r = samImport(String(text), medium === "dep" ? "dep" : "soil"); return r.err ? {error:r.err} : {system:r.sys, rows:r.nRows, values:r.nVal, points:r.pts}; },
   // Morris screening of one result (row id from run().results), over the Monte Carlo input ranges
   morris(metal, inputs, resultId){
     if(!METALS[metal]) throw new Error("metal must be one of " + MLIST.join(", "));
@@ -6932,10 +7644,11 @@ const STEP_HELP = {
 <li><b>Over time</b>: a monthly run with real or average weather for a release in the past that stopped now, one that continues and one that starts now; snow, recharge by temperature and rain-driven erosion. Groundwater follows the seepage through the subsoil and deposits.</li>
 <li><b>Remediation options</b>: the same monthly run with a cap, liming, excavation, a reactive barrier or immobilisation from a year you choose, and a table that compares all five with their default settings and says how well each fits the site (course Environmental Geotechnics, FOEN 2014 criteria). A cap cuts the seepage, so the travel through the unsaturated zone advances with the cumulative seepage.</li>
 <li><b>Spread map</b>: where topsoil and groundwater are above the chosen standard, year by year. Groundwater: Domenico (1987) plume with dispersivity from Xu &amp; Eckstein (1995); runoff follows the steepest descent on swisstopo terrain.</li>
+<li><b>Where to sample, and where the source is</b> (releases to air): the first sampling points on the map; your results update the zones and give the next points; with four results or more, a search for the most likely source and release.</li>
 <li><b>Mass budget</b>: where the released kilograms are after 1–100 years (topsoil, downslope, subsoil, groundwater, river, lake, air), with optional floods. The rows add up to the released mass.</li>
 <li><b>Forms by phase</b>: which chemical forms the metal takes in five scenarios.</li>
 </ul>
-<p>More: ${M("overtime", "Over time")} · ${M("remed", "Remediation options")} · ${M("spreadmap", "The spread map")} · ${M("budget", "The mass budget")} · ${M("forms", "Forms by phase")}</p>`,
+<p>More: ${M("overtime", "Over time")} · ${M("remed", "Remediation options")} · ${M("spreadmap", "The spread map")} · ${M("sampling", "Sampling plan and source search")} · ${M("budget", "The mass budget")} · ${M("forms", "Forms by phase")}</p>`,
   compare:`<p><b>What this step does.</b> Ranks many sites so you know which one to check first, what to check there and why.</p>
 <ul>
 <li><b>Add the open scenario</b> to the list, then change the site, metal or release and add the next one.</li>

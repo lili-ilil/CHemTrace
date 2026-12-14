@@ -1,5 +1,6 @@
 // Steps (0.22.0): every step and its help box; the landscape panel of every compartment for every metal; every example,
-// the release-pattern menu, urban runoff, microbes, compare sites, the priority-list import, remedial targets and Morris. Screenshots in tests/out/
+// the release-pattern menu, urban runoff, microbes, the air weather and sampling plan (0.25.0, 0.26.0), compare sites, the priority-list import,
+// remedial targets and Morris. Screenshots in tests/out/
 const {chromium} = require('playwright'), path = require('path'), {URL, OUT, METALS} = require('./_base');
 (async () => { const b = await chromium.launch(); const errs = []; const p = await b.newPage({viewport:{width:1400, height:950}});
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if(m.type() === 'error') errs.push(m.text()); });
@@ -93,6 +94,24 @@ const {chromium} = require('playwright'), path = require('path'), {URL, OUT, MET
   const sh = await p.evaluate(() => ({rows:[...document.querySelectorAll('#remH tbody tr')].map(r => r.cells[0].innerText.trim() + ': ' + r.cells[3].innerText.trim()), rec:[...document.querySelectorAll('#remBody table:first-of-type tbody tr td:first-child')].map(t => t.innerText.trim()), bad:/undefined|\bNaN\b/.test(document.querySelector('#remBody').innerText)}));
   if(sh.bad || sh.rows.length !== 2 || !sh.rec.some(t => /dust deposition/.test(t))) fails++; console.log('Air targets and stack height →', sh.rows.join(' · '));
   await go('inputs'); await tabOf('#impFile'); await p.click('[data-imp-met-del]').catch(() => {}); await p.waitForTimeout(300); await tabOf('#f-medium'); await p.selectOption('#f-medium', 'soil'); await p.selectOption('#f-terrain', 'open').catch(() => {}); await p.waitForTimeout(400);
+  // 0.26.0: sampling plan, results 30 times the model, next points and source search for a release to air
+  await tabOf('#f-medium'); await p.selectOption('#f-medium', 'air'); await p.waitForTimeout(600); await tabOf('#f-terrain'); await p.selectOption('#f-terrain', 'open'); await p.waitForTimeout(500);
+  await go('time'); await p.waitForTimeout(2000);
+  await p.click('#sam [data-sa=plan]'); await p.waitForTimeout(1200);
+  const s1 = await p.evaluate(() => ({pins:document.querySelectorAll('.sam-pin').length, rows:document.querySelectorAll('#sam tbody tr').length, kinds:[...document.querySelectorAll('#sam tbody tr .sam-why b')].map(b => b.textContent)}));
+  const sInp = await p.evaluate(() => JSON.parse(localStorage.getItem('smp-adv')).inp), sPr = await p.evaluate(inp => CHemTrace.predictAt('Pb', inp, inp.samples), sInp);
+  for(let i = 0; i < sPr.length; i++){ await p.fill('#samv-' + i, String(+(sInp.samples[i].kind === 'ref' ? sPr[i].background : sPr[i].background + 30 * sPr[i].added).toPrecision(3))); await p.press('#samv-' + i, 'Tab'); await p.waitForTimeout(150); }
+  await p.waitForTimeout(600);
+  const s2 = await p.evaluate(() => ({out:(document.querySelector('#sam .sam-out') || {}).innerText || '', bad:/undefined|\bNaN\b/.test(document.querySelector('#sam').innerText)}));
+  await p.click('#sam [data-sa=next]'); await p.waitForTimeout(1000);
+  const s3r = await p.evaluate(() => ({rows:document.querySelectorAll('#sam tbody tr').length, settled:/No further points/.test(document.querySelector('#samMsg').textContent)})), s3 = s3r.rows;
+  await p.click('#sam [data-sa=srch]').catch(() => {}); await p.waitForTimeout(2500);
+  const s4 = await p.evaluate(() => ({txt:(document.querySelector('#sam .sam-src') || {}).innerText || '', pin:!!document.querySelector('.sam-srcpin'), bad:/undefined|\bNaN\b/.test(document.querySelector('#sam').innerText)}));
+  const sFac = Number((s2.out.match(/\(([\d.]+)× your input/) || [])[1]);
+  if(s1.pins !== 6 || s1.rows !== 6 || s1.kinds[0] !== 'Reference' || s2.bad || s4.bad || !(Math.abs(sFac / 30 - 1) < 0.1) || (s3 <= 6 && !s3r.settled) || !/Most likely at/.test(s4.txt) || !s4.pin) fails++;
+  console.log('Sampling plan →', s1.kinds.join(', '), '| results 30× the model give', sFac + '×', '| next round', s3r.settled ? 'settled' : (s3 - 6) + ' points', '|', (s4.txt.split('\n').find(l => /Most likely/.test(l)) || 'no source found').slice(0, 80));
+  await p.click('#sam [data-sa=clear]'); await p.click('#sam [data-sa=clear]'); await p.waitForTimeout(300);
+  await go('inputs'); await tabOf('#f-medium'); await p.selectOption('#f-medium', 'soil'); await p.waitForTimeout(400);
   // compare sites: add two scenarios, check the ranking table and remove them again
   await go('compare');
   await p.evaluate(() => { try{ localStorage.removeItem('smp-cmp'); }catch(e){} });

@@ -60,7 +60,7 @@
         <button class="btn" id="loadExample">Load example</button>
       </div></div>
 <div class="site-pick" id="sitePick">
-      <div class="sp-head"><h3>Pick a site in Switzerland</h3><p>Click the map or enter LV95 coordinates. The site's climate, soil, aquifer and background values can then fill the inputs in step 2.</p></div>
+      <div class="sp-head"><h3>Pick a site in Switzerland</h3><p>Click the map (once to zoom in, again to place the release point) or enter LV95 coordinates. The site's climate, soil, aquifer and background values can then fill the inputs in step 2.</p></div>
       <div class="sp-map" id="spMap" aria-label="Map of Switzerland: click to choose a site"></div>
       <div class="sp-side">
         <div class="sp-coords">
@@ -69,7 +69,7 @@
           <button class="btn ghost" id="spGo">Look up</button>
         </div>
         <div class="sp-info" id="spInfo"><p>No site chosen yet. Values come from a 1 km grid built from MeteoSwiss, KOBO soil maps, the geochemical soil atlas, the hydrogeological map 1:500,000 and BFS land-use statistics.</p></div>
-        <button class="btn" id="spApply" disabled>Fill inputs from this site</button>
+        <button class="btn" id="spApply" disabled>Use as release point and fill inputs</button>
       </div>
     </div>
     <div class="step-nav"><span class="sp"></span><button type="button" class="btn go" data-go="next">Next: inputs →</button></div>
@@ -105,7 +105,7 @@
     <p class="res-intro" id="resIntro"></p>
 <aside class="intended" aria-label="Intended use">
       <p><b>Intended use.</b> An overview of the whole system: where the metal goes, which place to act on first and what to measure, so you can form assumptions and a first plan. Check that plan with site data and the specialised models under <a href="#further">Take it further</a>. Also for teaching and comparing scenarios. <b>Not for</b> deciding under the AltlV whether a site must be investigated further or remediated, designing remediation, predicting concentrations or arrival times at a specific well, or individual health-risk assessments. Several defaults are assumptions that experts have not yet reviewed.</p>
-      <p class="imeta"><a href="manual.html#intended">Intended use and limits</a> · <a href="assumptions.html">All assumptions</a> (<a href="assumptions.html#review">experts: review them</a>) · <a href="validation.html">Validation</a> · Version 0.25.0, 13 December 2026 · Feedback: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></p>
+      <p class="imeta"><a href="manual.html#intended">Intended use and limits</a> · <a href="assumptions.html">All assumptions</a> (<a href="assumptions.html#review">experts: review them</a>) · <a href="validation.html">Validation</a> · Version 0.26.0, 14 December 2026 · Feedback: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></p>
     </aside>
     <div class="res-grid" id="resGrid"></div>
     <div class="profile" id="profile">
@@ -445,11 +445,14 @@
             <li><i class="lg-arrow"></i>Groundwater direction you set</li>
             <li><i class="lg-arrow dash"></i>Terrain direction (stand-in only)</li>
             <li><i class="lg-arrow wind"></i>Prevailing wind, blowing towards (air releases)</li>
+            <li id="lgSam" hidden><i class="lg-pt sam"></i>Sampling point: dashed = planned; filled = measured (red above, green below the standard, blue reference)</li>
+            <li id="lgSrc" hidden><i class="lg-fill srch"></i>Likely source: darker half, lighter 90% of the probability; ✕ most likely</li>
           </ul>
         </div>
       </div>
       <div class="sp-act"><h4>Where to act in year <span id="spActT">10</span></h4><ul class="trap" id="spAct"></ul></div>
-      <p class="sp-note">A screening picture to plan where to look, sample and act, not a map of measured contamination. Groundwater spread: Domenico (1987) screening plume with your aquifer inputs. Deposition from air: long-term plume averaged over wind sectors, with dry and wet deposition by particle size. Terrain and streams: swisstopo, 2.4 km window at 50 m.</p>
+      <div class="sam" id="sam" role="region" aria-labelledby="samTitle"></div>
+      <p class="sp-note">A screening picture to plan where to look, sample and act, not a map of measured contamination. Groundwater spread: Domenico (1987) screening plume with your aquifer inputs. Deposition from air: long-term plume averaged over wind sectors, with dry and wet deposition by particle size; with results entered, the same model fitted to them. Terrain and streams: swisstopo, 2.4 km window at 50 m.</p>
     </div>
 <div class="budget" id="budget">
       <div class="bud-head">
@@ -655,7 +658,7 @@
     </div>
     <div class="step-nav"><button type="button" class="btn ghost" data-go="back">← Compare sites</button><span class="sp"></span></div>
   </section>
-  <footer>Built from literature and Swiss federal sources, checked December 2026. Screening estimates from documented equations; they do not replace a site investigation. Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.25.0, 13 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>Built from literature and Swiss federal sources, checked December 2026. Screening estimates from documented equations; they do not replace a site investigation. Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.26.0, 14 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 <script>
 window.addEventListener("load", function(){

@@ -74,6 +74,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
       <a href="#overtime">Over time</a>
       <a href="#remed">Remediation options</a>
       <a href="#spreadmap">Where to act: the spread map</a>
+      <a href="#sampling">Where to sample, where the source is</a>
       <a href="#budget">Where the metal ends up</a>
       <a href="#forms">Which forms, in which phase</a>
       <a href="#drivers">What drives the uncertainty</a>
@@ -100,7 +101,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
 
       <section id="intended">
         <h2>Intended use and limits</h2>
-        <p class="lead">CHemTrace gives an overview of the whole system: soil, air, groundwater, rivers and lakes together. Use it to form assumptions and a first plan of where to act and what to measure. The detail belongs in specialised models and site investigations; the platform hands its inputs to them (see <a href="#further">Take it further</a>). Version 0.25.0 is a research prototype: transparent and documented, but not yet reviewed by independent experts.</p>
+        <p class="lead">CHemTrace gives an overview of the whole system: soil, air, groundwater, rivers and lakes together. Use it to form assumptions and a first plan of where to act and what to measure. The detail belongs in specialised models and site investigations; the platform hands its inputs to them (see <a href="#further">Take it further</a>). Version 0.26.0 is a research prototype: transparent and documented, but not yet reviewed by independent experts.</p>
         <ol class="steps">
           <li><b>Overview here.</b> Follow the release through all compartments, see where most of it ends up and which result is close to a Swiss limit.</li>
           <li><b>First plan.</b> Rank the places to act and the measurements that narrow the range most (spread map, mass budget, uncertainty drivers).</li>
@@ -517,6 +518,51 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
         </ul>
       </section>
 
+      <section id="sampling">
+        <h2>Where to sample, and where the source is (0.26.0)</h2>
+        <p class="lead">For a release to air, the panel under the spread map plans where to take the first samples, updates the map with your results, proposes the next points, and with enough results searches for the most likely source. It uses the same deposition model as the map. Groundwater follows in a later version.</p>
+        <ol>
+          <li><b>Set the release.</b> Release point, stack height, weather and particles (Air &amp; surface tab) shape the plan. Then choose the <b>sample type</b>: topsoil from the surface to the mixing depth (mg/kg), or deposition gauges (Bergerhoff, µg/(m²·d)) for a release that is still running. Set the <b>years of release before sampling</b>; empty means the release duration, or 1 year for a single event. The map jumps to the year nearest to it.</li>
+          <li><b>Plan first points</b> (6 by default, 3–12). In this order:
+            <ul>
+              <li><b>Reference:</b> against the main wind, within 5 km, where 90% of the uncertainty runs add less than 2% to the background. It gives the natural background. Choose a spot with the same soil and land use. If no place within 5 km is that clean, the point goes where the release adds least, and the page says how much that is.</li>
+              <li><b>Peak:</b> the highest expected deposit, at least 50 m from the stack (closer is usually the plant's own ground, and the model's near field is its least certain part).</li>
+              <li><b>Zone edges:</b> along the main direction, where half of the runs, and where 1 run in 10, put the topsoil above the Swiss value (VBBo guide value, else trigger value, else AltlV remediation value; for gauges the LRV deposition limit). If no run exceeds it, <b>fall-off</b> points go where the deposit has dropped to a third of the peak and where it adds about 10% to the background.</li>
+              <li><b>Sides:</b> across the main direction; in a valley, the other way along the valley.</li>
+              <li><b>More:</b> if you ask for more than six, places where the runs disagree most on how much arrives.</li>
+            </ul>
+            Points keep at least 30 m, or 30% of their distance from the stack, from each other. Each row says why the point is there and what the model expects.</li>
+          <li><b>Enter the results</b> in the table: a number, or <code>&lt;5</code> for below a detection limit of 5. Or click <b>Export CSV</b>, fill in the metal columns and <b>Import results</b>, or paste a table. Coordinates can be LV95, LV03, or columns named lat and lon; metals can be columns (Pb, Blei, lead, with the unit in brackets) or a parameter column with a value column. An imported result fills the point of the same name within 100 m, or a planned point without results within 30 m; otherwise it becomes a new point. You can also click <b>Add points on the map</b>, or type new coordinates into a row.</li>
+          <li><b>Read the update.</b> The panel gives the background from your reference points, the release that fits the results, and how far results and model differ. The zones on the map now use the updated runs; choose <b>Model only</b> to compare. Points 10 times or more off the model are flagged: a second source, a local spot (ash, a path, a building) or a sampling or unit error is more likely than the model being that far off.</li>
+          <li><b>Suggest next points</b> puts the next round (4 by default) where the updated runs give between 10% and 90% chance of being above the Swiss value, so each result decides whether that place belongs to the zone. When no place is left in that range, the page says the zone is settled. For a metal without a Swiss value, it uses the places where the runs disagree most on the amount.</li>
+          <li><b>Search for the source</b> once there are four results or more, two of them clearly above the background (1.5× or more). The page gives the most likely place, the area that holds half and 90% of the probability (dark and light on the map, ✕ for the most likely), the release that fits there, and buttons to use the place (and the release) as your release point, or to add three points where the likely places disagree most.</li>
+        </ol>
+        <h3>How the update works</h3>
+        <ul>
+          <li>The best estimate and each of 100 uncertainty runs get the release scale <i>c</i> that fits the results best: it minimises Σ (log₁₀ measured − log₁₀(background + <i>c</i> · added))², with <i>c</i> between 1/1,000 and 1,000 times your input. A result below detection counts as half the detection limit.</li>
+          <li>Background: the median of your reference points of the same sample type, else your topsoil input or the background deposition (NABEL).</li>
+          <li>Each run is then weighted by exp(−SSE / 2σ²) with σ = 0.3 log₁₀ units, a factor 2: roughly how much topsoil samples of one field differ. If fewer than 10 runs would carry the weight, the allowance widens until 10 do, so one lucky run cannot decide the map.</li>
+          <li>What the best estimate still misses at each sample (a factor on the added metal, at most 10 either way) is spread around it with the weight exp(−distance / 200 m), and fades to nothing away from the samples. So the map follows your results near them and the model elsewhere.</li>
+          <li>Red: the updated best estimate is above the Swiss value. Amber: at least 10% of the weighted runs are.</li>
+        </ul>
+        <h3>How the source search works</h3>
+        <ul>
+          <li>A grid of 41 × 41 places covers the samples plus a margin of at least 1 km (or half their spread). Each place is tried as the source, with the best-estimate model and its own best release (1/10,000 to 10,000 times your input).</li>
+          <li>Each place gets a probability proportional to exp(−SSE / 2σ²), with the same σ. Ranked by probability, the places that make up the first 50% form the dark area, those up to 90% the light area. The release range is the 5–95% range within the light area.</li>
+          <li>If the most likely place sits on the edge of the grid, the source may lie further out: add samples in that direction.</li>
+          <li>Points that narrow it down: on a 15 × 15 grid, the places where the predictions of the likely source places differ most (weighted spread of their log values), away from existing samples.</li>
+        </ul>
+        <h3>Things to know</h3>
+        <ul>
+          <li>The plan and the search take your stack height, weather, plume rise and particle sizes as given. A source at another height has its peak at another distance, and one source is assumed.</li>
+          <li>The deposition is a long-term average over wind directions. Buildings, forest edges and hills between the stack and a point are not resolved, so a single point can be off even when the pattern is right; that is why several points and the factor-2 allowance are used.</li>
+          <li>Sample topsoil to the mixing depth set on the Soil tab, and take a composite of several cores at each point to even out small-scale differences. Old deposits may have been ploughed in or eroded; the model removes metal from the topsoil by leaching, erosion and the other losses you set, but knows nothing of a changed tillage depth or soil moved by building work.</li>
+          <li>Deposition gauges measure a running release; the Swiss limits are annual means, so plan a full year.</li>
+          <li>Results are entered per metal. Switch the metal to enter and use the results for another one; the points stay.</li>
+          <li>From the browser console: <code>CHemTrace.samplingPlan("Pb", inputs)</code>, <code>CHemTrace.findSource("Pb", inputs)</code>, <code>CHemTrace.predictAt("Pb", inputs, points)</code> and <code>CHemTrace.readSamples(text)</code>, with the points in <code>inputs.samples</code>.</li>
+        </ul>
+      </section>
+
       <section id="budget">
         <h2>Where the metal ends up: the mass budget</h2>
         <p class="lead">The result cards give concentrations. The mass budget answers a different question: of every kilogram released, how much sits where after a given time?</p>
@@ -838,7 +884,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
     </main>
   </div>
 
-  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.25.0, 13 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Map data © swisstopo; climate data: Source MeteoSwiss; soil maps © KOBO (CC BY 4.0); soil atlas © FOEN/Agroscope; land use © BFS.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.26.0, 14 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 </body>
 </html>

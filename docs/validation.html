@@ -375,6 +375,17 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           </tbody>
         </table></div>
         <p><b>Result.</b> Poor cases fell from 11 to 8 once the test used the real uncertainty of its inputs, and 7 of the 8 are wetland soils, which the platform now flags. The model's 90% range contains all 41 measured Kd values, which suggests the stated uncertainty is, if anything, on the wide side. To add cases, put rows in <code>dev-tools/validation/cases.csv</code> and run <code>node dev-tools/validation/run_validation.js</code>.</p>
+        <h3>Sampling plan and source search (0.26.0)</h3>
+        <p>Version 0.26.0 adds a sampling plan, an update of the map with measured results, and a source search for releases to air. They change no model result, so the 54 cases are unchanged. No field data set with a known source was available, so the parts were checked with synthetic twins: results computed by the model from a hidden source, with noise of up to ±20%, then handed to the search. This shows that the code finds what the model put in; it does not show that the model fits a real plume.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Twin</th><th>Samples</th><th>Found</th><th>Release (true)</th><th>Area with 50% / 90%</th></tr></thead>
+          <tbody>
+            <tr><td>Plateau, 20 m stack, prevailing wind from the SW, hidden source 210 m from the release point</td><td>25 on a 250 m grid, 14 clearly above background</td><td>57 m from the hidden source (grid 75 m)</td><td>2.7× (2.5×)</td><td>– / 3 km²</td></tr>
+            <tr><td>Valley 1.5 km wide, 40 m stack, hidden source 310 m away</td><td>21 along and across the valley, 10 clearly above</td><td>69 m away (grid 124 m)</td><td>4.3× (4×)</td><td>2.0 / 6.3 km²</td></tr>
+            <tr><td>Plateau, results 10 times the model at the six first points</td><td>6, 2 clearly above</td><td>At the release point</td><td>11× (10×)</td><td>9.3 / 19 km²</td></tr>
+          </tbody>
+        </table></div>
+        <p>With few results clearly above the background, the most likely place can still be right while the areas stay large: the factor-2 allowance for soil samples lets distant places with a larger release fit almost as well. The page then proposes points that tell them apart. The first twin and an exact recovery of a release three times the input are automated checks.</p>
       </section>
 
       <section id="changes">
@@ -386,6 +397,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li><b>Mercury:</b> the NABO trend is shown beside soil results, and a suggestion to test Other losses is added (test 14).</li>
           <li><b>Shooting-range benchmarks:</b> labelled correctly as lab eluates (water:solid 10:1, &lt; 0.5 mm), with field lysimeter values added for antimony (tests 1, 5, 6).</li>
           <li><b>New "Measured" lines</b> on results for river dissolved share, lake settling, Hg methylation, topsoil after the horizon, travel time and groundwater arsenic.</li>
+          <li><b>Sampling plan and source search (0.26.0):</b> for releases to air, first sampling points, an update of the map with measured results, the next points, and a search for the most likely source and release. No model result changed; synthetic twins check the code.</li>
           <li><b>Air Pollution Modeling and Chemistry (0.25.0):</b> stability classes A–F with Briggs plume widths and the Zürich-Affoltern class shares; import of an hourly station year (classes from a column or from wind and radiation with the course's Pasquill table); wind at stack height and plume rise after VDI 3782 Part 3 and Briggs; a valley mode; remedial targets and the lowest stack height for releases to air. No validation case is a release to air, so no result changed; three course results serve as checks.</li>
           <li><b>Environmental Geotechnics (0.24.0):</b> pore diffusion and deposit textures with an optional clay layer; the cation Kd held at pH 8.5 and lowered for hydroxo complexes above it, with oxide solubility caps; chloride complexes; a landfill and waste source with pH phases, eluate input and liner; remediation options in the monthly run with a fit-for-site table; VVEA classes; sampling rules. No validation verdict changed.</li>
           <li><b>Reasons and corrections (0.23.1):</b> every developer assumption now states why its value was chosen. Reviewing them corrected four: excavated rock now uses the pH at which each metal is most mobile (pH 4 had made arsenic look less mobile, not more), a rock-fill density and water content instead of soil values, an acidic rock-glacier stream keeps nickel, zinc and copper dissolved, and the rock-glacier exports are labelled as May–October totals (a lower bound). None of the 54 validation cases uses these sources, so the results are unchanged.</li>
@@ -413,6 +425,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
           <li><b>Exports.</b> The PHREEQC and MODFLOW 6 files were run to check they work, not to check their results against field data. The PHREEQC batch was run for 48 combinations of metal, preset, release and water analysis, and held the set pH in all of them.</li>
           <li><b>Air and land surface.</b> Deposition velocities, washout, the size split by form, snow re-emission, leaf uptake, road partition and glacier ice concentrations come from literature outside these tests or are assumptions; only the fall-off with distance (test 17) was compared with Swiss data.</li>
           <li><b>Air releases.</b> See test 17.</li>
+          <li><b>Sampling plan and source search.</b> Checked only with synthetic twins. Whether the planned points and the located source hold for a real stack needs a measured deposition survey around a known source.</li>
           <li><b>Few sites.</b> Several tests rest on one station or a handful of sites.</li>
         </ul>
         <h3>What would make it a real validation</h3>
@@ -426,7 +439,7 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
 
       <section id="checks">
         <h2>Code checks</h2>
-        <p class="lead">Validation asks whether the model matches reality. Code checks ask whether the code does what the equations say. Version 0.25.0 passes all 49 automated checks.</p>
+        <p class="lead">Validation asks whether the model matches reality. Code checks ask whether the code does what the equations say. Version 0.26.0 passes all 53 automated checks.</p>
         <div class="tbl-wrap"><table>
           <thead><tr><th>Check</th><th>Result</th></tr></thead>
           <tbody>
@@ -467,6 +480,10 @@ try{ var m = localStorage.getItem("smp-metal"); if(m === "Hg" || m === "Pb" || m
             <tr><td>Coarse dust lands closer to the source than fine particles</td><td><span class="pill ok">Pass</span></td></tr>
             <tr><td>The mass budget and the forms stay closed with snow, forests, sealed surfaces, roads, glacier melt and urban runoff (33 cases)</td><td><span class="pill ok">Pass</span> largest error 3 × 10⁻¹⁴</td></tr>
             <tr><td>Urban runoff: in combined, separate and infiltrating drainage every kilogram washed off ends in exactly one place (overflow, sludge, effluent, stream, infiltration soil or groundwater), and a metal roof releases area × runoff rate</td><td><span class="pill ok">Pass</span> largest error 0</td></tr>
+            <tr><td>Sampling plan: a reference point where 90% of the runs add less than 2% to the background, the highest expected deposit, and points spaced at least 30 m or 30% of their distance from the stack</td><td><span class="pill ok">Pass</span></td></tr>
+            <tr><td>Update with results: results three times the model give a release three times the input, and the next points keep their distance from the existing ones</td><td><span class="pill ok">Pass</span> release factor 3.00</td></tr>
+            <tr><td>Source search: a hidden source 210 m from the release point is found from 25 synthetic samples with ±20% noise</td><td><span class="pill ok">Pass</span> 57 m off, release 2.7× (true 2.5×)</td></tr>
+            <tr><td>Sample import reads LV95, LV03 and latitude/longitude coordinates, units (µg/kg to mg/kg) and detection limits</td><td><span class="pill ok">Pass</span></td></tr>
           </tbody>
         </table></div>
         <p>Rerun them after any change: open the platform, open the developer console (F12) and call <code>SMP.selfTest()</code>. Not yet checked: comparison of the dilution factor and the plume with published worked examples, which needs the original reference tables.</p>
@@ -512,7 +529,7 @@ SMP.run("Hg", {preset:"visp", medium:"soil", form:"hgsed", pattern:"pulse",
     </main>
   </div>
 
-  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Benchmarks quoted from the sources listed; model runs from the platform's own engine.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.25.0, 13 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
+  <footer>CHemTrace · screening estimates for contaminants in Switzerland (now As, Hg, Pb, Cd, Cu, Zn, Ni and Cr). Benchmarks quoted from the sources listed; model runs from the platform's own engine.<span class="copy">© 2026 Li-Ling T. ETH Zürich · Version 0.26.0, 14 December 2026 · Contact: <a href="mailto:litail@ethz.ch">litail@ethz.ch</a></span></footer>
 </div>
 </body>
 </html>
